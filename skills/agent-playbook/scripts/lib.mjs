@@ -3,12 +3,22 @@ import path from "node:path";
 
 export const NAME_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
-/** 找项目根：优先环境变量，其次向上找含 manuals/ 或 .git 的目录。 */
+/** 找项目根：优先环境变量，其次向上找有项目标记的目录。 */
+const MARKERS = ["manuals", ".git", "package.json"];
+const SKILL_MARKERS = [
+  path.join(".claude", "skills", "agent-playbook"),
+  path.join(".agents", "skills", "agent-playbook"),
+  path.join(".opencode", "skill", "agent-playbook"),
+];
+
 export function resolveRoot(start = process.cwd()) {
   if (process.env.AGENT_PLAYBOOK_ROOT) return path.resolve(process.env.AGENT_PLAYBOOK_ROOT);
   let dir = path.resolve(start);
   for (;;) {
-    if (fs.existsSync(path.join(dir, "manuals")) || fs.existsSync(path.join(dir, ".git"))) return dir;
+    const hit =
+      MARKERS.some((m) => fs.existsSync(path.join(dir, m))) ||
+      SKILL_MARKERS.some((m) => fs.existsSync(path.join(dir, m)));
+    if (hit) return dir;
     const up = path.dirname(dir);
     if (up === dir) return path.resolve(start);
     dir = up;

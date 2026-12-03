@@ -1,6 +1,6 @@
 {
   "name": "agent-playbook",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "updated": "2026-12-03",
-  "notes": "按真实 agent 试用反馈改：用户明确要求时允许先记手册（未验证步骤必须标 ⚠️ 未验证）；明确中文场景名必须带 --id；示例命令统一用 <skill目录> 占位；引用检查跳过含 <>*{}…$ 的占位路径；README 补常见问题。"
+  "notes": "项目根定位更稳：除 manuals/ 和 .git 外，也认 package.json 与 .claude/.agents/.opencode 里的 skill 安装目录；在子目录执行时不会把 manuals 建到子目录里。"
 }
