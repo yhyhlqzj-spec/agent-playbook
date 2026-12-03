@@ -21,6 +21,8 @@ node <skill目录>/scripts/open.mjs
 
 **agent 命中本 skill 时也要自动开一次**（除非用户明确说别弹窗）：先跑 `node <skill目录>/scripts/open.mjs --auto`。`--auto` 只在 Orca 里真的开标签，别处只打印链接，不打扰终端用户。
 
+更新中断导致 skill 目录意外清空时，从仓库把 `skills/agent-playbook/` 复制回安装目录，再核对锁文件 commit；你的手册和看板不在 skill 目录里，不会丢。
+
 ## 手册放哪（不用选工作目录）
 
 - **默认**：装在哪就用哪。手册放在 skill 安装目录**旁边**的 `agent-playbook-data/manuals/`，看板在同目录的 `看板.html`。你在哪个项目里跑都一样，不用建项目、不用配路径。

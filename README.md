@@ -181,6 +181,7 @@ npx skills update agent-playbook
 | 上游版本号没变 | 不覆盖本地文件（改了脚本想同步，用 `npx skills add yhyhlqzj-spec/agent-playbook --force`） |
 | 安装时锁了版本（`...@v0.2.0`） | 永远显示 up-to-date，不会更新 |
 | 你手改过 skill 里的文件 | 更新会覆盖掉，改动请提到上游 |
+| 更新中途被中断 | 安装器可能先删后装，把 skill 目录清空且锁文件停在旧 commit；恢复办法：从仓库复制 `skills/agent-playbook/` 到已装目录，再把 `.agents/.skill-lock.json` 的 `commit` 改成最新提交号 |
 | 想知道装的是哪版 | `node <skill目录>/scripts/check.mjs`，第一行有 `(vX.Y.Z)` |
 
 ---

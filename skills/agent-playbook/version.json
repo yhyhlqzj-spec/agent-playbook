@@ -1,6 +1,6 @@
 {
   "name": "agent-playbook",
-  "version": "0.4.3",
+  "version": "0.4.4",
   "updated": "2026-12-03",
-  "notes": "新增 open.mjs：用户说打开手册/工作手册/面板时直接打开；agent 命中 skill 时 finish 会调 --auto 自动开（只在 Orca 里真开标签，别处只打印链接，已有标签会切过去不重复开）。冒烟测试 33 项。"
+  "notes": "文档补更新中断的自救办法：从仓库复制 skill 目录回安装位，再核对锁文件 commit；冒烟测试 33 项不变。"
 }
