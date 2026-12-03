@@ -61,7 +61,6 @@ for (const book of books) {
   if (/⚠️\s*(未验证|状态：未验证)/.test(body) && !description.includes("未验证")) {
     notes.push(`${rel}：正文标了「未验证」，description 末尾也该加「（未验证）」，免得下一个 agent 直接照做`);
   }
-
   REF_RE.lastIndex = 0;
   let m;
   while ((m = REF_RE.exec(body))) {
@@ -99,6 +98,14 @@ if (books.length > 0) {
     } else {
       problems.push(stale);
     }
+  }
+} else if (fs.existsSync(panel) && fs.readFileSync(panel, "utf8").includes('class="item"')) {
+  // 手册删光了，看板里还留着旧卡片
+  if (fix) {
+    run("build.mjs");
+    notes.push("当前没有手册，已清空看板");
+  } else {
+    notes.push("看板.html 里还有旧手册（当前 0 本），跑 build.mjs 清空");
   }
 }
 

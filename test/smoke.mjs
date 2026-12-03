@@ -144,6 +144,13 @@ try {
   run("build.mjs", [], project);
   r = run("check.mjs", [], project);
   ok("BOM/CRLF 能正确解析", r.code === 0 && r.out.includes("3 本"), r.out.split("\n").slice(-2).join(" "));
+
+  console.log("手册删光");
+  fs.rmSync(path.join(project, "manuals"), { recursive: true, force: true });
+  r = run("check.mjs", [], project);
+  ok("删光手册后提示看板还有旧内容", r.code === 0 && r.out.includes("还有旧手册"));
+  r = run("check.mjs", ["--fix"], project);
+  ok("--fix 会把看板清空", r.code === 0 && !fs.readFileSync(path.join(project, "看板.html"), "utf8").includes('class="item"'));
 } finally {
   fs.rmSync(tmp, { recursive: true, force: true });
 }
