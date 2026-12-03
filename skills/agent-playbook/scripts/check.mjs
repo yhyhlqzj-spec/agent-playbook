@@ -55,7 +55,7 @@ for (const book of books) {
     problems.push(`${rel}：description 还是模板占位文字，没写"什么时候该用我"`);
   else if (description.length < 10) notes.push(`${rel}：description 太短，agent 可能匹配不上`);
 
-  const missing = ["何时用", "前置条件", "步骤", "常见坑"].filter((s) => !body.includes(s));
+  const missing = ["何时用", "前置条件", "步骤"].filter((s) => !body.includes(s));
   if (missing.length >= 2) notes.push(`${rel}：正文少了 ${missing.map((s) => `「${s}」`).join("")}（若是工具类手册可忽略）`);
 
   if (/⚠️\s*(未验证|状态：未验证)/.test(body) && !description.includes("未验证")) {

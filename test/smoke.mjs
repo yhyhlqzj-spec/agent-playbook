@@ -51,7 +51,7 @@ const manual = (dir, body) => {
   fs.writeFileSync(path.join(project, "manuals", dir, "SKILL.md"), body, "utf8");
 };
 
-const fm = (name, desc) => `---\nname: ${name}\ndescription: ${desc}\n---\n\n# 标题\n\n## 何时用\n\n- 测试\n\n## 前置条件\n\n- 无\n\n## 步骤\n\n1. 做一件事\n   - 验收：成功\n\n## 常见坑\n\n| 现象 | 原因 | 怎么办 |\n|---|---|---|\n| 无 | 无 | 无 |\n`;
+const fm = (name, desc) => `---\nname: ${name}\ndescription: ${desc}\n---\n\n# 标题\n\n## 何时用\n\n- 测试\n\n## 前置条件\n\n- 无\n\n## 步骤\n\n1. 做一件事\n   - 验收：成功\n`;
 
 try {
   console.log("空项目");
@@ -114,6 +114,11 @@ try {
   ok("占位路径不误报", r.code === 0, r.out.split("\n").slice(-2).join(" "));
   fs.rmSync(path.join(project, "manuals", "占位引用"), { recursive: true, force: true });
 
+  manual("少两节", `---\nname: few-sections\ndescription: 故意少两节的手册。当测试时使用。\n---\n\n# 少两节\n\n## 何时用\n\n- 测试\n`);
+  r = run("check.mjs", [], project);
+  ok("少两节会提示、常见坑不再要求", r.out.includes("正文少了") && !r.out.includes("常见坑"));
+  fs.rmSync(path.join(project, "manuals", "少两节"), { recursive: true, force: true });
+
   console.log("看板新旧");
   fs.utimesSync(path.join(project, "manuals", "视频剪辑", "SKILL.md"), new Date(), new Date(Date.now() + 5000));
   r = run("check.mjs", [], project);
@@ -139,7 +144,7 @@ try {
   ok("看板仍然写在项目根", fs.readFileSync(path.join(project, "看板.html"), "utf8").includes("子目录手册"));
 
   console.log("BOM + CRLF");
-  const bom = `\uFEFF---\r\nname: bom-test\r\ndescription: 带 BOM 和 CRLF 的手册，测解析。\r\n---\r\n\r\n# BOM\r\n\r\n## 何时用\r\n\r\n- 测试\r\n\r\n## 前置条件\r\n\r\n- 无\r\n\r\n## 步骤\r\n\r\n1. 做\r\n\r\n## 常见坑\r\n\r\n无\r\n`;
+  const bom = `\uFEFF---\r\nname: bom-test\r\ndescription: 带 BOM 和 CRLF 的手册，测解析。\r\n---\r\n\r\n# BOM\r\n\r\n## 何时用\r\n\r\n- 测试\r\n\r\n## 前置条件\r\n\r\n- 无\r\n\r\n## 步骤\r\n\r\n1. 做\r\n`;
   manual("BOM手册", bom);
   run("build.mjs", [], project);
   r = run("check.mjs", [], project);
