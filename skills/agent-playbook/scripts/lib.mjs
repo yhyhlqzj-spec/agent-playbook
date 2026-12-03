@@ -17,23 +17,19 @@ export function resolveRoot(start = process.cwd()) {
 
 export function parseFrontmatter(text) {
   const meta = {};
-  let body = text;
-  if (text.startsWith("---")) {
-    const parts = text.split("---");
-    if (parts.length >= 3) {
-      for (const raw of parts[1].split(/\r?\n/)) {
-        const line = raw.trim();
-        if (!line || line.startsWith("#")) continue;
-        const i = line.indexOf(":");
-        if (i < 0) continue;
-        const key = line.slice(0, i).trim();
-        const val = line.slice(i + 1).trim().replace(/^["']|["']$/g, "");
-        meta[key] = val;
-      }
-      body = parts.slice(2).join("---");
-    }
+  const src = String(text).replace(/^\uFEFF/, "");
+  const m = /^---\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/.exec(src);
+  if (!m) return { meta, body: src };
+  for (const raw of m[1].split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line || line.startsWith("#")) continue;
+    const i = line.indexOf(":");
+    if (i < 0) continue;
+    const key = line.slice(0, i).trim();
+    const val = line.slice(i + 1).trim().replace(/^["']|["']$/g, "");
+    meta[key] = val;
   }
-  return { meta, body };
+  return { meta, body: src.slice(m[0].length) };
 }
 
 export function firstHeading(body) {
@@ -55,7 +51,7 @@ export function readManuals(root) {
       const full = path.join(d, entry.name);
       if (entry.isDirectory()) walk(full);
       else if (entry.name === "SKILL.md") {
-        const text = fs.readFileSync(full, "utf8");
+        const text = fs.readFileSync(full, "utf8").replace(/^\uFEFF/, "");
         const { meta, body } = parseFrontmatter(text);
         out.push({
           file: full,

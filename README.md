@@ -31,6 +31,14 @@ npx skills add yhyhlqzj-spec/agent-playbook --agent claude-code
 
 > 手动安装也行：把 `skills/agent-playbook/` 整个目录复制到 `.claude/skills/`、`.opencode/skill/` 或对应目录即可。
 
+## 长这样
+
+装好之后，每本手册都会出现在自动生成的看板里（离线单文件，双击就能看）：
+
+![看板](docs/panel.png)
+
+一本完整的手册示例见 [`examples/每周数据周报/SKILL.md`](examples/每周数据周报/SKILL.md)。
+
 ---
 
 ## 它到底解决什么问题
