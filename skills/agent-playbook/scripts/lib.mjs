@@ -79,8 +79,8 @@ export function readManuals(root) {
   return out.sort((a, b) => a.rel.localeCompare(b.rel));
 }
 
-/** 正文里写成 `xxx/yyy.md`、`../a/SKILL.md` 的相对路径引用 */
-export const REF_RE = /`([^`\n]*[/\\][^`\n]*\.(?:md|mjs|js|json|html|txt|ya?ml))`/g;
+/** 正文里写成 `xxx/yyy.md`、`../a/SKILL.md` 的相对路径引用（数据文件故意不查） */
+export const REF_RE = /`([^`\n]*[/\\][^`\n]*\.(?:md|mjs|js|json|html|txt|ya?ml|sh|ps1|bat))`/g;
 
 export function toPosix(p) {
   return p.split(path.sep).join("/");

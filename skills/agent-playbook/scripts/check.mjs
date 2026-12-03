@@ -53,6 +53,10 @@ for (const book of books) {
   const missing = ["何时用", "前置条件", "步骤", "常见坑"].filter((s) => !body.includes(s));
   if (missing.length >= 2) notes.push(`${rel}：正文少了 ${missing.map((s) => `「${s}」`).join("")}（若是工具类手册可忽略）`);
 
+  if (/⚠️\s*(未验证|状态：未验证)/.test(body) && !description.includes("未验证")) {
+    notes.push(`${rel}：正文标了「未验证」，description 末尾也该加「（未验证）」，免得下一个 agent 直接照做`);
+  }
+
   REF_RE.lastIndex = 0;
   let m;
   while ((m = REF_RE.exec(body))) {
