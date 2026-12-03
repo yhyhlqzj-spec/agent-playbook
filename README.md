@@ -1,0 +1,168 @@
+# Agent Playbook
+
+**把重复性的活，写成 agent 能照着干的手册。**
+
+不是 MCP，不是插件，不是框架。就是一个 **Agent Skill** + 一套把经验固化成流程的约定：
+
+- 一本手册 = 一个 `manuals/<场景>/SKILL.md`（标准 Agent Skills 格式，70+ 平台通用）
+- 装一次，你的 agent 就知道**什么时候该记手册、怎么记、记完怎么自检**
+- 手册归你自己，永远在本地，不会被更新覆盖
+
+```
+用户: 这个活以后还得干，记成手册
+agent: → 建 manuals/xxx/SKILL.md → 填步骤和验收 → 跑 finish 自检 → 出看板
+```
+
+---
+
+## 安装
+
+```bash
+npx skills add yhyhlqzj-spec/agent-playbook
+```
+
+装完，你的 agent（Claude Code / Codex / Cursor / OpenCode …）会在合适的时机自己用上它。
+
+也可以只装到当前项目：
+
+```bash
+npx skills add yhyhlqzj-spec/agent-playbook --agent claude-code
+```
+
+> 手动安装也行：把 `skills/agent-playbook/` 整个目录复制到 `.claude/skills/`、`.opencode/skill/` 或对应目录即可。
+
+---
+
+## 它到底解决什么问题
+
+同一个活干第二遍时，agent 还是从零摸索：忘了上次的坑、参数、验收标准。你再说一遍，它再踩一遍。
+
+Agent Playbook 让这件事有落点：
+
+| 没有它 | 有它 |
+|---|---|
+| 每次重讲一遍流程 | 说"按剪辑手册做"，agent 自己读 |
+| 坑踩第二遍才想起来 | 坑写在手册里，做之前就避开 |
+| "做完了"但没标准 | 每步有验收，过了才算完 |
+| 经验散在聊天记录里 | 沉淀成文件，可 review、可交付、可传承 |
+
+它**不新增能力**（不加工具、不加模型），它加的是**经验**。
+
+---
+
+## 用起来长这样
+
+**第一次做某类活** —— 正常做，不用管它。
+
+**第二次** —— 跟 agent 说：
+
+> 「这活以后还得干，把流程记成手册」
+
+agent 会：
+
+1. `node scripts/new.mjs 视频剪辑 --id jian-ji-chu-pian` 建骨架
+2. 按「何时用 / 何时不用 / 前置条件 / 步骤(每步验收) / 常见坑 / 关联」填实
+3. `node scripts/finish.mjs` → 自检 + 生成看板
+
+**以后每次** —— 说「按剪辑手册来」，它读手册、照做、按验收标准验。
+
+**手册用着用着发现不对** —— 当场改，改完再跑一次 `finish.mjs`。手册是活的。
+
+---
+
+## 目录
+
+```
+你的项目/
+├── manuals/                        ← 你的手册，归你
+│   └── 视频剪辑/
+│       └── SKILL.md
+├── 看板.html                       ← 自动生成，浏览器打开看全部手册
+└── .claude/skills/agent-playbook/  ← 安装器放这（别手改）
+    ├── SKILL.md                    ← agent 读的入口
+    ├── templates/SKILL.template.md
+    └── scripts/
+        ├── list.mjs                查有哪些手册
+        ├── new.mjs                 建一本新手册
+        ├── build.mjs               生成看板
+        ├── check.mjs               自检
+        └── finish.mjs              收尾：看板 + 自检 + 清单
+```
+
+**系统文件和你的手册严格分开。** 更新只动 `.claude/skills/agent-playbook/`，绝不碰 `manuals/`。
+
+---
+
+## 命令
+
+```bash
+node scripts/list.mjs [关键词]        # 有哪些手册
+node scripts/new.mjs <场景> --id <id> # 建骨架
+node scripts/build.mjs                # 只更新看板
+node scripts/check.mjs [--fix]        # 只自检（退出码 0/1）
+node scripts/finish.mjs               # 收尾标准动作
+```
+
+（在项目根目录跑；脚本会自动向上找到 `manuals/` 所在的那一层。）
+
+只依赖 Node 内置模块，**无依赖、无网络、无后台进程、不写系统计划任务**。
+
+---
+
+## 手册格式
+
+```markdown
+---
+name: jian-ji-chu-pian
+description: 把已有素材剪成一条能发的片子。当用户说"剪片/出片/加字幕并导出"时使用。
+---
+
+# 视频剪辑 · 作业手册
+
+## 一、何时用
+## 二、何时不用
+## 三、前置条件
+## 四、步骤          ← 每步都要有验收
+## 五、常见坑
+## 六、关联
+```
+
+两条硬要求：
+
+1. **`description` 写清"什么时候该用我"** —— 这是 agent 匹配的唯一依据。
+2. **每一步都有验收** —— "生成视频"不是验收，"1080×1920、-14 LUFS、抽 3 帧无黑屏"才是。
+
+---
+
+## 为什么不做成 MCP / 插件
+
+| 形态 | 为什么不做 |
+|---|---|
+| MCP server | 要配置、要常驻进程。这个系统只是读写 Markdown，不需要协议 |
+| 平台插件 | 绑死一家（Claude / OpenCode / Cursor），失去通用性 |
+| CLI 工具集 | 命令一多就没人记。四个脚本已经是上限 |
+
+**Skill 是这里唯一合理的形态**：零配置、零进程、跨平台，而且它本身就在教 agent 怎么用它。
+
+---
+
+## 更新
+
+```bash
+npx skills update            # 更新所有已装 skill
+npx skills update agent-playbook
+```
+
+更新只替换系统文件；`manuals/` 和 `看板.html` 是你的，不动。
+
+---
+
+## 边界
+
+- 只做「手册」。不做知识库、不做语义检索、不做台账审批。
+- 手册只写**会再做、做过两遍、有验收标准**的活。一次性的坑不写。
+- 工具怎么装怎么用，看工具自己的文档，不复述。
+
+## License
+
+MIT

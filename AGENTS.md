@@ -1,0 +1,46 @@
+# AGENTS.md
+
+这个仓库是 **Agent Playbook 系统本身**（一个 Skill + 几个脚本），你的手册是另一回事。
+
+## 最重要的一条
+
+**动过 `manuals/` 里的任何一本，收尾必须跑：**
+
+```bash
+node skills/agent-playbook/scripts/finish.mjs
+```
+
+它会重建 `看板.html`、自检、列清单。退出码非 0 就是没交付完。
+
+## 结构约定
+
+| 路径 | 是什么 | 能不能手改 |
+|---|---|---|
+| `skills/agent-playbook/SKILL.md` | 给 agent 的入口说明 | 可以，改完要同步 README |
+| `skills/agent-playbook/scripts/*.mjs` | 五个零依赖脚本 | 可以，改完必须跑通 `node scripts/check.mjs` |
+| `skills/agent-playbook/templates/SKILL.template.md` | 新手册骨架 | 可以 |
+| `manuals/` | **用户自己的手册** | 随便改，但**不要提交**（已 gitignore） |
+| `看板.html` | 生成物 | 不要手改，跑 `build.mjs` |
+| `legacy/` | 旧的 Python 版工具与文档 | 只读，别再往里加东西 |
+
+## 写手册的规矩
+
+1. `description` 必须写清「什么时候该用我」，否则 agent 匹配不上。
+2. 每一步都要有**可验收的标准**。
+3. 只写「会再做 + 做过两遍（或机制清楚）+ 能验收」的活；一次性的坑不写。
+4. 工具怎么装、参数怎么填，别抄工具自己的文档——只写自己踩出来的那部分。
+5. 不建第二套结构：没有 `capabilities/`、`knowledge/`、`cases/`。
+
+## 别做的事
+
+- ❌ 不装 Windows 计划任务、不起常驻进程、不挂 git hook。维护 = 人/agent 在收尾时跑一次。
+- ❌ 不打包 zip 发布。发布走 GitHub + `npx skills add`。
+- ❌ 不把用户手册提交到仓库。
+- ❌ 不加 npm 依赖。脚本只用 `node:` 内置模块。
+
+## 脚本改动后的最低验证
+
+```bash
+node skills/agent-playbook/scripts/list.mjs
+node skills/agent-playbook/scripts/finish.mjs   # 必须 0 退出
+```

@@ -1,0 +1,15 @@
+# 你的手册归你自己，不进仓库
+manuals/
+看板.html
+
+# 旧版 Python 工具与打包产物（已由 skills/agent-playbook/scripts 取代）
+legacy/
+
+# 常见噪音
+node_modules/
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+.skills/
+skills-lock.json

@@ -1,0 +1,6 @@
+{
+  "name": "agent-playbook",
+  "version": "0.2.0",
+  "updated": "2026-12-03",
+  "notes": "首个 GitHub 发布形态：单一 Skill + 手册模板 + 4 个零依赖脚本（list/new/build/check/finish）。维护改为任务收尾回流，不装计划任务、不起常驻进程。"
+}
