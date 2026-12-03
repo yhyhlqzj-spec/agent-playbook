@@ -58,8 +58,14 @@ const templatePath = path.join(path.dirname(fileURLToPath(import.meta.url)), "..
 const tpl = fs.readFileSync(templatePath, "utf8");
 const content = tpl.replaceAll("{{name}}", id).replaceAll("{{title}}", title);
 
-fs.mkdirSync(dir, { recursive: true });
-fs.writeFileSync(file, content, "utf8");
+try {
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(file, content, "utf8");
+} catch (err) {
+  console.error(`建不了 ${toPosix(path.relative(root, file))}：${String(err.message).split("\n")[0]}`);
+  console.error("常见原因：目录只读、文件被占用、没有写权限。");
+  process.exit(1);
+}
 
 console.log(`已建：${toPosix(path.relative(root, file))}`);
 console.log("下一步：把 frontmatter 的 description 和正文各节填实（尤其是每一步的验收标准），然后跑：");

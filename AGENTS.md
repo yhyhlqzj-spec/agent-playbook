@@ -41,7 +41,7 @@ node skills/agent-playbook/scripts/finish.mjs
 ## 脚本改动后的最低验证
 
 ```bash
-node test/smoke.mjs                             # 19 项冒烟测试，必须全过
+node test/smoke.mjs                             # 冒烟测试，必须全过
 node skills/agent-playbook/scripts/list.mjs
 node skills/agent-playbook/scripts/finish.mjs   # 必须 0 退出
 ```

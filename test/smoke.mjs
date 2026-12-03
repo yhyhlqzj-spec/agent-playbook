@@ -62,6 +62,9 @@ try {
   r = run("build.mjs", [], project);
   ok("没有 manuals 也能生成看板", r.code === 0 && fs.existsSync(path.join(project, "看板.html")));
 
+  r = run("finish.mjs", [], project);
+  ok("没有手册时 finish 判失败", r.code === 1 && r.out.includes("没有找到任何手册"));
+
   console.log("建手册");
   r = run("new.mjs", ["视频剪辑", "--id", "video-cut"], project);
   ok("中文场景名 + --id 能建", r.code === 0 && fs.existsSync(path.join(project, "manuals", "视频剪辑", "SKILL.md")));
@@ -127,6 +130,13 @@ try {
   r = run("new.mjs", ["子目录手册", "--id", "from-sub"], sub);
   ok("从子目录建，落在项目根", fs.existsSync(path.join(project, "manuals", "子目录手册", "SKILL.md")));
   manual("子目录手册", fm("from-sub", "测试从子目录建手册。当测试时使用。"));
+
+  console.log("嵌套 .git");
+  const nested = path.join(project, "vendor", "lib");
+  fs.mkdirSync(path.join(nested, ".git"), { recursive: true });
+  r = run("finish.mjs", [], nested);
+  ok("子目录里有别人的 .git 也不会认错根", r.code === 0 && !fs.existsSync(path.join(nested, "manuals")) && !fs.existsSync(path.join(nested, "看板.html")));
+  ok("看板仍然写在项目根", fs.readFileSync(path.join(project, "看板.html"), "utf8").includes("子目录手册"));
 
   console.log("BOM + CRLF");
   const bom = `\uFEFF---\r\nname: bom-test\r\ndescription: 带 BOM 和 CRLF 的手册，测解析。\r\n---\r\n\r\n# BOM\r\n\r\n## 何时用\r\n\r\n- 测试\r\n\r\n## 前置条件\r\n\r\n- 无\r\n\r\n## 步骤\r\n\r\n1. 做\r\n\r\n## 常见坑\r\n\r\n无\r\n`;

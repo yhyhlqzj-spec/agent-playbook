@@ -3,8 +3,8 @@ import path from "node:path";
 
 export const NAME_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
-/** 找项目根：优先环境变量，其次向上找有项目标记的目录。 */
-const MARKERS = ["manuals", ".git", "package.json"];
+/** 找项目根：优先环境变量，其次按"最像项目根"的顺序向上找。 */
+const MARKERS = [".git", "package.json"];
 const SKILL_MARKERS = [
   path.join(".claude", "skills", "agent-playbook"),
   path.join(".agents", "skills", "agent-playbook"),
@@ -13,16 +13,31 @@ const SKILL_MARKERS = [
 
 export function resolveRoot(start = process.cwd()) {
   if (process.env.AGENT_PLAYBOOK_ROOT) return path.resolve(process.env.AGENT_PLAYBOOK_ROOT);
-  let dir = path.resolve(start);
-  for (;;) {
-    const hit =
-      MARKERS.some((m) => fs.existsSync(path.join(dir, m))) ||
-      SKILL_MARKERS.some((m) => fs.existsSync(path.join(dir, m)));
-    if (hit) return dir;
+
+  const from = path.resolve(start);
+  const chain = [];
+  for (let dir = from; ; ) {
+    chain.push(dir);
     const up = path.dirname(dir);
-    if (up === dir) return path.resolve(start);
+    if (up === dir) break;
     dir = up;
   }
+  const has = (d, m) => fs.existsSync(path.join(d, m));
+
+  // 1) 最近的有 manuals/ 的目录——最强的"这就是手册项目"信号
+  //    （子目录里嵌套了别的 .git 时，也不会抢走父项目的根）
+  const withManuals = chain.find((d) => has(d, "manuals"));
+  if (withManuals) return withManuals;
+
+  // 2) 最近装了本 skill 的目录
+  const withSkill = chain.find((d) => SKILL_MARKERS.some((m) => has(d, m)));
+  if (withSkill) return withSkill;
+
+  // 3) 最近的 git 仓库 / node 项目
+  const withMarker = chain.find((d) => MARKERS.some((m) => has(d, m)));
+  if (withMarker) return withMarker;
+
+  return from;
 }
 
 export function parseFrontmatter(text) {

@@ -66,6 +66,12 @@ ${body}
 </div></body></html>
 `;
 
-fs.writeFileSync(out, htmlDoc, "utf8");
+try {
+  fs.writeFileSync(out, htmlDoc, "utf8");
+} catch (err) {
+  console.error(`写不了 ${toPosix(path.relative(root, out))}：${String(err.message).split("\n")[0]}`);
+  console.error("常见原因：文件被浏览器/编辑器占用，或目录只读。");
+  process.exit(1);
+}
 console.log(`已生成看板：${toPosix(path.relative(root, out))}（${books.length} 本手册）`);
 if (broken.length) console.log(`[!] ${broken.length} 本读不出来，未上板：${broken.map((b) => b.rel).join("、")}`);

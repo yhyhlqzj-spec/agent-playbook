@@ -21,8 +21,11 @@ if (hit.length === 0) {
 }
 
 for (const b of hit) {
-  console.log(`- ${b.title}  [${b.name}]`);
-  console.log(`  ${b.description}`);
+  const flags = [];
+  if (!b.name) flags.push("缺 name");
+  if (!b.description) flags.push("缺 description");
+  console.log(`- ${b.title}  [${b.name || "?"}]${flags.length ? `  ⚠ ${flags.join("、")}` : ""}`);
+  console.log(`  ${b.description || "（没有 description，agent 匹配不上）"}`);
   console.log(`  ${b.rel}`);
 }
 console.log(`\n共 ${hit.length} 本`);

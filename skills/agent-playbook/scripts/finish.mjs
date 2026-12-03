@@ -17,7 +17,13 @@ const root = resolveRoot();
 const run = (script, extra = []) =>
   execFileSync(process.execPath, [path.join(here, script), ...extra], { cwd: root, stdio: "inherit" });
 
-run("build.mjs");
+try {
+  run("build.mjs");
+} catch (err) {
+  console.error(`看板生成失败：${String(err.message).split("\n")[0]}`);
+  console.error("常见原因：manuals/ 或 看板.html 被占用/没有写权限。");
+  process.exit(1);
+}
 
 let failed = false;
 try {
@@ -25,8 +31,13 @@ try {
 } catch {
   failed = true;
 }
-
 const books = readManuals(root);
+if (books.length === 0) {
+  console.error("");
+  console.error(`[!!] ${root} 下没有找到任何手册。`);
+  console.error("     要么还没建（先跑 new.mjs），要么你在别的目录里执行了（回到有 manuals/ 的项目根）。");
+  process.exit(1);
+}
 console.log(`手册清单（${books.length} 本）：`);
 for (const b of books) console.log(`  - ${b.title} → ${b.rel}`);
 console.log(`看板：${fs.existsSync(path.join(root, "看板.html")) ? "看板.html（双击打开）" : "未生成"}`);

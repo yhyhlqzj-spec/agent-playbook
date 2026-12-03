@@ -158,7 +158,7 @@ description: 把已有素材剪成一条能发的片子。当用户说"剪片/�
 |---|---|
 | MCP server | 要配置、要常驻进程。这个系统只是读写 Markdown，不需要协议 |
 | 平台插件 | 绑死一家（Claude / OpenCode / Cursor），失去通用性 |
-| CLI 工具集 | 命令一多就没人记。四个脚本已经是上限 |
+| CLI 工具集 | 命令一多就没人记。五个脚本已经是上限 |
 
 **Skill 是这里唯一合理的形态**：零配置、零进程、跨平台，而且它本身就在教 agent 怎么用它。
 
@@ -172,6 +172,25 @@ npx skills update agent-playbook
 ```
 
 更新只替换系统文件；`manuals/` 和 `看板.html` 是你的，不动。
+
+关于更新的几个坑（实测）：
+
+| 情况 | 行为 |
+|---|---|
+| 上游版本号没变 | 不覆盖本地文件（改了脚本想同步，用 `npx skills add yhyhlqzj-spec/agent-playbook --force`） |
+| 安装时锁了版本（`...@v0.2.0`） | 永远显示 up-to-date，不会更新 |
+| 你手改过 skill 里的文件 | 更新会覆盖掉，改动请提到上游 |
+| 想知道装的是哪版 | `node <skill目录>/scripts/check.mjs`，第一行有 `(vX.Y.Z)` |
+
+---
+
+## 装好了怎么确认
+
+```bash
+node <skill目录>/scripts/check.mjs
+```
+
+看到 `结论：正常` 就通了；再看 `node <skill目录>/scripts/list.mjs` 能不能列出手册。
 
 ---
 
@@ -191,7 +210,7 @@ npx skills update agent-playbook
 ## 开发
 
 ```bash
-node test/smoke.mjs      # 19 项冒烟测试：空项目 / 坏手册 / BOM / 子目录 / 看板过期 …
+node test/smoke.mjs      # 冒烟测试：空项目 / 坏手册 / BOM / 子目录 / 看板过期 …
 ```
 
 CI 在 Ubuntu + Windows、Node 18/20/22 上跑这套测试。改脚本先跑它。

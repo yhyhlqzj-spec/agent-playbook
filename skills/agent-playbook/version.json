@@ -1,6 +1,6 @@
 {
   "name": "agent-playbook",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "updated": "2026-12-03",
-  "notes": "稳定性加固：新增 20 项冒烟测试（test/smoke.mjs）与 GitHub Actions CI（Ubuntu+Windows × Node 18/20/22）；new.mjs 拒绝带路径分隔符的场景名；读不出来的手册不再让脚本崩溃，改为明确报错；list/build 跳过坏手册并提示。"
+  "notes": "团队实测修复：项目根改为优先认 manuals/，子目录里嵌套别人的 .git 不会再认错根；finish 在 0 本手册时判失败（防止假阴性）；list 标出缺 name/description 的手册；写盘失败给中文提示而不是 Node 调用栈；示例手册去掉不存在的工具命令并统一文件名；README 补更新行为与安装自检。"
 }
