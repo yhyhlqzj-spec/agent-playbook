@@ -93,6 +93,23 @@ try {
   r = run("list.mjs", ["剪片"], project);
   ok("按关键词能搜到", r.code === 0 && r.out.includes("video-cut"));
 
+  console.log("多手册阶段化与记忆线索");
+  const skillDoc = fs.readFileSync(path.join(repo, "skills", "agent-playbook", "SKILL.md"), "utf8");
+  ok("元技能写明按阶段用/阶段交接/记忆检索线索",
+    skillDoc.includes("按阶段用") && skillDoc.includes("阶段交接") && (skillDoc.includes("记忆检索线索") || skillDoc.includes("记忆检索关键词")));
+
+  manual("周报", fm("weekly-report", "每周出一份数据周报。当测试时使用。"));
+  r = run("list.mjs", ["剪片"], project);
+  ok("两本手册按关键词只命中一本", r.code === 0 && r.out.includes("video-cut") && !r.out.includes("weekly-report"));
+  fs.rmSync(path.join(project, "manuals", "周报"), { recursive: true, force: true });
+
+  manual("关联提及", fm("ref-mention", "测试关联里用手册名提及另一本。当测试时使用。") + "\n## 关联\n\n- 相关手册：视频剪辑\n- 记忆检索线索：本 agent 自带 MEMORY.md 直接读\n");
+  run("build.mjs", [], project);
+  r = run("check.mjs", [], project);
+  ok("关联里用手册名而非路径提及另一本时不误报引用", r.code === 0, r.out.split("\n").slice(-2).join(" "));
+  fs.rmSync(path.join(project, "manuals", "关联提及"), { recursive: true, force: true });
+  run("build.mjs", [], project);
+
   console.log("坏手册");
   manual("无头", "# 没有 frontmatter\n");
   r = run("check.mjs", [], project);

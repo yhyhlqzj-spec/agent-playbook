@@ -42,3 +42,4 @@ description: 【一句话说清"什么时候该用我"：什么场景、用户�
 > 线索，不是白名单。没列到的 skill / MCP / 记忆照样可以用。
 - 相关手册：
 - 相关工具 / skill：
+- 记忆检索线索：①本 agent 自带 `MEMORY.md` 直接读；②同 agent 长笔记按主题读 `memory/<topic>.md`；③跨 agent 共享事实/规则用 magpie-memory 搜（`magpie-memory__memory_search`，`scope=all`），搜不到算没有、别猜。关键词写稳定主题词，不写具体数值。
