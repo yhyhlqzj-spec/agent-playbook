@@ -21,8 +21,16 @@ const notes = [];
 const manualsDir = path.join(root, "manuals");
 const books = readManuals(root);
 
+const scriptDir = path.dirname(fileURLToPath(import.meta.url));
+/** 打印一条能直接粘去跑的脚本命令（相对当前目录，带空格时加引号） */
+const cmd = (name) => {
+  let rel = toPosix(path.relative(process.cwd(), path.join(scriptDir, name)));
+  if (/^[\w./-]+$/.test(rel)) return `node ${rel}`;
+  return `node "${rel}"`;
+};
+
 if (!fs.existsSync(manualsDir)) {
-  notes.push("还没有 manuals/ 目录，用 `node scripts/new.mjs <场景名> --id <英文id>` 建第一本");
+  notes.push(`还没有 manuals/ 目录，用 \`${cmd("new.mjs")} <场景名> --id <英文id>\` 建第一本`);
 } else if (books.length === 0) {
   notes.push("manuals/ 里还没有手册");
 }
@@ -33,6 +41,7 @@ for (const book of books) {
 
   if (!name) problems.push(`${rel}：frontmatter 缺 name`);
   else if (!NAME_RE.test(name)) problems.push(`${rel}：name 只能用小写字母/数字/连字符 → ${name}`);
+  else if (name.startsWith("todo-")) problems.push(`${rel}：name 还是占位值 ${name}，改成有意义的英文 id`);
   else if (seen.has(name)) problems.push(`${rel}：name 与 ${seen.get(name)} 重复 → ${name}`);
   else seen.set(name, rel);
 
@@ -49,28 +58,35 @@ for (const book of books) {
   while ((m = REF_RE.exec(body))) {
     const ref = m[1].trim();
     if (!ref || /^(https?:)?\/\//.test(ref) || ref.startsWith("mailto:")) continue;
-    const target = path.resolve(path.dirname(book.file), ref);
-    if (!fs.existsSync(target)) problems.push(`${rel}：引用的文件不存在 → ${ref}`);
+    // 引用可能相对手册自己，也可能相对项目根（两种写法都常见），任一存在就算对
+    const candidates = [path.resolve(path.dirname(book.file), ref), path.resolve(root, ref)];
+    if (!candidates.some((p) => fs.existsSync(p))) {
+      problems.push(`${rel}：引用的文件不存在 → ${ref}`);
+    }
   }
   void mtime;
 }
 
-// 看板是否过期
+// 看板是否过期（--fix 时重建；修好了就不再算问题）
 const panel = path.join(root, "看板.html");
 if (books.length > 0) {
   const newest = Math.max(...books.map((b) => b.mtime.getTime()));
   const panelTime = fs.existsSync(panel) ? fs.statSync(panel).mtime.getTime() : 0;
-  if (!panelTime) {
-    problems.push("看板.html 不存在");
+  const stale = !panelTime
+    ? "看板.html 不存在"
+    : panelTime < newest
+      ? "看板.html 比手册旧（忘了收尾回流？）"
+      : "";
+  if (stale) {
     if (fix) {
-      run("build.mjs");
-      notes.push("已生成看板");
-    }
-  } else if (panelTime < newest) {
-    problems.push("看板.html 比手册旧（忘了收尾回流？）");
-    if (fix) {
-      run("build.mjs");
-      notes.push("已自动重建看板");
+      try {
+        run("build.mjs");
+        notes.push(`已重建看板（原来：${stale}）`);
+      } catch (err) {
+        problems.push(`${stale}；重建失败：${err.message}`);
+      }
+    } else {
+      problems.push(stale);
     }
   }
 }

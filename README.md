@@ -23,6 +23,8 @@ npx skills add yhyhlqzj-spec/agent-playbook
 
 装完，你的 agent（Claude Code / Codex / Cursor / OpenCode …）会在合适的时机自己用上它。
 
+> 前置条件：Node.js 18+（`npx skills` 本身也要 Node）。不需要装任何依赖。
+
 也可以只装到当前项目：
 
 ```bash
@@ -103,15 +105,23 @@ agent 会：
 
 ## 命令
 
+`<skill目录>` = 装好的 skill 目录（就是 `SKILL.md` 所在那层）：
+
 ```bash
-node scripts/list.mjs [关键词]        # 有哪些手册
-node scripts/new.mjs <场景> --id <id> # 建骨架
-node scripts/build.mjs                # 只更新看板
-node scripts/check.mjs [--fix]        # 只自检（退出码 0/1）
-node scripts/finish.mjs               # 收尾标准动作
+node <skill目录>/scripts/list.mjs [关键词]        # 有哪些手册
+node <skill目录>/scripts/new.mjs <场景> --id <id> # 建骨架
+node <skill目录>/scripts/build.mjs                # 只更新看板
+node <skill目录>/scripts/check.mjs [--fix]        # 只自检（退出码 0/1）
+node <skill目录>/scripts/finish.mjs               # 收尾标准动作
 ```
 
-（在项目根目录跑；脚本会自动向上找到 `manuals/` 所在的那一层。）
+例如装在 `.claude/skills/agent-playbook/`，收尾就是：
+
+```bash
+node .claude/skills/agent-playbook/scripts/finish.mjs
+```
+
+在项目根目录跑（脚本会自己向上找 `manuals/`）。
 
 只依赖 Node 内置模块，**无依赖、无网络、无后台进程、不写系统计划任务**。
 

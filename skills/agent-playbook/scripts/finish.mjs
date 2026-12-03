@@ -6,6 +6,7 @@
  *
  * 顺序：重建看板 → 自检 → 打印清单。自检不过就退出码 1，别当交付完成。
  */
+import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
@@ -28,5 +29,6 @@ try {
 const books = readManuals(root);
 console.log(`手册清单（${books.length} 本）：`);
 for (const b of books) console.log(`  - ${b.title} → ${b.rel}`);
+console.log(`看板：${fs.existsSync(path.join(root, "看板.html")) ? "看板.html（双击打开）" : "未生成"}`);
 
 process.exit(failed ? 1 : 0);

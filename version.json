@@ -1,6 +1,6 @@
 {
   "name": "agent-playbook",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "updated": "2026-12-03",
-  "notes": "首个 GitHub 发布形态：单一 Skill + 手册模板 + 4 个零依赖脚本（list/new/build/check/finish）。维护改为任务收尾回流，不装计划任务、不起常驻进程。"
+  "notes": "实测修复：SKILL.md 与脚本提示改为可执行的绝对/相对路径（原写法在安装后跑不起来）；引用校验同时接受项目根相对路径；--fix 修好后不再报错；新增 todo- 占位 name 检查；finish 打印看板路径。"
 }

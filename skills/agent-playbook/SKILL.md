@@ -72,23 +72,23 @@ description: 把已有素材剪成一条能发的片子。当用户说"剪片/�
 
 用户说"按 XX 手册做"或任务命中某本手册时：
 
-1. 先列一下有哪些：`node scripts/list.mjs`（可带关键词，如 `node scripts/list.mjs 字幕`）
+1. 先列一下有哪些：`node <skill目录>/scripts/list.mjs`（可带关键词，如 `... list.mjs 字幕`）
 2. 读中意的那本的全文：`manuals/<场景名>/SKILL.md`
 3. **照它的步骤做，按它的验收标准验。** 不要跳过验收。
 4. 做完如果发现手册有错 / 缺步骤：**当场改手册**，然后收尾回流（见第五节）。
 
-脚本位置相对本 SKILL.md 是 `scripts/`。若当前目录不是项目根，加 `--root` 不方便时，直接 `cd` 到有 `manuals/` 的那一层再跑。
+`<skill目录>` 就是**本 SKILL.md 所在的那个目录**（你是从它读到这些字的）。脚本会自己向上找 `manuals/` 所在的项目根，所以在项目根执行就行。
 
 ---
 
 ## 四、写一本新手册
 
 ```bash
-node scripts/new.mjs <场景名> --id <英文id>
-# 例：node scripts/new.mjs 视频剪辑 --id jian-ji-chu-pian
+node <skill目录>/scripts/new.mjs <场景名> --id <英文id>
+# 例：node .claude/skills/agent-playbook/scripts/new.mjs 视频剪辑 --id video-cut
 ```
 
-它会建好 `manuals/<场景名>/SKILL.md` 骨架。然后：
+它会建好 `manuals/<场景名>/SKILL.md` 骨架，并打印下一步该跑的完整命令。然后：
 
 1. 把 `description` 改实（最关键）
 2. 按六节填内容，**每一步补上验收**
@@ -96,7 +96,7 @@ node scripts/new.mjs <场景名> --id <英文id>
 4. 收尾：
 
 ```bash
-node scripts/finish.mjs
+node <skill目录>/scripts/finish.mjs
 ```
 
 ---
@@ -106,7 +106,7 @@ node scripts/finish.mjs
 **只要动过手册，结束任务前必须跑：**
 
 ```bash
-node scripts/finish.mjs
+node <skill目录>/scripts/finish.mjs
 ```
 
 它做三件事：重建 `看板.html` → 自检（结构 / frontmatter / 引用 / 看板是否最新）→ 列出手册清单。
@@ -117,15 +117,23 @@ node scripts/finish.mjs
 
 ## 六、命令表
 
+`<skill目录>` = 本 SKILL.md 所在目录。常见安装位置：
+
+| 装在哪 | 收尾命令长这样 |
+|---|---|
+| `.claude/skills/agent-playbook/` | `node .claude/skills/agent-playbook/scripts/finish.mjs` |
+| `.agents/skills/agent-playbook/` | `node .agents/skills/agent-playbook/scripts/finish.mjs` |
+| 全局 `~/.claude/skills/agent-playbook/` | `node ~/.claude/skills/agent-playbook/scripts/finish.mjs` |
+
 | 命令 | 作用 |
 |---|---|
-| `node scripts/list.mjs [关键词]` | 列手册（名称 + 描述 + 路径） |
-| `node scripts/new.mjs <场景名> --id <id>` | 建一本新手册的骨架 |
-| `node scripts/build.mjs` | 只重建看板 `看板.html` |
-| `node scripts/check.mjs [--fix]` | 只自检，退出码 0/1；`--fix` 顺手重建看板 |
-| `node scripts/finish.mjs` | **收尾标准动作**：看板 + 自检 + 清单 |
+| `node <skill目录>/scripts/list.mjs [关键词]` | 列手册（名称 + 描述 + 路径） |
+| `node <skill目录>/scripts/new.mjs <场景名> --id <id>` | 建一本新手册的骨架 |
+| `node <skill目录>/scripts/build.mjs` | 只重建看板 `看板.html` |
+| `node <skill目录>/scripts/check.mjs [--fix]` | 只自检，退出码 0/1；`--fix` 顺手重建看板 |
+| `node <skill目录>/scripts/finish.mjs` | **收尾标准动作**：看板 + 自检 + 清单 |
 
-全部只用 Node 内置模块，无依赖、无网络、无后台进程。
+全部只用 Node 内置模块，无依赖、无网络、无后台进程。**不要写 `node scripts/xxx.mjs`**——那是脚本自己的目录，不是项目根，直接跑会找不到文件。
 
 ---
 
