@@ -1,19 +1,8 @@
 # Agent Playbook
 
-**把重复性的活，写成 agent 能照着干的手册。**
+装一个 skill，把重复的活写成手册——下次说「按 XX 手册做」，agent 自己读、照着做、按验收标准验。
 
-不是 MCP，不是插件，不是框架。就是一个 **Agent Skill** + 一套把经验固化成流程的约定：
-
-- 一本手册 = 一个 `manuals/<场景>/SKILL.md`（标准 Agent Skills 格式，70+ 平台通用）
-- 装一次，你的 agent 就知道**什么时候该记手册、怎么记、记完怎么自检**
-- 手册归你自己，永远在本地，不会被更新覆盖
-
-```
-用户: 这个活以后还得干，记成手册
-agent: → 建 manuals/xxx/SKILL.md → 填步骤和验收 → 跑 finish 自检 → 出看板
-```
-
----
+不是 MCP、不是插件、不起服务，也不加依赖：**一个 Agent Skill + 几本本地手册**。手册只写「流程 + 验收」，坑和会变的参数放记忆；多手册任务按阶段用，先筛再读、一次读一本；记忆优先读本 agent 的 `MEMORY.md` / `memory/<topic>.md`，跨 agent 才搜 magpie。
 
 ## 安装
 
@@ -21,25 +10,21 @@ agent: → 建 manuals/xxx/SKILL.md → 填步骤和验收 → 跑 finish 自检
 npx skills add yhyhlqzj-spec/agent-playbook
 ```
 
-装完，你的 agent（Claude Code / Codex / Cursor / OpenCode …）会在合适的时机自己用上它。**不用选工作目录**——手册默认放在 skill 安装目录旁边的 `agent-playbook-data/`，你在哪个项目里干活都一样。
+装完就能用，**不用选工作目录**：手册默认放在 skill 旁边的 `agent-playbook-data/`。**Node 18+，零依赖**；`npx skills update` 只换 skill 本身，不碰你的手册和看板。
 
-> 前置条件：Node.js 18+（`npx skills` 本身也要 Node）。不需要装任何依赖。
-
-也可以只装到当前项目：
+想看手册架（离线单文件，双击也能开）：
 
 ```bash
-npx skills add yhyhlqzj-spec/agent-playbook --agent claude-code
+node <skill目录>/scripts/open.mjs
 ```
 
-> 手动安装也行：把 `skills/agent-playbook/` 整个目录复制到 `.claude/skills/`、`.opencode/skill/` 或对应目录即可。
+加 `--print` 只打印链接、不弹窗。
 
 ## 长这样
 
-装好之后，每本手册都会出现在自动生成的看板里（离线单文件，双击就能看）：
-
 ![看板](docs/panel.png)
 
-一本完整的手册示例见 [`examples/每周数据周报/SKILL.md`](examples/每周数据周报/SKILL.md)。
+一本完整手册示例：[`examples/每周数据周报/SKILL.md`](examples/每周数据周报/SKILL.md)。
 
 ---
 
