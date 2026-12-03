@@ -8,7 +8,9 @@
 import { readManuals, resolveRoot } from "./lib.mjs";
 
 const kw = process.argv.slice(2).join(" ").trim();
-const books = readManuals(resolveRoot());
+const all = readManuals(resolveRoot());
+const broken = all.filter((b) => b.error);
+const books = all.filter((b) => !b.error);
 const hit = kw
   ? books.filter((b) => `${b.name} ${b.title} ${b.description}`.toLowerCase().includes(kw.toLowerCase()))
   : books;
@@ -24,3 +26,4 @@ for (const b of hit) {
   console.log(`  ${b.rel}`);
 }
 console.log(`\n共 ${hit.length} 本`);
+if (broken.length) console.log(`[!] 另有 ${broken.length} 本读不出来：${broken.map((b) => b.rel).join("、")}`);

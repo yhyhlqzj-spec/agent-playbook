@@ -188,6 +188,16 @@ npx skills update agent-playbook
 
 ---
 
+## 开发
+
+```bash
+node test/smoke.mjs      # 19 项冒烟测试：空项目 / 坏手册 / BOM / 子目录 / 看板过期 …
+```
+
+CI 在 Ubuntu + Windows、Node 18/20/22 上跑这套测试。改脚本先跑它。
+
+---
+
 ## 边界
 
 - 只做「手册」。不做知识库、不做语义检索、不做台账审批。

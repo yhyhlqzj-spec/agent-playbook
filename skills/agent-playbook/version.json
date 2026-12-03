@@ -1,6 +1,6 @@
 {
   "name": "agent-playbook",
-  "version": "0.2.4",
+  "version": "0.3.0",
   "updated": "2026-12-03",
-  "notes": "第二轮真实试用反馈：补『整本未验证』的交付标准与状态行；点明自检盲区（结构过了≠手册合格）并给交付前 5 条自查；区分『手册写错』与『这次做不了』；明确 data/ 等任务产物不算第二套结构；--id 用英文语义；引用检查扩展到 sh/ps1/bat/yml，并说明数据文件故意不查。"
+  "notes": "稳定性加固：新增 20 项冒烟测试（test/smoke.mjs）与 GitHub Actions CI（Ubuntu+Windows × Node 18/20/22）；new.mjs 拒绝带路径分隔符的场景名；读不出来的手册不再让脚本崩溃，改为明确报错；list/build 跳过坏手册并提示。"
 }

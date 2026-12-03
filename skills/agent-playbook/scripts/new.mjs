@@ -22,6 +22,12 @@ if (!title) {
   process.exit(1);
 }
 
+// 场景名只当目录名用：不许带路径分隔符，不许 . / .. 开头（防写到 manuals/ 外面）
+if (/[\\/]/.test(title) || title === "." || title === ".." || /^\./.test(title)) {
+  console.error(`场景名不能带路径分隔符或以点开头：${title}`);
+  process.exit(1);
+}
+
 const root = resolveRoot();
 const dir = path.join(root, "manuals", title);
 const file = path.join(dir, "SKILL.md");

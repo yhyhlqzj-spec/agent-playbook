@@ -11,7 +11,9 @@ import path from "node:path";
 import { readManuals, resolveRoot, toPosix } from "./lib.mjs";
 
 const root = resolveRoot();
-const books = readManuals(root);
+const all = readManuals(root);
+const broken = all.filter((b) => b.error);
+const books = all.filter((b) => !b.error);
 const out = path.join(root, "看板.html");
 
 const esc = (s) =>
@@ -66,3 +68,4 @@ ${body}
 
 fs.writeFileSync(out, htmlDoc, "utf8");
 console.log(`已生成看板：${toPosix(path.relative(root, out))}（${books.length} 本手册）`);
+if (broken.length) console.log(`[!] ${broken.length} 本读不出来，未上板：${broken.map((b) => b.rel).join("、")}`);

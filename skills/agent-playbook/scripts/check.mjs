@@ -39,6 +39,11 @@ const seen = new Map();
 for (const book of books) {
   const { rel, name, description, body, mtime } = book;
 
+  if (book.error) {
+    problems.push(`${rel}：读不出来 → ${book.error}`);
+    continue;
+  }
+
   if (!name) problems.push(`${rel}：frontmatter 缺 name`);
   else if (!NAME_RE.test(name)) problems.push(`${rel}：name 只能用小写字母/数字/连字符 → ${name}`);
   else if (name.startsWith("todo-")) problems.push(`${rel}：name 还是占位值 ${name}，改成有意义的英文 id`);

@@ -61,11 +61,18 @@ export function readManuals(root) {
       const full = path.join(d, entry.name);
       if (entry.isDirectory()) walk(full);
       else if (entry.name === "SKILL.md") {
-        const text = fs.readFileSync(full, "utf8").replace(/^\uFEFF/, "");
+        const rel = path.relative(root, full).split(path.sep).join("/");
+        let text;
+        try {
+          text = fs.readFileSync(full, "utf8").replace(/^\uFEFF/, "");
+        } catch (err) {
+          out.push({ file: full, rel, name: "", description: "", title: entry.name, body: "", mtime: new Date(0), error: err.message });
+          continue;
+        }
         const { meta, body } = parseFrontmatter(text);
         out.push({
           file: full,
-          rel: path.relative(root, full).split(path.sep).join("/"),
+          rel,
           name: meta.name || "",
           description: meta.description || "",
           title: firstHeading(body) || path.basename(path.dirname(full)),

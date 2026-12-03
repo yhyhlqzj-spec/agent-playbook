@@ -1,0 +1,147 @@
+#!/usr/bin/env node
+/**
+ * 冒烟测试：把脚本当成用户在用，跑一遍关键路径 + 故意写坏的手册。
+ *
+ *   node test/smoke.mjs
+ *
+ * 只在临时目录里折腾，不碰当前项目。退出码 0 = 全过。
+ */
+import { execFileSync } from "node:child_process";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const scripts = path.join(repo, "skills", "agent-playbook", "scripts");
+
+let passed = 0;
+const failures = [];
+
+function run(script, args = [], cwd) {
+  try {
+    const out = execFileSync(process.execPath, [path.join(scripts, script), ...args], {
+      cwd,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+    return { code: 0, out };
+  } catch (err) {
+    return { code: err.status ?? 1, out: `${err.stdout ?? ""}${err.stderr ?? ""}` };
+  }
+}
+
+function ok(name, cond, detail = "") {
+  if (cond) {
+    passed++;
+    console.log(`  ok   ${name}`);
+  } else {
+    failures.push(`${name}${detail ? ` — ${detail}` : ""}`);
+    console.log(`  FAIL ${name}${detail ? ` — ${detail}` : ""}`);
+  }
+}
+
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "ap-smoke-"));
+const project = path.join(tmp, "项目 有空格");
+fs.mkdirSync(project, { recursive: true });
+fs.writeFileSync(path.join(project, "package.json"), "{}\n");
+
+const manual = (dir, body) => {
+  fs.mkdirSync(path.join(project, "manuals", dir), { recursive: true });
+  fs.writeFileSync(path.join(project, "manuals", dir, "SKILL.md"), body, "utf8");
+};
+
+const fm = (name, desc) => `---\nname: ${name}\ndescription: ${desc}\n---\n\n# 标题\n\n## 何时用\n\n- 测试\n\n## 前置条件\n\n- 无\n\n## 步骤\n\n1. 做一件事\n   - 验收：成功\n\n## 常见坑\n\n| 现象 | 原因 | 怎么办 |\n|---|---|---|\n| 无 | 无 | 无 |\n`;
+
+try {
+  console.log("空项目");
+  let r = run("check.mjs", [], project);
+  ok("没有 manuals 时自检通过", r.code === 0, r.out.split("\n").slice(-2).join(" "));
+  ok("提示怎么建第一本", r.out.includes("new.mjs"));
+
+  r = run("build.mjs", [], project);
+  ok("没有 manuals 也能生成看板", r.code === 0 && fs.existsSync(path.join(project, "看板.html")));
+
+  console.log("建手册");
+  r = run("new.mjs", ["视频剪辑", "--id", "video-cut"], project);
+  ok("中文场景名 + --id 能建", r.code === 0 && fs.existsSync(path.join(project, "manuals", "视频剪辑", "SKILL.md")));
+  ok("提示里带真实脚本路径", r.out.includes("finish.mjs") && r.out.includes("agent-playbook"));
+
+  r = run("check.mjs", [], project);
+  ok("模板占位没填会被拦", r.code === 1 && r.out.includes("占位文字"));
+
+  r = run("new.mjs", ["视频剪辑", "--id", "video-cut"], project);
+  ok("同名手册不覆盖", r.code === 1 && r.out.includes("已经存在"));
+
+  r = run("new.mjs", ["纯中文"], project);
+  ok("不给 --id 也能建但给占位", r.code === 0);
+  fs.rmSync(path.join(project, "manuals", "纯中文"), { recursive: true, force: true });
+
+  r = run("new.mjs", ["../跑出去", "--id", "escape"], project);
+  ok("场景名带路径分隔符会被拒", r.code === 1 && !fs.existsSync(path.join(project, "跑出去")));
+
+  console.log("正常收尾");
+  manual("视频剪辑", fm("video-cut", "把素材剪成一条能发的片子。当用户说剪片时使用。"));
+  r = run("finish.mjs", [], project);
+  ok("finish 退出码 0", r.code === 0, r.out.split("\n").slice(-3).join(" "));
+  ok("看板里有这本", fs.readFileSync(path.join(project, "看板.html"), "utf8").includes("视频剪辑"));
+
+  r = run("list.mjs", ["剪片"], project);
+  ok("按关键词能搜到", r.code === 0 && r.out.includes("video-cut"));
+
+  console.log("坏手册");
+  manual("无头", "# 没有 frontmatter\n");
+  r = run("check.mjs", [], project);
+  ok("缺 frontmatter 会报", r.code === 1 && r.out.includes("缺 name"));
+  fs.rmSync(path.join(project, "manuals", "无头"), { recursive: true, force: true });
+
+  manual("重名", fm("video-cut", "重复名字的手册，用来测重名。"));
+  r = run("check.mjs", [], project);
+  ok("name 重复会报", r.code === 1 && r.out.includes("重复"));
+  fs.rmSync(path.join(project, "manuals", "重名"), { recursive: true, force: true });
+
+  manual("坏引用", fm("bad-ref", "测试引用检查。当测试时使用。") + "\n见 `docs/不存在.md`。\n");
+  r = run("check.mjs", [], project);
+  ok("引用不存在的文件会报", r.code === 1 && r.out.includes("引用的文件不存在"));
+  fs.rmSync(path.join(project, "manuals", "坏引用"), { recursive: true, force: true });
+
+  manual("占位引用", fm("placeholder", "测试占位路径不误报。当测试时使用。") + "\n见 `data/<日期>/x.json` 与 `assets/*.mp4`。\n");
+  run("build.mjs", [], project);
+  r = run("check.mjs", [], project);
+  ok("占位路径不误报", r.code === 0, r.out.split("\n").slice(-2).join(" "));
+  fs.rmSync(path.join(project, "manuals", "占位引用"), { recursive: true, force: true });
+
+  console.log("看板新旧");
+  fs.utimesSync(path.join(project, "manuals", "视频剪辑", "SKILL.md"), new Date(), new Date(Date.now() + 5000));
+  r = run("check.mjs", [], project);
+  ok("看板过期会报", r.code === 1 && r.out.includes("比手册旧"));
+  r = run("check.mjs", ["--fix"], project);
+  ok("--fix 修好后通过", r.code === 0, r.out.split("\n").slice(-2).join(" "));
+  // 把刚才人为推到未来的时间改回来，免得后面的断言被影响
+  const past = new Date(Date.now() - 60_000);
+  fs.utimesSync(path.join(project, "manuals", "视频剪辑", "SKILL.md"), past, past);
+
+  console.log("子目录");
+  const sub = path.join(project, "src", "deep");
+  fs.mkdirSync(sub, { recursive: true });
+  r = run("new.mjs", ["子目录手册", "--id", "from-sub"], sub);
+  ok("从子目录建，落在项目根", fs.existsSync(path.join(project, "manuals", "子目录手册", "SKILL.md")));
+  manual("子目录手册", fm("from-sub", "测试从子目录建手册。当测试时使用。"));
+
+  console.log("BOM + CRLF");
+  const bom = `\uFEFF---\r\nname: bom-test\r\ndescription: 带 BOM 和 CRLF 的手册，测解析。\r\n---\r\n\r\n# BOM\r\n\r\n## 何时用\r\n\r\n- 测试\r\n\r\n## 前置条件\r\n\r\n- 无\r\n\r\n## 步骤\r\n\r\n1. 做\r\n\r\n## 常见坑\r\n\r\n无\r\n`;
+  manual("BOM手册", bom);
+  run("build.mjs", [], project);
+  r = run("check.mjs", [], project);
+  ok("BOM/CRLF 能正确解析", r.code === 0 && r.out.includes("3 本"), r.out.split("\n").slice(-2).join(" "));
+} finally {
+  fs.rmSync(tmp, { recursive: true, force: true });
+}
+
+console.log("-".repeat(48));
+if (failures.length) {
+  console.log(`失败 ${failures.length} 项 / 通过 ${passed} 项`);
+  for (const f of failures) console.log(`  - ${f}`);
+  process.exit(1);
+}
+console.log(`全部通过（${passed} 项）`);
