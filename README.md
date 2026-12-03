@@ -21,7 +21,7 @@ agent: → 建 manuals/xxx/SKILL.md → 填步骤和验收 → 跑 finish 自检
 npx skills add yhyhlqzj-spec/agent-playbook
 ```
 
-装完，你的 agent（Claude Code / Codex / Cursor / OpenCode …）会在合适的时机自己用上它。
+装完，你的 agent（Claude Code / Codex / Cursor / OpenCode …）会在合适的时机自己用上它。**不用选工作目录**——手册默认放在 skill 安装目录旁边的 `agent-playbook-data/`，你在哪个项目里干活都一样。
 
 > 前置条件：Node.js 18+（`npx skills` 本身也要 Node）。不需要装任何依赖。
 
@@ -82,24 +82,21 @@ agent 会：
 
 ## 目录
 
+**装完不用选工作目录。** 手册默认放在 agent 的 skills 目录旁边：
+
 ```
-你的项目/
-├── manuals/                        ← 你的手册，归你
-│   └── 视频剪辑/
-│       └── SKILL.md
-├── 看板.html                       ← 自动生成，浏览器打开看全部手册
-└── .claude/skills/agent-playbook/  ← 安装器放这（别手改）
-    ├── SKILL.md                    ← agent 读的入口
-    ├── templates/SKILL.template.md
-    └── scripts/
-        ├── list.mjs                查有哪些手册
-        ├── new.mjs                 建一本新手册
-        ├── build.mjs               生成看板
-        ├── check.mjs               自检
-        └── finish.mjs              收尾：看板 + 自检 + 清单
+~/.claude/skills/                     ← 或 .agents/skills/、.opencode/skill/
+├── agent-playbook/                   ← 系统本体，更新会替换
+│   ├── SKILL.md
+│   └── scripts/, templates/, version.json
+└── agent-playbook-data/              ← 你的手册和看板，更新不会碰
+    ├── manuals/视频剪辑/SKILL.md
+    └── 看板.html
 ```
 
-**系统文件和你的手册严格分开。** 更新只动**已安装的 skill 目录**（`.claude/skills/…`、`.agents/skills/…` 或全局），绝不碰 `manuals/`。
+如果当前项目里本来就有 `manuals/`，会继续用项目里那套（老用法兼容）。
+
+**系统文件和你的手册严格分开。** 更新只动**已安装的 skill 目录**（`.claude/skills/…`、`.agents/skills/…` 或全局），绝不碰 `manuals/` 或 `agent-playbook-data/`。
 
 ---
 

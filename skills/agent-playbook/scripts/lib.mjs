@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 export const NAME_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
@@ -24,19 +25,25 @@ export function resolveRoot(start = process.cwd()) {
   }
   const has = (d, m) => fs.existsSync(path.join(d, m));
 
-  // 1) 最近的有 manuals/ 的目录——最强的"这就是手册项目"信号
-  //    （子目录里嵌套了别的 .git 时，也不会抢走父项目的根）
+  // 1) 最近的有 manuals/ 的目录——老项目/开发者仓库沿用原来的项目内手册
   const withManuals = chain.find((d) => has(d, "manuals"));
   if (withManuals) return withManuals;
 
-  // 2) 最近装了本 skill 的目录
+  // 2) 默认数据目录：装在哪个 agent 的 skills 目录，手册就放在它旁边的
+  //    agent-playbook-data/。不用选工作目录，也不受 npx skills update 影响
+  //    （更新只清 skill 自己那个目录，不碰旁边的数据目录）。
+  const skillDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+  const skillsRoot = path.dirname(skillDir);
+  const owner = path.basename(path.dirname(skillsRoot));
+  const isAgentSkillsDir = /^(\.claude|\.agents|\.opencode|\.cursor|opencode|claude)$/i.test(owner);
+  const dataDir = path.join(skillsRoot, "agent-playbook-data");
+  if (isAgentSkillsDir) return dataDir;
+
+  // 3) 兜底：最近装了本 skill 的目录 / git 仓库 / node 项目
   const withSkill = chain.find((d) => SKILL_MARKERS.some((m) => has(d, m)));
   if (withSkill) return withSkill;
-
-  // 3) 最近的 git 仓库 / node 项目
   const withMarker = chain.find((d) => MARKERS.some((m) => has(d, m)));
   if (withMarker) return withMarker;
-
   return from;
 }
 

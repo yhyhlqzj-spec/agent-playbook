@@ -151,6 +151,29 @@ try {
   ok("删光手册后提示看板还有旧内容", r.code === 0 && r.out.includes("还有旧手册"));
   r = run("check.mjs", ["--fix"], project);
   ok("--fix 会把看板清空", r.code === 0 && !fs.readFileSync(path.join(project, "看板.html"), "utf8").includes('class="item"'));
+
+  console.log("默认数据目录（装完不用选工作目录）");
+  const installed = path.join(tmp, "home", ".claude", "skills", "agent-playbook");
+  fs.cpSync(path.join(repo, "skills", "agent-playbook"), installed, { recursive: true });
+  const elsewhere = path.join(tmp, "随便一个项目");
+  fs.mkdirSync(elsewhere, { recursive: true });
+  const runAt = (script, args, cwd) => {
+    try {
+      return { code: 0, out: execFileSync(process.execPath, [script, ...args], { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }) };
+    } catch (err) {
+      return { code: err.status ?? 1, out: `${err.stdout ?? ""}${err.stderr ?? ""}` };
+    }
+  };
+  const dataDir = path.join(tmp, "home", ".claude", "skills", "agent-playbook-data");
+  const is = path.join(installed, "scripts");
+  r = runAt(path.join(is, "new.mjs"), ["默认手册", "--id", "default-manual"], elsewhere);
+  const defaultFile = path.join(dataDir, "manuals", "默认手册", "SKILL.md");
+  ok("手册落在 skill 旁边的数据目录", r.code === 0 && fs.existsSync(defaultFile), r.out.split("\n")[0]);
+  ok("数据目录不在 skill 目录里（更新不会删）", !defaultFile.startsWith(installed + path.sep));
+  fs.writeFileSync(defaultFile, fm("default-manual", "测试免选工作目录的默认手册。当测试时使用。"), "utf8");
+  r = runAt(path.join(is, "finish.mjs"), [], elsewhere);
+  ok("在别的项目里也能收尾", r.code === 0, r.out.split("\n").slice(-2).join(" "));
+  ok("看板生成在数据目录", fs.existsSync(path.join(dataDir, "看板.html")));
 } finally {
   fs.rmSync(tmp, { recursive: true, force: true });
 }

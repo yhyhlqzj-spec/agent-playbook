@@ -16,10 +16,10 @@ node skills/agent-playbook/scripts/finish.mjs
 
 | 路径 | 是什么 | 能不能手改 |
 |---|---|---|
-| `skills/agent-playbook/SKILL.md` | 给 agent 的入口说明 | 可以，改完要同步 README |
+| `skills/agent-playbook/` | 系统本体 | 可以，改完要同步 README |
 | `skills/agent-playbook/scripts/*.mjs` | 五个零依赖脚本 | 可以，改完必须跑通 `node scripts/check.mjs` |
 | `skills/agent-playbook/templates/SKILL.template.md` | 新手册骨架 | 可以 |
-| `manuals/` | **用户自己的手册** | 随便改，但**不要提交**（已 gitignore） |
+| `manuals/` | 开发者仓库自己的手册（脚本会优先用项目里这套） | 随便改，但**不要提交**（已 gitignore） |
 | `看板.html` | 生成物 | 不要手改，跑 `build.mjs` |
 | `legacy/` | 旧的 Python 版工具与文档 | 只读，别再往里加东西 |
 
