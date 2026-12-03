@@ -24,6 +24,7 @@ function run(script, args = [], cwd) {
       cwd,
       encoding: "utf8",
       stdio: ["ignore", "pipe", "pipe"],
+      env: { ...process.env, AGENT_PLAYBOOK_NO_OPEN: "1" }, // 测试里绝不弹浏览器
     });
     return { code: 0, out };
   } catch (err) {
@@ -129,6 +130,12 @@ try {
   const past = new Date(Date.now() - 60_000);
   fs.utimesSync(path.join(project, "manuals", "视频剪辑", "SKILL.md"), past, past);
 
+  console.log("打开面板");
+  r = run("open.mjs", ["--print"], project);
+  ok("--print 只打印链接不弹窗", r.code === 0 && r.out.includes("file:///") && r.out.includes("--print"), r.out.split("\n")[0]);
+  r = run("open.mjs", ["--auto"], project);
+  ok("--auto 在没有 Orca 的环境只打印", r.code === 0 && r.out.includes("不自动开浏览器") && !r.out.includes("--print"));
+
   console.log("子目录");
   const sub = path.join(project, "src", "deep");
   fs.mkdirSync(sub, { recursive: true });
@@ -164,7 +171,7 @@ try {
   fs.mkdirSync(elsewhere, { recursive: true });
   const runAt = (script, args, cwd) => {
     try {
-      return { code: 0, out: execFileSync(process.execPath, [script, ...args], { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }) };
+      return { code: 0, out: execFileSync(process.execPath, [script, ...args], { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], env: { ...process.env, AGENT_PLAYBOOK_NO_OPEN: "1" } }) };
     } catch (err) {
       return { code: err.status ?? 1, out: `${err.stdout ?? ""}${err.stderr ?? ""}` };
     }

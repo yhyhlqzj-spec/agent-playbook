@@ -1,6 +1,6 @@
 ---
 name: agent-playbook
-description: 把重复性的活沉淀成可照着执行的工作手册（Agent Skills 格式），并在收尾时自检和更新看板。当用户说"记成手册 / 沉淀一下 / 固化流程 / 下次还这么干 / 按手册来 / 更新手册"，或同一类任务已经做过两遍以上、值得写成流程时使用。也用于查已有手册并照着执行。
+description: 把重复性的活沉淀成可照着执行的工作手册（Agent Skills 格式），并在收尾时自检和更新看板。当用户说"记成手册 / 沉淀一下 / 固化流程 / 下次还这么干 / 按手册来 / 更新手册 / 打开手册 / 打开工作手册 / 打开手册面板 / 看板"，或同一类任务已经做过两遍以上、值得写成流程时使用。也用于查已有手册并照着执行。
 ---
 
 # Agent Playbook · 工作手册系统
@@ -8,6 +8,18 @@ description: 把重复性的活沉淀成可照着执行的工作手册（Agent S
 一套很轻的东西：**把活写成手册，让 agent 下次照着干。**
 
 不建知识库、不做检索、不起服务。手册就是标准 `SKILL.md`，任何支持该格式的 agent 都能直接读。
+
+## 打开手册面板（用户说"打开手册"时）
+
+用户说「打开手册 / 打开工作手册 / 打开手册面板 / 看板 / 手册架」时，**只做这一件事**：
+
+```bash
+node <skill目录>/scripts/open.mjs
+```
+
+它找到 `看板.html`（没有就先生成），然后在 Orca 里切到/新开标签页，或交给系统默认浏览器。无界面环境加 `--print`，只把链接打给用户。
+
+**agent 命中本 skill 时也要自动开一次**（除非用户明确说别弹窗）：先跑 `node <skill目录>/scripts/open.mjs --auto`。`--auto` 只在 Orca 里真的开标签，别处只打印链接，不打扰终端用户。
 
 ## 手册放哪（不用选工作目录）
 
@@ -146,7 +158,7 @@ node <skill目录>/scripts/finish.mjs
 node <skill目录>/scripts/finish.mjs
 ```
 
-它做三件事：重建 `看板.html` → 自检（结构 / frontmatter / 引用 / 看板是否最新）→ 列出手册清单。
+它做四件事：重建 `看板.html` → 自检（结构 / frontmatter / 引用 / 看板是否最新）→ 列出手册清单 → 自动打开面板（`--auto`：只在 Orca 里真开标签，别处只打印链接）。
 
 **不跑等于没交付**：看板是旧的，自检没做，下一任 agent 看到的是过期状态。自检退出码非 0 就必须修到 0。**一本手册都没有时 `finish` 会直接判失败**——那说明你要么还没建，要么在错的目录里跑。
 
@@ -180,6 +192,7 @@ node <skill目录>/scripts/finish.mjs
 | `node <skill目录>/scripts/build.mjs` | 只重建看板 `看板.html` |
 | `node <skill目录>/scripts/check.mjs [--fix]` | 只自检，退出码 0/1；`--fix` 顺手重建看板 |
 | `node <skill目录>/scripts/finish.mjs` | **收尾标准动作**：看板 + 自检 + 清单 |
+| `node <skill目录>/scripts/open.mjs [--print\|--auto]` | 打开手册面板；`--print` 只给链接，`--auto` 命中 skill 时自动开 |
 
 全部只用 Node 内置模块，无依赖、无网络、无后台进程。**不要写 `node scripts/xxx.mjs`**——那是脚本自己的目录，不是项目根，直接跑会找不到文件。
 

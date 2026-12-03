@@ -72,11 +72,13 @@ agent 会：
 
 1. `node scripts/new.mjs 视频剪辑 --id jian-ji-chu-pian` 建骨架
 2. 按「何时用 / 何时不用 / 前置条件 / 步骤(每步验收) / 关联」填实（三节必写；坑记到记忆系统）
-3. `node scripts/finish.mjs` → 自检 + 生成看板
+3. `node scripts/finish.mjs` → 自检 + 生成看板 + 自动打开面板
 
 **以后每次** —— 说「按剪辑手册来」，它读手册、照做、按验收标准验。手册只是这类活的**下限**，不是全集：没写的环节它照样可以用其他 skill / MCP / 记忆，不是只看「关联」那几条。
 
 **手册用着用着发现不对** —— 当场改，改完再跑一次 `finish.mjs`。手册是活的。
+
+**用户说「打开手册 / 打开工作手册 / 打开手册面板 / 看板」** —— 跑 `node <skill目录>/scripts/open.mjs`，把面板打开给用户看。agent 命中这个 skill 时也会自动跑一次 `open.mjs --auto`（只在 Orca 里真开标签，别的地方只打印链接，不打扰）。**不用专门建一本「打开手册」手册**——这是系统自带命令，不是一项要沉淀的活。
 
 ---
 
@@ -110,6 +112,8 @@ node <skill目录>/scripts/new.mjs <场景> --id <id> # 建骨架
 node <skill目录>/scripts/build.mjs                # 只更新看板
 node <skill目录>/scripts/check.mjs [--fix]        # 只自检（退出码 0/1）
 node <skill目录>/scripts/finish.mjs               # 收尾标准动作
+node <skill目录>/scripts/open.mjs                 # 打开手册面板（看板）
+node <skill目录>/scripts/open.mjs --print         # 只打印链接，不弹浏览器
 ```
 
 例如装在 `.claude/skills/agent-playbook/`，收尾就是：
@@ -155,7 +159,7 @@ description: 把已有素材剪成一条能发的片子。当用户说"剪片/�
 |---|---|
 | MCP server | 要配置、要常驻进程。这个系统只是读写 Markdown，不需要协议 |
 | 平台插件 | 绑死一家（Claude / OpenCode / Cursor），失去通用性 |
-| CLI 工具集 | 命令一多就没人记。5 个命令脚本 + 1 个共享库，已经是上限 |
+| CLI 工具集 | 命令一多就没人记。6 个命令脚本 + 1 个共享库，已经是上限 |
 
 **Skill 是这里唯一合理的形态**：零配置、零进程、跨平台，而且它本身就在教 agent 怎么用它。
 

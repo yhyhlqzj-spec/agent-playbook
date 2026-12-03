@@ -42,4 +42,11 @@ console.log(`手册清单（${books.length} 本）：`);
 for (const b of books) console.log(`  - ${b.title} → ${b.rel}`);
 console.log(`看板：${fs.existsSync(path.join(root, "看板.html")) ? "看板.html（双击打开）" : "未生成"}`);
 
+// 顺手把面板打开给用户看（只在 Orca 里真开标签；失败不影响自检结论）
+try {
+  run("open.mjs", ["--auto"]);
+} catch {
+  // 打开失败不算交付失败，链接已经在上面打印过了
+}
+
 process.exit(failed ? 1 : 0);
