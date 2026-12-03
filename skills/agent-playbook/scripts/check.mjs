@@ -58,6 +58,8 @@ for (const book of books) {
   while ((m = REF_RE.exec(body))) {
     const ref = m[1].trim();
     if (!ref || /^(https?:)?\/\//.test(ref) || ref.startsWith("mailto:")) continue;
+    // 占位符/通配符不算真引用（如 data/<日期>/x.json、assets/*.mp4）
+    if (/[<>*{}…$]/.test(ref)) continue;
     // 引用可能相对手册自己，也可能相对项目根（两种写法都常见），任一存在就算对
     const candidates = [path.resolve(path.dirname(book.file), ref), path.resolve(root, ref)];
     if (!candidates.some((p) => fs.existsSync(p))) {
