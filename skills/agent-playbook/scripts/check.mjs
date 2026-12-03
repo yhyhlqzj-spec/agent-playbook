@@ -11,7 +11,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { NAME_RE, REF_RE, readManuals, resolveRoot, toPosix } from "./lib.mjs";
+import { NAME_RE, REF_RE, readManuals, resolveRoot, skillVersion, toPosix } from "./lib.mjs";
 
 const root = resolveRoot();
 const fix = process.argv.includes("--fix");
@@ -97,7 +97,7 @@ function run(script) {
 }
 
 const stamp = new Date().toLocaleString("zh-CN", { hour12: false });
-console.log(`Agent Playbook 自检  ${stamp}`);
+console.log(`Agent Playbook 自检  ${stamp}${skillVersion(scriptDir) ? `  (v${skillVersion(scriptDir)})` : ""}`);
 console.log(`项目：${toPosix(root)}`);
 console.log(`手册：${books.length} 本`);
 for (const p of problems) console.log(`  [!!] ${p}`);

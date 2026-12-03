@@ -75,3 +75,12 @@ export const REF_RE = /`([^`\n]*[/\\][^`\n]*\.(?:md|mjs|js|json|html|txt|ya?ml))
 export function toPosix(p) {
   return p.split(path.sep).join("/");
 }
+
+/** skill 自己的版本号（skills/agent-playbook/version.json） */
+export function skillVersion(skillDir) {
+  try {
+    return JSON.parse(fs.readFileSync(path.join(skillDir, "..", "version.json"), "utf8")).version || "";
+  } catch {
+    return "";
+  }
+}

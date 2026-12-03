@@ -59,7 +59,7 @@ pre{white-space:pre-wrap;word-break:break-word;background:#0c0f13;border:1px sol
 code{background:#0c0f13;border-radius:4px;padding:1px 5px;font-family:ui-monospace,Consolas,monospace;font-size:12px}
 </style></head><body><div class="wrap">
 <h1>Agent Playbook · 看板</h1>
-<div class="sub">只显示自建手册，共 ${books.length} 本 ｜ 生成于 ${fmtTime(new Date())} ｜ 改完手册跑 <code>node scripts/finish.mjs</code> 即更新</div>
+<div class="sub">只显示自建手册，共 ${books.length} 本 ｜ 生成于 ${fmtTime(new Date())} ｜ 改完手册跑 <code>finish.mjs</code> 即更新</div>
 ${body}
 </div></body></html>
 `;
