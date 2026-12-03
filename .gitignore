@@ -13,3 +13,6 @@ __pycache__/
 Thumbs.db
 .skills/
 skills-lock.json
+
+# 内部维护记录（不发布）
+_维护/
