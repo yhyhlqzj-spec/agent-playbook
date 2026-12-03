@@ -150,7 +150,7 @@ try {
   r = run("check.mjs", [], project);
   ok("删光手册后提示看板还有旧内容", r.code === 0 && r.out.includes("还有旧手册"));
   r = run("check.mjs", ["--fix"], project);
-  ok("--fix 会把看板清空", r.code === 0 && !fs.readFileSync(path.join(project, "看板.html"), "utf8").includes('class="item"'));
+  ok("--fix 会把看板清空", r.code === 0 && !fs.readFileSync(path.join(project, "看板.html"), "utf8").includes('class="sheet"'));
 
   console.log("默认数据目录（装完不用选工作目录）");
   const installed = path.join(tmp, "home", ".claude", "skills", "agent-playbook");
@@ -174,6 +174,17 @@ try {
   r = runAt(path.join(is, "finish.mjs"), [], elsewhere);
   ok("在别的项目里也能收尾", r.code === 0, r.out.split("\n").slice(-2).join(" "));
   ok("看板生成在数据目录", fs.existsSync(path.join(dataDir, "看板.html")));
+
+  console.log("全局安装了 skill 也不抢项目根");
+  const fakeHome = path.join(tmp, "假主目录");
+  fs.mkdirSync(path.join(fakeHome, ".agents", "skills", "agent-playbook"), { recursive: true });
+  const inFakeHome = path.join(fakeHome, "随便一个项目");
+  fs.mkdirSync(inFakeHome, { recursive: true });
+  fs.writeFileSync(path.join(inFakeHome, "package.json"), "{}\n");
+  r = run("build.mjs", [], inFakeHome);
+  ok("项目里有 package.json 就不写回全局 skill 的父目录",
+    r.code === 0 && fs.existsSync(path.join(inFakeHome, "看板.html")) && !fs.existsSync(path.join(fakeHome, "看板.html")),
+    r.out.split("\n")[0]);
 } finally {
   fs.rmSync(tmp, { recursive: true, force: true });
 }

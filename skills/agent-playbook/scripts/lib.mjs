@@ -25,8 +25,12 @@ export function resolveRoot(start = process.cwd()) {
   }
   const has = (d, m) => fs.existsSync(path.join(d, m));
 
-  // 1) 最近的有 manuals/ 的目录——老项目/开发者仓库沿用原来的项目内手册
-  const withManuals = chain.find((d) => has(d, "manuals"));
+  // 1) 最近的有 manuals/ 的目录——老项目/开发者仓库沿用原来的项目内手册。
+  //    但必须是"像项目"的目录（有 .git / package.json / skill 安装痕迹，或就是当前目录）。
+  //    否则全局安装后，主目录里一个残留的 manuals/ 会把默认数据目录抢走。
+  const looksLikeProject = (d) =>
+    MARKERS.some((m) => has(d, m)) || path.resolve(d) === from;
+  const withManuals = chain.find((d) => has(d, "manuals") && looksLikeProject(d));
   if (withManuals) return withManuals;
 
   // 2) 默认数据目录：装在哪个 agent 的 skills 目录，手册就放在它旁边的
@@ -39,11 +43,12 @@ export function resolveRoot(start = process.cwd()) {
   const dataDir = path.join(skillsRoot, "agent-playbook-data");
   if (isAgentSkillsDir) return dataDir;
 
-  // 3) 兜底：最近装了本 skill 的目录 / git 仓库 / node 项目
-  const withSkill = chain.find((d) => SKILL_MARKERS.some((m) => has(d, m)));
-  if (withSkill) return withSkill;
+  // 3) 兜底：git 仓库 / node 项目 优先于「全局装过 skill 的主目录」
+  //    （原来先认 skill 安装目录，会把随便一个项目的手册写回主目录）
   const withMarker = chain.find((d) => MARKERS.some((m) => has(d, m)));
   if (withMarker) return withMarker;
+  const withSkill = chain.find((d) => SKILL_MARKERS.some((m) => has(d, m)));
+  if (withSkill) return withSkill;
   return from;
 }
 

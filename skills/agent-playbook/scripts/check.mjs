@@ -99,7 +99,7 @@ if (books.length > 0) {
       problems.push(stale);
     }
   }
-} else if (fs.existsSync(panel) && fs.readFileSync(panel, "utf8").includes('class="item"')) {
+} else if (fs.existsSync(panel) && fs.readFileSync(panel, "utf8").includes('class="sheet"')) {
   // 手册删光了，看板里还留着旧卡片
   if (fix) {
     run("build.mjs");

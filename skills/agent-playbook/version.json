@@ -1,6 +1,6 @@
 {
   "name": "agent-playbook",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "updated": "2026-12-03",
-  "notes": "免选工作目录：手册默认落在 skill 安装目录旁边的 agent-playbook-data/（在 skill 目录外，npx skills update 不会删）；当前项目已有 manuals/ 时继续用项目里那套。文档与 29 项冒烟测试同步。"
+  "notes": "看板重做：纸张网格 + 手册架版式 + 全文搜索（/ 聚焦）+ 空状态 + 移动适配，HTML 全部转义、离线单文件；同步 check/smoke 的 class 断言。修根定位：主目录残留 manuals/ 或全局 skill 安装标记不再抢走项目根/默认数据目录。冒烟测试 30 项。"
 }
