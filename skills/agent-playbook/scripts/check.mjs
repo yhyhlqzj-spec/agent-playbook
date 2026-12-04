@@ -58,6 +58,16 @@ for (const book of books) {
   const missing = ["何时用", "前置条件", "步骤"].filter((s) => !body.includes(s));
   if (missing.length >= 2) notes.push(`${rel}：正文少了 ${missing.map((s) => `「${s}」`).join("")}（若是工具类手册可忽略）`);
 
+  // 体量上限：只提示，不卡交付（超了先压缩或拆成多本手册）
+  const bodyLines = body.split(/\r?\n/).filter((l) => l.trim() !== "").length;
+  if (bodyLines > 60) {
+    notes.push(`${rel}：正文 ${bodyLines} 行，超过 60 行上限——先压缩，或拆成多本手册`);
+  }
+  const stepCount = countSteps(body);
+  if (stepCount > 7) {
+    notes.push(`${rel}：步骤 ${stepCount} 步，超过 7 步上限——先合并，或拆成多本手册`);
+  }
+
   if (/⚠️\s*(未验证|状态：未验证)/.test(body) && !description.includes("未验证")) {
     notes.push(`${rel}：正文标了「未验证」，description 末尾也该加「（未验证）」，免得下一个 agent 直接照做`);
   }
@@ -107,6 +117,19 @@ if (books.length > 0) {
   } else {
     notes.push("看板.html 里还有旧手册（当前 0 本），跑 build.mjs 清空");
   }
+}
+
+/** 数「步骤」节里的顶层编号条目；没有步骤节就返回 0 */
+function countSteps(body) {
+  const lines = body.split(/\r?\n/);
+  const start = lines.findIndex((l) => /^#{1,6}\s.*步骤/.test(l));
+  if (start < 0) return 0;
+  let n = 0;
+  for (let i = start + 1; i < lines.length; i++) {
+    if (/^#{1,6}\s/.test(lines[i])) break;
+    if (/^\d+\.\s/.test(lines[i])) n++;
+  }
+  return n;
 }
 
 function run(script) {
