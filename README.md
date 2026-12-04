@@ -2,7 +2,7 @@
 
 装一个 skill，把重复的活写成手册——下次说「按 XX 手册做」，agent 自己读、照着做、按验收标准验。
 
-不是 MCP、不是插件、不起服务，也不加依赖：**一个 Agent Skill + 几本本地手册**。手册只写「流程 + 验收」，坑和会变的参数放记忆；多手册任务按阶段用，先筛再读、一次读一本；记忆优先读本 agent 的 `MEMORY.md` / `memory/<topic>.md`，跨 agent 才搜 magpie。
+不是 MCP、不是插件、不起服务，也不加依赖：**一个 Agent Skill + 你的本地手册 + 一个共享手册库**。手册只写「流程 + 验收」，坑和会变的参数放记忆；多手册任务按阶段用，先筛再读、一次读一本；记忆优先读本 agent 的 `MEMORY.md` / `memory/<topic>.md`，跨 agent 才搜 magpie；共享手册库只读，想改就复制到本地再改。
 
 ## 安装
 
@@ -84,6 +84,9 @@ agent 会：
 ├── agent-playbook/                   ← 系统本体，更新会替换
 │   ├── SKILL.md
 │   └── scripts/, templates/, version.json
+├── agent-playbook-library/           ← 共享手册库（可选），本地只读，更新会替换
+│   ├── SKILL.md
+│   └── <场景名>/SKILL.md
 └── agent-playbook-data/              ← 你的手册和看板，更新不会碰
     ├── manuals/视频剪辑/SKILL.md
     └── 看板.html

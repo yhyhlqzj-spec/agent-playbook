@@ -1,6 +1,6 @@
 {
   "name": "agent-playbook",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "updated": "2026-12-04",
-  "notes": "新增共享手册库（第二个 skill agent-playbook-library，本地只读）：私有优先、同名只提示不合并；看板分私有/共享两组并高亮同名；list/finish/check 统计共享手册，共享内容不校验；数字后缀只提示。"
+  "notes": "面板重做 iOS 26 液态玻璃风（毛玻璃卡片、大圆角、浅深色自适应）；共享库识别支持项目级安装；安装命令实测并写清 -s/-l；新增 PR 模板。"
 }
