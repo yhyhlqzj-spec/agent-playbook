@@ -1,6 +1,6 @@
 {
   "name": "agent-playbook",
-  "version": "0.6.2",
+  "version": "0.6.3",
   "updated": "2026-12-04",
-  "notes": "面板卡片改小并多列排布（手册会变多，一屏能扫更多本）；open.mjs 默认优先 Orca 浏览器，没有 Orca 才退回系统浏览器。"
+  "notes": "面板卡片改小并多列排布（手册会变多）；open.mjs 恢复原样：交给系统默认浏览器，--auto 只在 Orca 里开。"
 }

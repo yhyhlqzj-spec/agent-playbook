@@ -17,7 +17,7 @@ description: 把重复性的活沉淀成可照着执行的工作手册（Agent S
 node <skill目录>/scripts/open.mjs
 ```
 
-它找到 `看板.html`（没有就先生成），然后优先在 Orca 浏览器里切到/新开标签页；没有 Orca 才交给系统默认浏览器。无界面环境加 `--print`，只把链接打给用户。
+它找到 `看板.html`（没有就先生成），然后在 Orca 里切到/新开标签页，或交给系统默认浏览器。无界面环境加 `--print`，只把链接打给用户。
 
 **agent 命中本 skill 时也要自动开一次**（除非用户明确说别弹窗）：先跑 `node <skill目录>/scripts/open.mjs --auto`。`--auto` 只在 Orca 里真的开标签，别处只打印链接，不打扰终端用户。
 

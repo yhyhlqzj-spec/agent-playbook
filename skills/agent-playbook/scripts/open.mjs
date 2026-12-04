@@ -2,7 +2,7 @@
 /**
  * 打开手册面板（看板.html）。
  *
- *   node scripts/open.mjs           打开给用户看（优先 Orca 浏览器；没有 Orca 才退回系统浏览器）
+ *   node scripts/open.mjs           打开给用户看（Orca 里复用/切到已有标签页，否则系统默认浏览器）
  *   node scripts/open.mjs --print   只打印路径和链接，不弹浏览器（测试 / 无界面用）
  *   node scripts/open.mjs --auto    收尾时自动调用：只有 Orca 环境才真的开标签页
  *
@@ -38,60 +38,41 @@ const sharedCount = libDir ? readManualsFrom(libDir, libDir, { skipTopLevelFiles
 console.log(`手册面板：${toPosix(path.relative(root, panel))}（私有 ${privCount} 本 · 共享 ${sharedCount} 本）`);
 console.log(`链接：${url}`);
 
-if (printOnly) {
-  console.log("--print：只打印，没启动浏览器。");
+if (printOnly || (auto && (!process.env.ORCA_CLI_COMMAND || process.env.AGENT_PLAYBOOK_NO_OPEN))) {
+  console.log(printOnly ? "--print：只打印，没启动浏览器。" : "--auto：当前环境不自动开浏览器，只打印链接。");
   process.exit(0);
 }
 
-// Orca 优先：能调到 orca 的 tab 命令就只用 Orca 浏览器，不碰系统浏览器。
-const orcaCmd = process.env.ORCA_CLI_COMMAND || "orca";
-let orcaReady = false;
-if (!process.env.AGENT_PLAYBOOK_NO_OPEN) {
+// Orca：先看有没有已经开着的面板，有就切过去，不重复开标签页。
+if (process.env.ORCA_CLI_COMMAND) {
   try {
-    execFileSync(orcaCmd, ["tab", "list", "--json"], {
-      encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], timeout: 8000,
-    });
-    orcaReady = true;
-  } catch {
-    orcaReady = false;
-  }
-}
-
-if (auto && !orcaReady) {
-  console.log("--auto：当前环境不自动开浏览器，只打印链接。");
-  process.exit(0);
-}
-
-if (orcaReady) {
-  // 先看有没有已经开着的面板，有就切过去，不重复开标签页。
-  try {
-    const raw = execFileSync(orcaCmd, ["tab", "list", "--json"], {
+    const raw = execFileSync(process.env.ORCA_CLI_COMMAND, ["tab", "list", "--json"], {
       encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], timeout: 8000,
     });
     const tabs = JSON.parse(raw).result?.tabs || [];
     const hit = tabs.find((t) => t.url === url);
     if (hit?.browserPageId) {
-      execFileSync(orcaCmd, ["tab", "switch", "--page", hit.browserPageId, "--focus"], {
+      execFileSync(process.env.ORCA_CLI_COMMAND, ["tab", "switch", "--page", hit.browserPageId, "--focus"], {
         stdio: "ignore", timeout: 8000,
       });
-      console.log("已切到开着的手册面板标签页（Orca 浏览器）。");
+      console.log("已切到开着的手册面板标签页。");
       process.exit(0);
     }
   } catch {
     // 查不到就新开一个
   }
   try {
-    execFileSync(orcaCmd, ["tab", "create", "--url", url, "--focus", "--json"], {
+    execFileSync(process.env.ORCA_CLI_COMMAND, ["tab", "create", "--url", url, "--focus", "--json"], {
       stdio: "ignore", timeout: 15000,
     });
-    console.log("已在 Orca 浏览器里打开手册面板。");
+    console.log("已在 Orca 里打开手册面板。");
     process.exit(0);
   } catch {
-    console.log("Orca 浏览器打不开这个面板，退回系统浏览器。");
+    // 再试系统浏览器
   }
 }
 
-// 兜底：没有 Orca（或 Orca 打不开）才交给系统默认浏览器。
+// 非 Orca：交给系统默认浏览器。
 const openers = process.platform === "win32"
   ? [{ name: "默认浏览器", cmd: "cmd", args: ["/c", "start", "", url] }]
   : process.platform === "darwin"
