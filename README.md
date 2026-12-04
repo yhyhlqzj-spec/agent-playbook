@@ -85,6 +85,20 @@ agent 会：
 
 **系统文件和你的手册严格分开。** 更新只动**已安装的 skill 目录**（`.claude/skills/…`、`.agents/skills/…` 或全局），绝不碰 `manuals/` 或 `agent-playbook-data/`。
 
+### 共享手册库（可选，装第二个 skill）
+
+```bash
+npx skills add yhyhlqzj-spec/agent-playbook            # 系统
+npx skills add yhyhlqzj-spec/agent-playbook-library    # 共享手册库（可选）
+```
+
+> 共享库怎么装我还没实测：安装器若不支持按 skill 名安装，装仓库时可能一并带上、或需要加 `--skill` 之类参数。装完用 `list.mjs` 确认共享手册是否出现。
+
+- 共享手册库是审核过的公共手册，装在同一层，**本地只读**；更新走 `npx skills update`，你不用写任何同步脚本。
+- 想改共享手册 → **复制到你的 `manuals/` 再改**；改不好把私有那本删掉，就回到共享原版。
+- **同名 = 同一本**：用你私有那本，共享版只作参考；面板会高亮同名，自检会提示，但系统不自动合并、也不生成 `-2` 副本。
+- 你的私有手册永远不上传；想贡献给公共库就提 PR。
+
 ---
 
 ## 命令

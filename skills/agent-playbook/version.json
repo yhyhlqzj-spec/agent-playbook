@@ -1,6 +1,6 @@
 {
   "name": "agent-playbook",
-  "version": "0.5.2",
+  "version": "0.6.0",
   "updated": "2026-12-04",
-  "notes": "控体量：SKILL.md 加「删掉测试」+ 正反例、硬上限（正文≤60行/步骤≤7步）、回流三类落点闸门；模板每节加「只写…不写…」一行、步骤标 3–7 步；check.mjs 超限只提示不卡交付。"
+  "notes": "新增共享手册库（第二个 skill agent-playbook-library，本地只读）：私有优先、同名只提示不合并；看板分私有/共享两组并高亮同名；list/finish/check 统计共享手册，共享内容不校验；数字后缀只提示。"
 }

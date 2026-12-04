@@ -11,7 +11,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { NAME_RE, REF_RE, readManuals, resolveRoot, skillVersion, toPosix } from "./lib.mjs";
+import { NAME_RE, REF_RE, readManuals, readManualsFrom, resolveLibraryDir, resolveRoot, skillVersion, toPosix } from "./lib.mjs";
 
 const root = resolveRoot();
 const fix = process.argv.includes("--fix");
@@ -22,6 +22,10 @@ const manualsDir = path.join(root, "manuals");
 const books = readManuals(root);
 
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
+const skillDir = path.resolve(scriptDir, "..");
+const libDir = resolveLibraryDir(skillDir, root);
+/** 共享手册库：只读、不校验内容（由 PR 审核把关），只用来统计和提示同名 */
+const shared = libDir ? readManualsFrom(libDir, libDir, { skipTopLevelFiles: true }).filter((b) => !b.error) : [];
 /** 打印一条能直接粘去跑的脚本命令（相对当前目录，带空格时加引号） */
 const cmd = (name) => {
   let rel = toPosix(path.relative(process.cwd(), path.join(scriptDir, name)));
@@ -49,6 +53,9 @@ for (const book of books) {
   else if (name.startsWith("todo-")) problems.push(`${rel}：name 还是占位值 ${name}，改成有意义的英文 id`);
   else if (seen.has(name)) problems.push(`${rel}：name 与 ${seen.get(name)} 重复 → ${name}`);
   else seen.set(name, rel);
+  if (name && /-\d+$/.test(name)) {
+    notes.push(`${rel}：name 以数字结尾（${name}），可能是副本——考虑合并或删掉一份`);
+  }
 
   if (!description) problems.push(`${rel}：frontmatter 缺 description（agent 靠它决定要不要用这本）`);
   else if (description.includes("【") || /TODO/.test(description))
@@ -87,10 +94,21 @@ for (const book of books) {
   void mtime;
 }
 
+// 私有与共享同名：用私有那本，共享版作参考（只提示，不合并、不判问题）
+if (shared.length) {
+  const sharedByName = new Map(shared.map((b) => [b.name, b]));
+  for (const book of books) {
+    const hit = sharedByName.get(book.name);
+    if (hit) {
+      notes.push(`${book.rel}：与共享手册同名（${toPosix(path.join(libDir, hit.rel))}）——用私有这本，共享版作参考；需要时把共享的更新并进私有`);
+    }
+  }
+}
+
 // 看板是否过期（--fix 时重建；修好了就不再算问题）
 const panel = path.join(root, "看板.html");
-if (books.length > 0) {
-  const newest = Math.max(...books.map((b) => b.mtime.getTime()));
+if (books.length + shared.length > 0) {
+  const newest = Math.max(...[...books, ...shared].map((b) => b.mtime.getTime()));
   const panelTime = fs.existsSync(panel) ? fs.statSync(panel).mtime.getTime() : 0;
   const stale = !panelTime
     ? "看板.html 不存在"
@@ -140,7 +158,7 @@ function run(script) {
 const stamp = new Date().toLocaleString("zh-CN", { hour12: false });
 console.log(`Agent Playbook 自检  ${stamp}${skillVersion(scriptDir) ? `  (v${skillVersion(scriptDir)})` : ""}`);
 console.log(`项目：${toPosix(root)}`);
-console.log(`手册：${books.length} 本`);
+console.log(`手册：私有 ${books.length} 本 · 共享 ${shared.length} 本${libDir ? `（${toPosix(libDir)}）` : "（未挂共享库）"}`);
 for (const p of problems) console.log(`  [!!] ${p}`);
 for (const n of notes) console.log(`  [..] ${n}`);
 if (problems.length === 0) console.log("  [OK] 结构、frontmatter、引用、看板均正常");

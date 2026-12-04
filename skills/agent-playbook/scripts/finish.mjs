@@ -10,9 +10,10 @@ import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { readManuals, resolveRoot } from "./lib.mjs";
+import { readManuals, readManualsFrom, resolveLibraryDir, resolveRoot } from "./lib.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
+const skillDir = path.resolve(here, "..");
 const root = resolveRoot();
 const run = (script, extra = []) =>
   execFileSync(process.execPath, [path.join(here, script), ...extra], { cwd: root, stdio: "inherit" });
@@ -31,15 +32,20 @@ try {
 } catch {
   failed = true;
 }
-const books = readManuals(root);
-if (books.length === 0) {
+
+const priv = readManuals(root).filter((b) => !b.error);
+const libDir = resolveLibraryDir(skillDir, root);
+const shared = libDir ? readManualsFrom(libDir, libDir, { skipTopLevelFiles: true }).filter((b) => !b.error) : [];
+
+if (priv.length + shared.length === 0) {
   console.error("");
   console.error(`[!!] ${root} 下没有找到任何手册。`);
   console.error("     要么还没建（先跑 new.mjs），要么你在别的目录里执行了（回到有 manuals/ 的项目根）。");
   process.exit(1);
 }
-console.log(`手册清单（${books.length} 本）：`);
-for (const b of books) console.log(`  - ${b.title} → ${b.rel}`);
+console.log(`手册清单（私有 ${priv.length} 本 · 共享 ${shared.length} 本）：`);
+for (const b of priv) console.log(`  - [私有] ${b.title} → ${b.rel}`);
+for (const b of shared) console.log(`  - [共享] ${b.title} → ${path.join(libDir, b.rel)}`);
 console.log(`看板：${fs.existsSync(path.join(root, "看板.html")) ? "看板.html（双击打开）" : "未生成"}`);
 
 // 顺手把面板打开给用户看（只在 Orca 里真开标签；失败不影响自检结论）

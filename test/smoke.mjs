@@ -181,6 +181,45 @@ try {
   r = run("check.mjs", ["--fix"], project);
   ok("--fix 会把看板清空", r.code === 0 && !fs.readFileSync(path.join(project, "看板.html"), "utf8").includes('class="sheet"'));
 
+  console.log("共享手册库");
+  const lib = path.join(tmp, "共享库");
+  fs.mkdirSync(path.join(lib, "公共手册"), { recursive: true });
+  fs.writeFileSync(path.join(lib, "公共手册", "SKILL.md"), fm("shared-book", "共享手册库里的公共手册。当测试时使用。"), "utf8");
+  const runLib = (script, args, cwd) => {
+    try {
+      return {
+        code: 0,
+        out: execFileSync(process.execPath, [path.join(scripts, script), ...args], {
+          cwd,
+          encoding: "utf8",
+          stdio: ["ignore", "pipe", "pipe"],
+          env: { ...process.env, AGENT_PLAYBOOK_NO_OPEN: "1", AGENT_PLAYBOOK_LIBRARY: lib },
+        }),
+      };
+    } catch (err) {
+      return { code: err.status ?? 1, out: `${err.stdout ?? ""}${err.stderr ?? ""}` };
+    }
+  };
+  r = runLib("list.mjs", [], project);
+  ok("共享手册出现在 list 里并标共享", r.code === 0 && r.out.includes("shared-book") && r.out.includes("共享"), r.out.split("\n").slice(-2).join(" "));
+  r = runLib("build.mjs", [], project);
+  ok("看板里有共享手册", r.code === 0 && fs.readFileSync(path.join(project, "看板.html"), "utf8").includes("公共手册"));
+  r = runLib("finish.mjs", [], project);
+  ok("只有共享手册时 finish 不判失败", r.code === 0 && r.out.includes("共享"), r.out.split("\n").slice(-3).join(" "));
+
+  manual("同名副本", fm("shared-book", "和共享库同名的私有手册。当测试时使用。"));
+  runLib("build.mjs", [], project);
+  r = runLib("check.mjs", [], project);
+  ok("私有与共享同名只提示不报错", r.code === 0 && r.out.includes("与共享手册同名"), r.out.split("\n").slice(-3).join(" "));
+  fs.rmSync(path.join(project, "manuals", "同名副本"), { recursive: true, force: true });
+
+  manual("副本", fm("dup-2", "名字带数字后缀的手册。当测试时使用。"));
+  runLib("build.mjs", [], project);
+  r = runLib("check.mjs", [], project);
+  ok("name 带数字后缀会提示可能是副本", r.code === 0 && r.out.includes("可能是副本"), r.out.split("\n").slice(-3).join(" "));
+  fs.rmSync(path.join(project, "manuals", "副本"), { recursive: true, force: true });
+  runLib("build.mjs", [], project);
+
   console.log("默认数据目录（装完不用选工作目录）");
   const installed = path.join(tmp, "home", ".claude", "skills", "agent-playbook");
   fs.cpSync(path.join(repo, "skills", "agent-playbook"), installed, { recursive: true });

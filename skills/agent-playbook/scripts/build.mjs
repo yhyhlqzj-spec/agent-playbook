@@ -2,19 +2,30 @@
 /**
  * 生成单文件看板 看板.html。
  *
- * 只扫本项目的 manuals/ —— 不会混进全局 skills 或任何外部目录。
+ * 扫两处：本项目的 manuals/（私有手册）+ 共享手册库（默认数据目录模式下，
+ * skill 旁边的 agent-playbook-library；或用 AGENT_PLAYBOOK_LIBRARY 指定）。
  *
  *   node scripts/build.mjs
  */
 import fs from "node:fs";
 import path from "node:path";
-import { readManuals, resolveRoot, toPosix } from "./lib.mjs";
+import { fileURLToPath } from "node:url";
+import { readManuals, readManualsFrom, resolveLibraryDir, resolveRoot, toPosix } from "./lib.mjs";
 
 const root = resolveRoot();
-const all = readManuals(root);
-const broken = all.filter((b) => b.error);
-const books = all.filter((b) => !b.error);
+const skillDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const libDir = resolveLibraryDir(skillDir, root);
+
+const privAll = readManuals(root);
+const sharedAll = libDir ? readManualsFrom(libDir, libDir, { skipTopLevelFiles: true }) : [];
+const broken = [...privAll, ...sharedAll].filter((b) => b.error);
+const priv = privAll.filter((b) => !b.error);
+const shared = sharedAll.filter((b) => !b.error);
 const out = path.join(root, "看板.html");
+
+const privNames = new Set(priv.map((b) => b.name).filter(Boolean));
+const sharedNames = new Set(shared.map((b) => b.name).filter(Boolean));
+const dupNames = new Set([...privNames].filter((n) => sharedNames.has(n)));
 
 const esc = (s) =>
   String(s ?? "")
@@ -28,19 +39,30 @@ const fmtTime = (d) => {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
 };
 
-const item = (b) => {
+const item = (b, source) => {
   const hay = esc([b.name, b.title, b.description, b.body.slice(0, 6000)].join(" "));
   const rel = esc(toPosix(path.relative(root, b.file)));
+  const dup = dupNames.has(b.name) ? `<span class="dup">有同名副本</span>` : "";
+  const updated = source === "共享" && b.updated ? `<span class="mono">更新于 ${esc(b.updated)}</span>` : "";
   return `<article class="sheet" data-hay="${hay}">
-<div class="sheet-meta"><span class="mono">${rel}</span><time>${fmtTime(b.mtime)}</time></div>
+<div class="sheet-meta"><span class="tag">${source}</span><span class="mono">${rel}</span>${updated}<time>${fmtTime(b.mtime)}</time></div>
 <h2>${esc(b.title)}</h2>
 <p class="desc">${esc(b.description)}</p>
-<div class="sheet-foot"><span class="mono id">${esc(b.name)}</span><details><summary>展开原文</summary><pre>${esc(b.body.trim())}</pre></details></div>
+<div class="sheet-foot"><span class="mono id">${esc(b.name)}</span>${dup}<details><summary>展开原文</summary><pre>${esc(b.body.trim())}</pre></details></div>
 </article>`;
 };
 
-const body = books.length
-  ? books.map(item).join("\n")
+const group = (title, note, books, source) =>
+  `<section class="group"><h2 class="group-title">${title}<span class="count">${books.length} 本</span></h2>
+<p class="group-note">${note}</p>
+${books.length ? books.map((b) => item(b, source)).join("\n") : `<p class="hint">这一层还没有手册。</p>`}
+</section>`;
+
+const total = priv.length + shared.length;
+const body = total
+  ? group("私有手册", "你自己的手册，本机保存，随便改。", priv, "私有") +
+    "\n" +
+    group("共享手册库", "审核过的公共手册，本地只读；想改就复制到私有手册再改。", shared, "共享")
   : '<div class="empty"><h2>手册架还是空的</h2><p>用 <code>node scripts/new.mjs &lt;场景名&gt; --id &lt;英文id&gt;</code> 建第一本，再跑 <code>node scripts/build.mjs</code>。</p></div>';
 
 const htmlDoc = `<!doctype html>
@@ -63,10 +85,16 @@ h1:after{content:"";display:block;width:58px;height:5px;background:var(--seal);m
 .searchbar input:focus-visible,.sheet summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .count{font-size:12px;color:var(--muted)}
 .mono{font-family:ui-monospace,"SFMono-Regular",Consolas,monospace;font-size:11px}
+.group{margin-top:26px}
+.group-title{font-size:20px;letter-spacing:-.01em;margin:0 0 4px;display:flex;align-items:baseline;gap:10px}
+.group-note{color:var(--muted);font-size:12.5px;margin:0 0 6px}
+.hint{color:var(--muted);font-size:13px;border:1px dashed var(--line);padding:14px 16px;margin:10px 0}
 .sheet{position:relative;background:var(--sheet);border:1px solid var(--line);border-left:4px solid var(--accent);padding:18px 22px 16px;margin:14px 0}
 .sheet[hidden]{display:none}
 .sheet:hover{border-left-color:var(--seal)}
-.sheet-meta{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--muted)}
+.sheet-meta{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--muted);align-items:center}
+.tag{background:#e9eeec;border:1px solid var(--line);border-radius:99px;padding:1px 9px;font-size:11px;color:var(--ink)}
+.dup{background:#f6e7dc;border:1px solid #e2c3ad;color:#8a4a1f;border-radius:3px;padding:1px 7px;font-size:11px}
 .sheet h2{font-size:19px;letter-spacing:-.01em;margin:9px 0 5px}
 .desc{margin:0;color:#334750;font-size:14px;max-width:72ch}
 .sheet-foot{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;border-top:1px dashed var(--line);margin-top:14px;padding-top:10px}
@@ -80,9 +108,9 @@ code{font-family:ui-monospace,Consolas,monospace;font-size:12px;background:#e9ee
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body><div class="wrap">
 <header class="masthead">
-<div class="crumb">Agent Playbook / 本地手册库</div>
+<div class="crumb">Agent Playbook / 手册架</div>
 <h1>手册架</h1>
-<p class="lede">只显示自建手册，共 ${books.length} 本 ｜ 生成于 ${fmtTime(new Date())} ｜ 改完手册跑 <code>finish.mjs</code> 即更新</p>
+<p class="lede">私有 ${priv.length} 本 · 共享 ${shared.length} 本${libDir ? `（共享库：${esc(toPosix(libDir))}）` : "（未挂共享库）"} ｜ 生成于 ${fmtTime(new Date())} ｜ 改完手册跑 <code>finish.mjs</code> 即更新</p>
 <div class="searchbar"><input id="q" type="search" placeholder="搜手册：名称、说明、正文（按 / 聚焦）" aria-label="搜索手册"><span class="count" id="count"></span></div>
 </header>
 <main>
@@ -102,5 +130,6 @@ try {
   console.error("常见原因：文件被浏览器/编辑器占用，或目录只读。");
   process.exit(1);
 }
-console.log(`已生成看板：${toPosix(path.relative(root, out))}（${books.length} 本手册）`);
+console.log(`已生成看板：${toPosix(path.relative(root, out))}（私有 ${priv.length} 本 · 共享 ${shared.length} 本）`);
+if (dupNames.size) console.log(`[..] 私有与共享有同名手册：${[...dupNames].join("、")}（用私有那本，共享版作参考）`);
 if (broken.length) console.log(`[!] ${broken.length} 本读不出来，未上板：${broken.map((b) => b.rel).join("、")}`);

@@ -77,18 +77,18 @@ export function firstHeading(body) {
   return "";
 }
 
-/** 读 manuals/ 下全部手册。只看这个目录，绝不扫全局 skills。 */
-export function readManuals(root) {
-  const dir = path.join(root, "manuals");
+/** 读某个目录下全部手册。只看这个目录，绝不扫全局 skills。relBase 决定 rel 相对谁。 */
+export function readManualsFrom(dir, relBase = dir, { skipTopLevelFiles = false } = {}) {
   const out = [];
   if (!fs.existsSync(dir)) return out;
-  const walk = (d) => {
+  const walk = (d, depth) => {
     for (const entry of fs.readdirSync(d, { withFileTypes: true })) {
       if (entry.name === "node_modules" || entry.name.startsWith(".")) continue;
       const full = path.join(d, entry.name);
-      if (entry.isDirectory()) walk(full);
+      if (entry.isDirectory()) walk(full, depth + 1);
       else if (entry.name === "SKILL.md") {
-        const rel = path.relative(root, full).split(path.sep).join("/");
+        if (skipTopLevelFiles && depth === 0) continue;
+        const rel = path.relative(relBase, full).split(path.sep).join("/");
         let text;
         try {
           text = fs.readFileSync(full, "utf8").replace(/^\uFEFF/, "");
@@ -102,6 +102,7 @@ export function readManuals(root) {
           rel,
           name: meta.name || "",
           description: meta.description || "",
+          updated: meta.updated || "",
           title: firstHeading(body) || path.basename(path.dirname(full)),
           body,
           mtime: fs.statSync(full).mtime,
@@ -109,8 +110,34 @@ export function readManuals(root) {
       }
     }
   };
-  walk(dir);
+  walk(dir, 0);
   return out.sort((a, b) => a.rel.localeCompare(b.rel));
+}
+
+/** 读 manuals/ 下全部手册（私有手册）。 */
+export function readManuals(root) {
+  return readManualsFrom(path.join(root, "manuals"), root);
+}
+
+/** 默认数据目录：装在 agent 的 skills 目录旁边时返回它，否则空串。 */
+export function defaultDataDir(skillDir) {
+  const skillsRoot = path.dirname(skillDir);
+  const owner = path.basename(path.dirname(skillsRoot));
+  const isAgentSkillsDir = /^(\.claude|\.agents|\.opencode|\.cursor|opencode|claude)$/i.test(owner);
+  return isAgentSkillsDir ? path.join(skillsRoot, "agent-playbook-data") : "";
+}
+
+/**
+ * 共享手册库目录：环境变量优先；否则只有「默认数据目录」模式才自动挂上
+ * skill 旁边的 agent-playbook-library。项目内 manuals/ 模式不挂，
+ * 避免把公共手册混进别人的项目、也避免污染测试。
+ */
+export function resolveLibraryDir(skillDir, root) {
+  if (process.env.AGENT_PLAYBOOK_LIBRARY) return path.resolve(process.env.AGENT_PLAYBOOK_LIBRARY);
+  const dataDir = defaultDataDir(skillDir);
+  if (!dataDir || !root || path.resolve(root) !== path.resolve(dataDir)) return "";
+  const cand = path.join(path.dirname(skillDir), "agent-playbook-library");
+  return fs.existsSync(cand) ? cand : "";
 }
 
 /** 正文里写成 `xxx/yyy.md`、`../a/SKILL.md` 的相对路径引用（数据文件故意不查） */

@@ -17,6 +17,7 @@ node skills/agent-playbook/scripts/finish.mjs
 | 路径 | 是什么 | 能不能手改 |
 |---|---|---|
 | `skills/agent-playbook/` | 系统本体 | 可以，改完要同步 README |
+| `skills/agent-playbook-library/` | 共享手册库（第二个 skill，公共手册） | 可以改，但每本都要过审核门：通用可复用、无内部信息、name 全局唯一、带 `updated` |
 | `skills/agent-playbook/scripts/*.mjs` | 六个零依赖脚本（含打开面板） | 可以，改完必须跑通 `node scripts/check.mjs` |
 | `skills/agent-playbook/templates/SKILL.template.md` | 新手册骨架 | 可以 |
 | `manuals/` | 开发者仓库自己的手册（脚本会优先用项目里这套） | 随便改，但**不要提交**（已 gitignore） |
@@ -35,7 +36,7 @@ node skills/agent-playbook/scripts/finish.mjs
 
 - ❌ 不装 Windows 计划任务、不起常驻进程、不挂 git hook。维护 = 人/agent 在收尾时跑一次。
 - ❌ 不打包 zip 发布。发布走 GitHub + `npx skills add`。
-- ❌ 不把用户手册提交到仓库。
+- ❌ 不把用户手册提交到仓库。共享手册库（`skills/agent-playbook-library/`）只收审核过的公共手册，不收任何人的私有手册。
 - ❌ 不加 npm 依赖。脚本只用 `node:` 内置模块。
 
 ## 脚本改动后的最低验证
