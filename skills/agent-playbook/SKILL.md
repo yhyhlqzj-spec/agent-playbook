@@ -34,7 +34,7 @@ node <skill目录>/scripts/open.mjs
 - **私有手册**：上面那套（`agent-playbook-data/manuals/`）。本机、不入库、随便改。
 - **共享手册库**：另一个 skill `agent-playbook-library`，装在同一层，里面是审核过的公共手册，**本地只读**，更新走 `npx skills update`。
 - **想改共享手册** → 复制到私有 `manuals/` 再改；改不好把私有那本删掉，就回到共享原版。**同名 = 同一本**：用私有那本，共享版只作参考。
-- 共享库怎么被认出来：环境变量 `AGENT_PLAYBOOK_LIBRARY` 优先；否则只有「默认数据目录」模式会自动挂上 skill 旁边的 `agent-playbook-library`，项目内 `manuals/` 模式不挂（避免把公共手册混进别人的项目）。
+- 共享库怎么被认出来：环境变量 `AGENT_PLAYBOOK_LIBRARY` 优先；否则找 skill 旁边的 `agent-playbook-library`——全局安装（默认数据目录）和项目级安装都认，在别人的项目里跑本仓库脚本不会误挂。
 
 ---
 

@@ -5,11 +5,12 @@
 ## 怎么装、怎么更新
 
 ```bash
-npx skills add yhyhlqzj-spec/agent-playbook-library
+npx skills add yhyhlqzj-spec/agent-playbook -s agent-playbook-library   # 只装共享手册库
+npx skills add yhyhlqzj-spec/agent-playbook                            # 两个都装（默认）
 npx skills update agent-playbook-library
 ```
 
-> 安装器是否支持按 skill 名安装还没实测；若不支持，装仓库时可能一并带上。装完用 `node <agent-playbook 的 skill目录>/scripts/list.mjs` 确认输出里有没有「共享」。
+已实测：仓库里 2 个 skill，默认全装；`-s` 可只装一个；`-l` 可先列出有哪些。装完用 `node <agent-playbook 的 skill目录>/scripts/list.mjs` 确认输出里有没有「共享」。
 
 ## 本地只读
 

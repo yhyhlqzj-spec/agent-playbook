@@ -2,10 +2,13 @@
 /**
  * 生成单文件看板 看板.html。
  *
- * 扫两处：本项目的 manuals/（私有手册）+ 共享手册库（默认数据目录模式下，
- * skill 旁边的 agent-playbook-library；或用 AGENT_PLAYBOOK_LIBRARY 指定）。
+ * 扫两处：本项目的 manuals/（私有手册）+ 共享手册库（skill 旁边的
+ * agent-playbook-library；或用 AGENT_PLAYBOOK_LIBRARY 指定）。
  *
  *   node scripts/build.mjs
+ *
+ * 视觉：iOS 26 「液态玻璃」风——半透明毛玻璃卡片、大圆角、细高光、浅/深色自适应。
+ * 纯内联 CSS/JS，单文件离线可开，不依赖任何外链。
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -70,41 +73,81 @@ const htmlDoc = `<!doctype html>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Agent Playbook · 手册架</title>
 <style>
-:root{--paper:#f3f5f4;--sheet:#fbfcfb;--ink:#14242f;--muted:#5b6e76;--line:#d3dcd9;--accent:#1d5b86;--seal:#a8612f}
+:root{
+  --bg:#eceff5; --ink:#0b0f17; --muted:#5b6577; --hair:rgba(255,255,255,.6);
+  --glass:rgba(255,255,255,.58); --glass-strong:rgba(255,255,255,.8); --field:rgba(255,255,255,.7);
+  --accent:#0a84ff; --seal:#ff9f0a; --dup-bg:rgba(255,159,10,.16); --dup-ink:#8a4a00;
+  --shadow:0 18px 40px rgba(18,28,48,.10),0 2px 6px rgba(18,28,48,.06);
+  --radius:24px;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0a0c11; --ink:#f3f6fb; --muted:#98a2b3; --hair:rgba(255,255,255,.10);
+    --glass:rgba(32,36,46,.58); --glass-strong:rgba(42,47,60,.8); --field:rgba(38,43,54,.7);
+    --accent:#4aa3ff; --seal:#ffb340; --dup-bg:rgba(255,179,64,.18); --dup-ink:#ffd08a;
+    --shadow:0 20px 44px rgba(0,0,0,.5),0 2px 6px rgba(0,0,0,.4);
+  }
+}
 *{box-sizing:border-box}
-body{margin:0;color:var(--ink);font:15px/1.65 "Avenir Next","Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
-background-color:var(--paper);background-image:linear-gradient(rgba(29,91,134,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(29,91,134,.045) 1px,transparent 1px);background-size:28px 28px}
-.wrap{max-width:940px;margin:0 auto;padding:0 22px 90px}
-.masthead{padding:44px 0 22px;border-bottom:2px solid var(--ink)}
-.crumb{font-size:12px;color:var(--muted)}
-h1{font-size:46px;line-height:1.05;letter-spacing:-.035em;font-weight:680;margin:12px 0 16px}
-h1:after{content:"";display:block;width:58px;height:5px;background:var(--seal);margin-top:14px}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;color:var(--ink);
+  font:15px/1.6 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  background:
+    radial-gradient(1100px 620px at 8% -12%, rgba(10,132,255,.16), transparent 62%),
+    radial-gradient(900px 520px at 108% -4%, rgba(255,159,10,.14), transparent 58%),
+    radial-gradient(900px 700px at 50% 120%, rgba(48,209,88,.08), transparent 60%),
+    var(--bg);
+  background-attachment:fixed}
+.wrap{max-width:940px;margin:0 auto;padding:0 20px 96px}
+.masthead{padding:52px 4px 20px}
+.crumb{font-size:12px;letter-spacing:.04em;color:var(--muted)}
+h1{font-size:40px;line-height:1.06;letter-spacing:-.03em;font-weight:700;margin:8px 0 12px}
 .lede{color:var(--muted);font-size:13px;margin:0 0 18px}
-.searchbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}
-.searchbar input{width:min(360px,100%);padding:9px 12px;border:1px solid var(--line);border-radius:3px;background:var(--sheet);color:var(--ink);font:inherit;font-size:14px}
-.searchbar input:focus-visible,.sheet summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.searchbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:4px}
+.searchbar input{width:min(380px,100%);padding:11px 16px;border:1px solid var(--hair);border-radius:999px;
+  background:var(--field);color:var(--ink);font:inherit;font-size:14px;
+  backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);
+  box-shadow:0 6px 18px rgba(18,28,48,.08)}
+.searchbar input::placeholder{color:var(--muted)}
+.searchbar input:focus-visible,.sheet summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .count{font-size:12px;color:var(--muted)}
-.mono{font-family:ui-monospace,"SFMono-Regular",Consolas,monospace;font-size:11px}
-.group{margin-top:26px}
-.group-title{font-size:20px;letter-spacing:-.01em;margin:0 0 4px;display:flex;align-items:baseline;gap:10px}
-.group-note{color:var(--muted);font-size:12.5px;margin:0 0 6px}
-.hint{color:var(--muted);font-size:13px;border:1px dashed var(--line);padding:14px 16px;margin:10px 0}
-.sheet{position:relative;background:var(--sheet);border:1px solid var(--line);border-left:4px solid var(--accent);padding:18px 22px 16px;margin:14px 0}
+.mono{font-family:ui-monospace,"SF Mono",SFMono-Regular,Consolas,monospace;font-size:11px}
+.group{margin-top:30px}
+.group-title{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);
+  margin:0 0 4px;display:flex;align-items:baseline;gap:10px}
+.group-title .count{text-transform:none;letter-spacing:0}
+.group-note{color:var(--muted);font-size:12.5px;margin:0 0 8px}
+.hint{color:var(--muted);font-size:13px;border:1px solid var(--hair);border-radius:var(--radius);
+  background:var(--glass);padding:16px 18px;margin:10px 0}
+.sheet{position:relative;overflow:hidden;margin:14px 0;padding:20px 22px 18px;border-radius:var(--radius);
+  background:var(--glass);border:1px solid var(--hair);box-shadow:var(--shadow);
+  backdrop-filter:saturate(180%) blur(26px);-webkit-backdrop-filter:saturate(180%) blur(26px);
+  transition:transform .18s ease,box-shadow .18s ease}
+.sheet::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,0) 38%)}
 .sheet[hidden]{display:none}
-.sheet:hover{border-left-color:var(--seal)}
-.sheet-meta{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--muted);align-items:center}
-.tag{background:#e9eeec;border:1px solid var(--line);border-radius:99px;padding:1px 9px;font-size:11px;color:var(--ink)}
-.dup{background:#f6e7dc;border:1px solid #e2c3ad;color:#8a4a1f;border-radius:3px;padding:1px 7px;font-size:11px}
-.sheet h2{font-size:19px;letter-spacing:-.01em;margin:9px 0 5px}
-.desc{margin:0;color:#334750;font-size:14px;max-width:72ch}
-.sheet-foot{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;border-top:1px dashed var(--line);margin-top:14px;padding-top:10px}
+.sheet:hover{transform:translateY(-1px)}
+.sheet-meta{position:relative;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  color:var(--muted);align-items:center}
+.tag{background:var(--glass-strong);border:1px solid var(--hair);border-radius:999px;padding:2px 10px;
+  font-size:11px;color:var(--ink)}
+.dup{background:var(--dup-bg);color:var(--dup-ink);border-radius:999px;padding:2px 9px;font-size:11px}
+.sheet h2{position:relative;font-size:20px;letter-spacing:-.015em;font-weight:650;margin:10px 0 6px}
+.desc{position:relative;margin:0;color:var(--ink);opacity:.82;font-size:14px;max-width:74ch}
+.sheet-foot{position:relative;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;
+  border-top:1px solid var(--hair);margin-top:16px;padding-top:12px}
 .id{color:var(--accent)}
-details{flex:1 1 100%} summary{cursor:pointer;color:var(--accent);font-size:13px;font-weight:600}
-pre{white-space:pre-wrap;word-break:break-word;background:#f7f9f8;border:1px solid var(--line);border-radius:3px;padding:14px;font:12.5px/1.65 ui-monospace,Consolas,monospace;margin:10px 0 2px;max-height:480px;overflow:auto}
-code{font-family:ui-monospace,Consolas,monospace;font-size:12px;background:#e9eeec;border-radius:3px;padding:1px 5px}
-.empty{border:1px dashed var(--line);padding:36px;text-align:center;color:var(--muted)}
-.empty h2{margin:0 0 6px;color:var(--ink)}
-@media(max-width:600px){.masthead{padding-top:28px}h1{font-size:36px}.sheet{padding:16px}}
+details{flex:1 1 100%}
+summary{cursor:pointer;color:var(--accent);font-size:13px;font-weight:600}
+pre{white-space:pre-wrap;word-break:break-word;background:var(--glass-strong);border:1px solid var(--hair);
+  border-radius:16px;padding:14px;font:12.5px/1.65 ui-monospace,"SF Mono",Consolas,monospace;
+  margin:10px 0 2px;max-height:460px;overflow:auto}
+code{font-family:ui-monospace,"SF Mono",Consolas,monospace;font-size:12px;background:var(--glass-strong);
+  border-radius:6px;padding:1px 6px}
+.empty{border:1px solid var(--hair);border-radius:var(--radius);background:var(--glass);
+  padding:40px;text-align:center;color:var(--muted);box-shadow:var(--shadow)}
+.empty h2{margin:0 0 6px;color:var(--ink);font-size:19px}
+@media(max-width:600px){.masthead{padding-top:34px}h1{font-size:32px}.sheet{padding:17px 18px;border-radius:20px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body><div class="wrap">
 <header class="masthead">

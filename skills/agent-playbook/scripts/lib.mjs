@@ -128,16 +128,22 @@ export function defaultDataDir(skillDir) {
 }
 
 /**
- * 共享手册库目录：环境变量优先；否则只有「默认数据目录」模式才自动挂上
- * skill 旁边的 agent-playbook-library。项目内 manuals/ 模式不挂，
- * 避免把公共手册混进别人的项目、也避免污染测试。
+ * 共享手册库目录：环境变量优先；否则找 skill 旁边的 agent-playbook-library，
+ * 但只在「这个 skill 真的属于当前这套手册」时才算数——
+ * 默认数据目录模式（全局安装），或 skill 就装在当前项目里（项目级安装）。
+ * 别人的项目里跑本仓库的脚本时不会误挂。
  */
 export function resolveLibraryDir(skillDir, root) {
   if (process.env.AGENT_PLAYBOOK_LIBRARY) return path.resolve(process.env.AGENT_PLAYBOOK_LIBRARY);
-  const dataDir = defaultDataDir(skillDir);
-  if (!dataDir || !root || path.resolve(root) !== path.resolve(dataDir)) return "";
   const cand = path.join(path.dirname(skillDir), "agent-playbook-library");
-  return fs.existsSync(cand) ? cand : "";
+  if (!fs.existsSync(cand)) return "";
+  if (!root) return cand;
+  const r = path.resolve(root);
+  const s = path.resolve(skillDir);
+  const dataDir = defaultDataDir(skillDir);
+  if (dataDir && r === path.resolve(dataDir)) return cand;
+  if (s === r || s.startsWith(r + path.sep)) return cand;
+  return "";
 }
 
 /** 正文里写成 `xxx/yyy.md`、`../a/SKILL.md` 的相对路径引用（数据文件故意不查） */

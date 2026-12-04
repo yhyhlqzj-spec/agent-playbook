@@ -10,6 +10,14 @@
 npx skills add yhyhlqzj-spec/agent-playbook
 ```
 
+仓库里有 **2 个 skill**：系统本体 `agent-playbook` + 共享手册库 `agent-playbook-library`，这条命令默认两个都装（已实测）。只装一个用 `-s`：
+
+```bash
+npx skills add yhyhlqzj-spec/agent-playbook -s agent-playbook          # 只要系统
+npx skills add yhyhlqzj-spec/agent-playbook -s agent-playbook-library  # 只要共享手册库
+npx skills add yhyhlqzj-spec/agent-playbook -l                         # 先列出来看有哪些
+```
+
 装完就能用，**不用选工作目录**：手册默认放在 skill 旁边的 `agent-playbook-data/`。**Node 18+，零依赖**；`npx skills update` 只换 skill 本身，不碰你的手册和看板。
 
 想看手册架（离线单文件，双击也能开）：
@@ -88,11 +96,12 @@ agent 会：
 ### 共享手册库（可选，装第二个 skill）
 
 ```bash
-npx skills add yhyhlqzj-spec/agent-playbook            # 系统
-npx skills add yhyhlqzj-spec/agent-playbook-library    # 共享手册库（可选）
+npx skills add yhyhlqzj-spec/agent-playbook                          # 两个都装（系统 + 共享手册库）
+npx skills add yhyhlqzj-spec/agent-playbook -s agent-playbook        # 只装系统
+npx skills add yhyhlqzj-spec/agent-playbook -s agent-playbook-library # 只装共享手册库
 ```
 
-> 共享库怎么装我还没实测：安装器若不支持按 skill 名安装，装仓库时可能一并带上、或需要加 `--skill` 之类参数。装完用 `list.mjs` 确认共享手册是否出现。
+已实测：仓库里 2 个 skill，默认全装，`-s` 可只装一个，`-l` 可先列出有哪些。
 
 - 共享手册库是审核过的公共手册，装在同一层，**本地只读**；更新走 `npx skills update`，你不用写任何同步脚本。
 - 想改共享手册 → **复制到你的 `manuals/` 再改**；改不好把私有那本删掉，就回到共享原版。
