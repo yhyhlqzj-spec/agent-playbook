@@ -7,9 +7,9 @@
  *
  *   node scripts/build.mjs
  *
- * 视觉：iOS 26 「液态玻璃」风——半透明毛玻璃卡片、大圆角、细高光、浅/深色自适应。
- * 卡片做小、多列排布：手册会越来越多，一屏要能扫到更多本。
- * 纯内联 CSS/JS，单文件离线可开，不依赖任何外链。
+ * 版式：文档目录式（不用卡片）——左右两栏，左「共享手册库」右「私有手册」，
+ * 每栏是一份带分隔线的目录列表；iOS 26 浅色玻璃质感（白底），纯内联 CSS/JS，
+ * 单文件离线可开，不依赖任何外链。
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -43,30 +43,31 @@ const fmtTime = (d) => {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
 };
 
-const item = (b, source) => {
+const row = (b, source) => {
   const hay = esc([b.name, b.title, b.description, b.body.slice(0, 6000)].join(" "));
   const rel = esc(source === "共享" && libDir ? b.rel : toPosix(path.relative(root, b.file)));
   const dup = dupNames.has(b.name) ? `<span class="dup">有同名副本</span>` : "";
-  const updated = source === "共享" && b.updated ? `<span class="mono">更新于 ${esc(b.updated)}</span>` : "";
+  const meta = [b.name, source === "共享" && b.updated ? `更新于 ${esc(b.updated)}` : ""].filter(Boolean).join(" · ");
   return `<article class="sheet" data-hay="${hay}">
-<div class="sheet-meta"><span class="tag">${source}</span><span class="mono">${rel}</span>${updated}<time>${fmtTime(b.mtime)}</time></div>
-<h2>${esc(b.title)}</h2>
+<div class="row-top"><h3 class="row-title">${esc(b.title)}</h3><span class="row-meta mono">${esc(meta)}</span></div>
 <p class="desc">${esc(b.description)}</p>
-<div class="sheet-foot"><span class="mono id">${esc(b.name)}</span>${dup}<details><summary>展开原文</summary><pre>${esc(b.body.trim())}</pre></details></div>
+<div class="row-foot"><span class="mono path">${rel}</span>${dup}<details><summary>展开原文</summary><pre>${esc(b.body.trim())}</pre></details></div>
 </article>`;
 };
 
-const group = (title, note, books, source) =>
-  `<section class="group"><h2 class="group-title">${title}<span class="count">${books.length} 本</span></h2>
-<p class="group-note">${note}</p>
-${books.length ? `<div class="grid">${books.map((b) => item(b, source)).join("\n")}</div>` : `<p class="hint">这一层还没有手册。</p>`}
+const pane = (title, note, books, source, side) =>
+  `<section class="pane pane-${side}">
+<header class="pane-head"><h2>${title}</h2><span class="count">${books.length} 本</span></header>
+<p class="pane-note">${note}</p>
+${books.length ? `<div class="list">${books.map((b) => row(b, source)).join("\n")}</div>` : `<p class="hint">这一层还没有手册。</p>`}
 </section>`;
 
 const total = priv.length + shared.length;
 const body = total
-  ? group("私有手册", "你自己的手册，本机保存，随便改。", priv, "私有") +
-    "\n" +
-    group("共享手册库", "审核过的公共手册，本地只读；想改就复制到私有手册再改。", shared, "共享")
+  ? `<div class="panes">
+${pane("共享手册库", "审核过的公共手册，本地只读；想改就复制到私有手册再改。", shared, "共享", "shared")}
+${pane("私有手册", "你自己的手册，本机保存，随便改。", priv, "私有", "private")}
+</div>`
   : '<div class="empty"><h2>手册架还是空的</h2><p>用 <code>node scripts/new.mjs &lt;场景名&gt; --id &lt;英文id&gt;</code> 建第一本，再跑 <code>node scripts/build.mjs</code>。</p></div>';
 
 const htmlDoc = `<!doctype html>
@@ -75,88 +76,71 @@ const htmlDoc = `<!doctype html>
 <title>Agent Playbook · 手册架</title>
 <style>
 :root{
-  --bg:#eceff5; --ink:#0b0f17; --muted:#5b6577; --hair:rgba(255,255,255,.6);
-  --glass:rgba(255,255,255,.58); --glass-strong:rgba(255,255,255,.8); --field:rgba(255,255,255,.7);
-  --accent:#0a84ff; --seal:#ff9f0a; --dup-bg:rgba(255,159,10,.16); --dup-ink:#8a4a00;
-  --shadow:0 12px 28px rgba(18,28,48,.09),0 1px 4px rgba(18,28,48,.06);
-  --radius:18px;
-}
-@media (prefers-color-scheme:dark){
-  :root{
-    --bg:#0a0c11; --ink:#f3f6fb; --muted:#98a2b3; --hair:rgba(255,255,255,.10);
-    --glass:rgba(32,36,46,.58); --glass-strong:rgba(42,47,60,.8); --field:rgba(38,43,54,.7);
-    --accent:#4aa3ff; --seal:#ffb340; --dup-bg:rgba(255,179,64,.18); --dup-ink:#ffd08a;
-    --shadow:0 14px 30px rgba(0,0,0,.5),0 1px 4px rgba(0,0,0,.4);
-  }
+  --bg:#f5f5f7; --ink:#1d1d1f; --muted:#6e6e73; --hair:rgba(0,0,0,.08);
+  --pane:rgba(255,255,255,.86); --field:rgba(255,255,255,.9); --tint:rgba(0,0,0,.035);
+  --accent:#0071e3; --dup-bg:rgba(255,149,0,.14); --dup-ink:#8a4a00;
+  --shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.06);
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;color:var(--ink);
   font:14px/1.55 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
   background:
-    radial-gradient(1100px 620px at 8% -12%, rgba(10,132,255,.16), transparent 62%),
-    radial-gradient(900px 520px at 108% -4%, rgba(255,159,10,.14), transparent 58%),
-    radial-gradient(900px 700px at 50% 120%, rgba(48,209,88,.08), transparent 60%),
+    radial-gradient(1000px 560px at 6% -10%, rgba(0,113,227,.07), transparent 62%),
+    radial-gradient(860px 480px at 106% -6%, rgba(255,149,0,.06), transparent 58%),
     var(--bg);
   background-attachment:fixed}
-.wrap{max-width:1080px;margin:0 auto;padding:0 20px 88px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px 88px}
 .masthead{padding:44px 4px 16px}
 .crumb{font-size:11.5px;letter-spacing:.04em;color:var(--muted)}
 h1{font-size:34px;line-height:1.06;letter-spacing:-.03em;font-weight:700;margin:6px 0 10px}
 .lede{color:var(--muted);font-size:12.5px;margin:0 0 14px}
 .searchbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:2px}
 .searchbar input{width:min(340px,100%);padding:9px 14px;border:1px solid var(--hair);border-radius:999px;
-  background:var(--field);color:var(--ink);font:inherit;font-size:13px;
-  backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);
-  box-shadow:0 4px 14px rgba(18,28,48,.07)}
+  background:var(--field);color:var(--ink);font:inherit;font-size:13px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
 .searchbar input::placeholder{color:var(--muted)}
 .searchbar input:focus-visible,.sheet summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .count{font-size:11.5px;color:var(--muted)}
-.mono{font-family:ui-monospace,"SF Mono",SFMono-Regular,Consolas,monospace;font-size:10.5px}
-.group{margin-top:24px}
-.group-title{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);
-  margin:0 0 3px;display:flex;align-items:baseline;gap:8px}
-.group-title .count{text-transform:none;letter-spacing:0}
-.group-note{color:var(--muted);font-size:12px;margin:0 0 8px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
-.hint{color:var(--muted);font-size:12.5px;border:1px solid var(--hair);border-radius:var(--radius);
-  background:var(--glass);padding:14px 16px;margin:8px 0}
-.sheet{position:relative;overflow:hidden;padding:14px 16px 12px;border-radius:var(--radius);
-  background:var(--glass);border:1px solid var(--hair);box-shadow:var(--shadow);
-  backdrop-filter:saturate(180%) blur(24px);-webkit-backdrop-filter:saturate(180%) blur(24px);
-  transition:transform .18s ease,box-shadow .18s ease}
-.sheet::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
-  background:linear-gradient(180deg,rgba(255,255,255,.32),rgba(255,255,255,0) 40%)}
+.mono{font-family:ui-monospace,"SF Mono",SFMono-Regular,Consolas,monospace;font-size:11px}
+.panes{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start;margin-top:22px}
+.pane{background:var(--pane);border:1px solid var(--hair);border-radius:20px;box-shadow:var(--shadow);
+  backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);
+  padding:6px 0 4px;overflow:hidden}
+.pane-head{display:flex;align-items:baseline;gap:10px;padding:14px 20px 2px}
+.pane-head h2{font-size:17px;font-weight:650;letter-spacing:-.01em;margin:0}
+.pane-note{color:var(--muted);font-size:12px;margin:0;padding:0 20px 10px}
+.list{border-top:1px solid var(--hair)}
+.sheet{padding:13px 20px 12px;border-bottom:1px solid var(--hair)}
+.sheet:last-child{border-bottom:0}
+.sheet:hover{background:var(--tint)}
 .sheet[hidden]{display:none}
-.sheet:hover{transform:translateY(-1px)}
-.sheet-meta{position:relative;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;
-  color:var(--muted);align-items:center}
-.tag{background:var(--glass-strong);border:1px solid var(--hair);border-radius:999px;padding:1px 8px;
-  font-size:10.5px;color:var(--ink)}
+.row-top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.row-title{font-size:15px;font-weight:620;letter-spacing:-.01em;margin:0}
+.row-meta{color:var(--muted);white-space:nowrap}
+.desc{margin:3px 0 0;color:var(--ink);opacity:.78;font-size:12.5px;
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.row-foot{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:7px}
+.path{color:var(--muted)}
 .dup{background:var(--dup-bg);color:var(--dup-ink);border-radius:999px;padding:1px 8px;font-size:10.5px}
-.sheet h2{position:relative;font-size:16px;letter-spacing:-.012em;font-weight:650;margin:8px 0 4px}
-.desc{position:relative;margin:0;color:var(--ink);opacity:.8;font-size:12.5px;
-  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
-.sheet-foot{position:relative;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;
-  border-top:1px solid var(--hair);margin-top:11px;padding-top:9px}
-.id{color:var(--accent)}
 details{flex:1 1 100%}
 summary{cursor:pointer;color:var(--accent);font-size:12px;font-weight:600}
-pre{white-space:pre-wrap;word-break:break-word;background:var(--glass-strong);border:1px solid var(--hair);
+pre{white-space:pre-wrap;word-break:break-word;background:#f5f5f7;border:1px solid var(--hair);
   border-radius:12px;padding:12px;font:11.5px/1.6 ui-monospace,"SF Mono",Consolas,monospace;
   margin:8px 0 2px;max-height:320px;overflow:auto}
-code{font-family:ui-monospace,"SF Mono",Consolas,monospace;font-size:11.5px;background:var(--glass-strong);
+code{font-family:ui-monospace,"SF Mono",Consolas,monospace;font-size:11.5px;background:#f5f5f7;
   border-radius:6px;padding:1px 5px}
-.empty{border:1px solid var(--hair);border-radius:var(--radius);background:var(--glass);
-  padding:34px;text-align:center;color:var(--muted);box-shadow:var(--shadow)}
+.hint{color:var(--muted);font-size:12.5px;padding:14px 20px 16px;margin:0}
+.empty{border:1px solid var(--hair);border-radius:20px;background:var(--pane);box-shadow:var(--shadow);
+  padding:34px;text-align:center;color:var(--muted);margin-top:22px}
 .empty h2{margin:0 0 6px;color:var(--ink);font-size:17px}
-@media(max-width:600px){.masthead{padding-top:30px}h1{font-size:28px}.sheet{padding:13px 14px;border-radius:16px}}
+@media(max-width:860px){.panes{grid-template-columns:1fr}}
+@media(max-width:600px){.masthead{padding-top:30px}h1{font-size:28px}.sheet{padding:12px 16px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body><div class="wrap">
 <header class="masthead">
 <div class="crumb">Agent Playbook / 手册架</div>
 <h1>手册架</h1>
-<p class="lede">私有 ${priv.length} 本 · 共享 ${shared.length} 本${libDir ? `（共享库：${esc(toPosix(libDir))}）` : "（未挂共享库）"} ｜ 生成于 ${fmtTime(new Date())} ｜ 改完手册跑 <code>finish.mjs</code> 即更新</p>
+<p class="lede">共享 ${shared.length} 本 · 私有 ${priv.length} 本${libDir ? `（共享库：${esc(toPosix(libDir))}）` : "（未挂共享库）"} ｜ 生成于 ${fmtTime(new Date())} ｜ 改完手册跑 <code>finish.mjs</code> 即更新</p>
 <div class="searchbar"><input id="q" type="search" placeholder="搜手册：名称、说明、正文（按 / 聚焦）" aria-label="搜索手册"><span class="count" id="count"></span></div>
 </header>
 <main>
@@ -176,6 +160,6 @@ try {
   console.error("常见原因：文件被浏览器/编辑器占用，或目录只读。");
   process.exit(1);
 }
-console.log(`已生成看板：${toPosix(path.relative(root, out))}（私有 ${priv.length} 本 · 共享 ${shared.length} 本）`);
+console.log(`已生成看板：${toPosix(path.relative(root, out))}（共享 ${shared.length} 本 · 私有 ${priv.length} 本）`);
 if (dupNames.size) console.log(`[..] 私有与共享有同名手册：${[...dupNames].join("、")}（用私有那本，共享版作参考）`);
 if (broken.length) console.log(`[!] ${broken.length} 本读不出来，未上板：${broken.map((b) => b.rel).join("、")}`);
