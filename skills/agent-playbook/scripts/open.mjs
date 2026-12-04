@@ -12,7 +12,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { execFileSync, spawn } from "node:child_process";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { readManuals, resolveRoot, toPosix } from "./lib.mjs";
+import { readManuals, readManualsFrom, resolveLibraryDir, resolveRoot, toPosix } from "./lib.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = resolveRoot();
@@ -31,8 +31,11 @@ if (!fs.existsSync(panel)) {
 }
 
 const url = pathToFileURL(panel).href;
-const books = readManuals(root).filter((b) => !b.error).length;
-console.log(`手册面板：${toPosix(path.relative(root, panel))}（${books} 本手册）`);
+const skillDir = path.resolve(here, "..");
+const libDir = resolveLibraryDir(skillDir, root);
+const privCount = readManuals(root).filter((b) => !b.error).length;
+const sharedCount = libDir ? readManualsFrom(libDir, libDir, { skipTopLevelFiles: true }).filter((b) => !b.error).length : 0;
+console.log(`手册面板：${toPosix(path.relative(root, panel))}（私有 ${privCount} 本 · 共享 ${sharedCount} 本）`);
 console.log(`链接：${url}`);
 
 if (printOnly || (auto && (!process.env.ORCA_CLI_COMMAND || process.env.AGENT_PLAYBOOK_NO_OPEN))) {
