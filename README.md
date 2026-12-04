@@ -26,7 +26,7 @@ npx skills add yhyhlqzj-spec/agent-playbook -l                         # 先列�
 node <skill目录>/scripts/open.mjs
 ```
 
-加 `--print` 只打印链接、不弹窗。
+加 `--print` 只打印链接、不弹窗。默认优先在 Orca 浏览器里开（已有面板就切过去），没有 Orca 才退回系统默认浏览器。
 
 ## 长这样
 
