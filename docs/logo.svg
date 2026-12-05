@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" role="img" aria-label="Agent Playbook">
+  <defs>
+    <radialGradient id="bg" cx="512" cy="540" r="470" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#1C222B"/>
+      <stop offset="1" stop-color="#0A0C0F"/>
+    </radialGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="#0A0C0F"/>
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <g transform="translate(512 576) scale(1.34) translate(-512 -576)">
+    <path d="M512 448 L292 492 L292 616 L512 664 Z" fill="#E8EDF1"/>
+    <path d="M512 448 L604 448 L604 498 L666 498 L666 544 L728 544 L728 590 L512 664 Z" fill="#E8EDF1"/>
+    <path d="M348 536 L462 542 M348 572 L462 578" stroke="#B6BFC7" stroke-width="8" stroke-linecap="round"/>
+    <path d="M512 448 L512 664" stroke="#0A0C0F" stroke-width="12" stroke-linecap="round"/>
+    <path d="M604 448 L604 498 L666 498 L666 544 L728 544 L728 590" fill="none" stroke="#F2B45C" stroke-width="14" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M556 590 L556 634 L594 612 Z" fill="#F2B45C"/>
+    <path d="M292 704 L728 704" stroke="#5FD3C4" stroke-width="12" stroke-linecap="round"/>
+  </g>
+</svg>

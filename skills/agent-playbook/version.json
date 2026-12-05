@@ -1,6 +1,6 @@
 {
   "name": "agent-playbook",
-  "version": "0.6.4",
-  "updated": "2026-12-04",
-  "notes": "面板改版：iOS 26 浅色（白底）、文档目录式列表（不用卡片）、左右两栏（左共享手册库 / 右私有手册）。"
+  "version": "0.6.5",
+  "updated": "2026-12-05",
+  "notes": "暗色 logo（docs/logo.svg + logo.png）并接到 README 头图；补齐 v0.5.1–v0.6.4 的发布 tag。"
 }

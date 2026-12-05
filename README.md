@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/logo.svg" width="96" alt="Agent Playbook"></p>
+
 # Agent Playbook
 
 装一个 skill，把重复的活写成手册——下次说「按 XX 手册做」，agent 自己读、照着做、按验收标准验。
