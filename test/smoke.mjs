@@ -90,8 +90,9 @@ try {
   ok("中文场景名 + --id 能建", r.code === 0 && fs.existsSync(path.join(project, "manuals", "视频剪辑", "MANUAL.md")));
   ok("提示里带真实脚本路径", r.out.includes("finish.mjs") && r.out.includes("agent-playbook"));
 
+  run("build.mjs", [], project);
   r = run("check.mjs", [], project);
-  ok("模板占位没填会被拦", r.code === 1 && r.out.includes("占位文字"));
+  ok("模板占位只提示，不卡交付", r.code === 0 && r.out.includes("占位文字"));
 
   r = run("new.mjs", ["视频剪辑", "--id", "video-cut"], project);
   ok("同名手册不覆盖", r.code === 1 && r.out.includes("已经存在"));
@@ -142,8 +143,9 @@ try {
   fs.rmSync(path.join(project, "manuals", "重名"), { recursive: true, force: true });
 
   manual("坏引用", fm("bad-ref", "测试引用检查。当测试时使用。") + "\n见 `docs/不存在.md`。\n");
+  run("build.mjs", [], project);
   r = run("check.mjs", [], project);
-  ok("引用不存在的文件会报", r.code === 1 && r.out.includes("引用的文件不存在"));
+  ok("引用不存在只提示，不卡交付", r.code === 0 && r.out.includes("引用的文件不存在"));
   fs.rmSync(path.join(project, "manuals", "坏引用"), { recursive: true, force: true });
 
   manual("占位引用", fm("placeholder", "测试占位路径不误报。当测试时使用。") + "\n见 `data/<日期>/x.json` 与 `assets/*.mp4`。\n");

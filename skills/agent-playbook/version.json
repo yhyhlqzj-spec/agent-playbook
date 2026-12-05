@@ -1,6 +1,6 @@
 {
   "name": "agent-playbook",
-  "version": "0.7.1",
+  "version": "0.8.0",
   "updated": "2026-12-05",
-  "notes": "修复 magpie 安装路径（config/magpie/library/skills、.codex/skills/magpie-skills）下的数据目录与共享书库识别：全局安装统一用 ~/.agents/skills/agent-playbook-data；冒烟 48 项。"
+  "notes": "指引优先：手册从规则集退成「指引 + 最小契约」；check 只留最小检查（名字、描述、验收锚），其余提示不卡交付；冒烟 48 项。"
 }

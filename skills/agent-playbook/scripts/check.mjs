@@ -61,13 +61,17 @@ for (const book of books) {
     notes.push(`${rel}：name 以数字结尾（${name}），可能是副本——考虑合并或删掉一份`);
   }
 
-  if (!description) problems.push(`${rel}：frontmatter 缺 description（agent 靠它决定要不要用这本）`);
+  if (!description) problems.push(`${rel}：frontmatter 缺 description（机器列表和检索要用）`);
   else if (description.includes("【") || /TODO/.test(description))
-    problems.push(`${rel}：description 还是模板占位文字，没写"什么时候该用我"`);
-  else if (description.length < 10) notes.push(`${rel}：description 太短，agent 可能匹配不上`);
+    notes.push(`${rel}：description 还是占位文字，建议写清场景、用户会怎么说（不卡交付）`);
+  else if (description.length < 10) notes.push(`${rel}：description 太短，机器可能匹配不上`);
 
   const missing = ["何时用", "前置条件", "步骤"].filter((s) => !body.includes(s));
   if (missing.length >= 2) notes.push(`${rel}：正文少了 ${missing.map((s) => `「${s}」`).join("")}（若是工具类手册可忽略）`);
+
+  if (/^#{1,6}\s.*步骤/m.test(body) && !/验收|怎么算成功|通过标准/.test(body)) {
+    notes.push(`${rel}：步骤里没有「验收」锚，下一个 agent 判断不了做没做完`);
+  }
 
   // 体量上限：只提示，不卡交付（超了先压缩或拆成多本手册）
   const bodyLines = body.split(/\r?\n/).filter((l) => l.trim() !== "").length;
@@ -92,7 +96,7 @@ for (const book of books) {
     // 引用可能相对手册自己，也可能相对项目根（两种写法都常见），任一存在就算对
     const candidates = [path.resolve(path.dirname(book.file), ref), path.resolve(root, ref)];
     if (!candidates.some((p) => fs.existsSync(p))) {
-      problems.push(`${rel}：引用的文件不存在 → ${ref}`);
+      notes.push(`${rel}：引用的文件不存在（若是示例可写占位符）→ ${ref}`);
     }
   }
   void mtime;
