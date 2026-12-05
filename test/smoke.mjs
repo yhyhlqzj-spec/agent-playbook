@@ -237,6 +237,16 @@ try {
   r = runLib("finish.mjs", [], project);
   ok("只有共享手册时 finish 不判失败", r.code === 0 && r.out.includes("共享"), r.out.split("\n").slice(-3).join(" "));
 
+  r = runLib("copy.mjs", ["shared-book"], project);
+  ok(
+    "copy：共享手册复制到私有（同名）",
+    r.code === 0 && fs.existsSync(path.join(project, "manuals", "公共手册", "MANUAL.md")),
+    r.out.split("\n").slice(-2).join(" "),
+  );
+  r = runLib("copy.mjs", ["shared-book"], project);
+  ok("copy：同名已存在会拒绝", r.code === 1 && r.out.includes("已经有同名手册"));
+  fs.rmSync(path.join(project, "manuals", "公共手册"), { recursive: true, force: true });
+
   manual("同名副本", fm("shared-book", "和共享库同名的私有手册。当测试时使用。"));
   runLib("build.mjs", [], project);
   r = runLib("check.mjs", [], project);

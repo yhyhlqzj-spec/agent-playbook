@@ -18,7 +18,7 @@ node skills/agent-playbook/scripts/finish.mjs
 |---|---|---|
 | `skills/agent-playbook/` | 系统本体 | 可以，改完要同步 README |
 | `skills/agent-playbook/library/` | 共享书库（技能内置，公共手册，只读发布） | 可以改，但每本都要过审核门：通用可复用、无内部信息、name 全局唯一、带 `updated` |
-| `skills/agent-playbook/scripts/*.mjs` | 六个零依赖脚本（含打开面板） | 可以，改完必须跑通 `node scripts/check.mjs` |
+| `skills/agent-playbook/scripts/*.mjs` | 七个零依赖脚本（含打开面板和复制） | 可以，改完必须跑通 `node scripts/check.mjs` |
 | `skills/agent-playbook/templates/MANUAL.template.md` | 新手册骨架 | 可以 |
 | `manuals/` | 开发者仓库自己的手册（脚本会优先用项目里这套） | 随便改，但**不要提交**（已 gitignore） |
 | `看板.html` | 生成物 | 不要手改，跑 `build.mjs` |

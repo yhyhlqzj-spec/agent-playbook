@@ -107,6 +107,7 @@ agent 会：
 ```bash
 node <skill目录>/scripts/list.mjs [关键词]        # 有哪些手册
 node <skill目录>/scripts/new.mjs <场景> --id <id> # 建骨架
+node <skill目录>/scripts/copy.mjs <手册名>        # 复制共享手册到私有
 node <skill目录>/scripts/build.mjs                # 只更新看板
 node <skill目录>/scripts/check.mjs [--fix]        # 只自检（退出码 0/1）
 node <skill目录>/scripts/finish.mjs               # 收尾标准动作

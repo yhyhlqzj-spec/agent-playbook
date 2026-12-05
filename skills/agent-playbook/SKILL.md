@@ -31,7 +31,7 @@ node <skill目录>/scripts/open.mjs
 - **老项目兼容**：如果当前目录所在的项目本来就有 `manuals/`，就继续用项目里那套。
 - 数据目录在 skill 目录旁边而不是里面：`npx skills update` 只替换 skill 本身，**不会删你的手册**。
 - **共享书库**：`<skill目录>/library/<场景名>/MANUAL.md`，审核过的公共手册，**本地只读**，更新跟着技能一起走。
-- **想改共享手册** → 复制到私有 `manuals/` 再改；改不好把私有那本删掉，就回到共享原版。**同名 = 同一本**：用私有那本，共享版只作参考。
+- **想改共享手册** → 用 `node <skill目录>/scripts/copy.mjs <手册名>` 复制到私有再改（同名、不加后缀）；改不好把私有那本删掉，就回到共享原版。**同名 = 同一本**：用私有那本，共享版只作参考。
 
 ## 什么时候值得写手册
 
@@ -141,6 +141,7 @@ node <skill目录>/scripts/finish.mjs
 |---|---|
 | `node <skill目录>/scripts/list.mjs [关键词]` | 列手册（名称 + 描述 + 路径） |
 | `node <skill目录>/scripts/new.mjs <场景名> --id <id>` | 建一本新手册的骨架 |
+| `node <skill目录>/scripts/copy.mjs <手册名>` | 把共享手册复制到私有（同名，不加后缀） |
 | `node <skill目录>/scripts/build.mjs` | 只重建看板 `看板.html` |
 | `node <skill目录>/scripts/check.mjs [--fix]` | 只自检，退出码 0/1；`--fix` 顺手重建看板 |
 | `node <skill目录>/scripts/finish.mjs` | **收尾标准动作**：看板 + 自检 + 清单 |
