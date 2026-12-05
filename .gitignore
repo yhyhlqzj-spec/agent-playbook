@@ -1,6 +1,7 @@
 # 你的手册归你自己，不进仓库
 manuals/
 看板.html
+agent-playbook-signals.jsonl
 
 # 旧版 Python 工具与打包产物（已由 skills/agent-playbook/scripts 取代）
 legacy/

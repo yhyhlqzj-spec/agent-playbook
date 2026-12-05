@@ -133,6 +133,14 @@ node <skill目录>/scripts/finish.mjs
 
 **自检只查机器能查的，不替 AI 判断。** `[OK]` 只说明结构、frontmatter、引用、看板没问题；内容好不好、方向对不对，AI 自己判断。
 
+**用了手册、发现缺口 / 步骤错 / 有更好方法 / 该有手册却没有**：收尾记一条信号（不改手册）：
+
+```bash
+node <skill目录>/scripts/log.mjs --manual <name> --signal gap|wrong|better|missing --note "一句说明"
+```
+
+同一本累计 2 条，`finish` 和看板会标「待升级」；那时再改手册。正常使用不用记，不记对话。
+
 ---
 
 ## 命令表
@@ -142,6 +150,7 @@ node <skill目录>/scripts/finish.mjs
 | `node <skill目录>/scripts/list.mjs [关键词]` | 列手册（名称 + 描述 + 路径） |
 | `node <skill目录>/scripts/new.mjs <场景名> --id <id>` | 建一本新手册的骨架 |
 | `node <skill目录>/scripts/copy.mjs <手册名>` | 把共享手册复制到私有（同名，不加后缀） |
+| `node <skill目录>/scripts/log.mjs --manual <name> --signal ... --note "..."` | 记一条使用信号（供升级提示） |
 | `node <skill目录>/scripts/build.mjs` | 只重建看板 `看板.html` |
 | `node <skill目录>/scripts/check.mjs [--fix]` | 只自检，退出码 0/1；`--fix` 顺手重建看板 |
 | `node <skill目录>/scripts/finish.mjs` | **收尾标准动作**：看板 + 自检 + 清单 |

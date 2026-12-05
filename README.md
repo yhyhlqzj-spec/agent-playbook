@@ -67,6 +67,14 @@ agent 会：
 
 **手册用着用着发现不对** —— 当场改，改完再跑一次 `finish.mjs`。手册是活的。
 
+**正常用的时候发现缺口/错误/更好方法（不急着改手册）** —— 收尾记一条信号：
+
+```bash
+node <skill目录>/scripts/log.mjs --manual <name> --signal gap|wrong|better|missing --note "一句说明"
+```
+
+同一本累计 **2 条**，`finish` 和看板会标「待升级」；改过手册后旧信号自动失效。不是每轮都改，有证据才升级。
+
 **用户说「打开手册 / 打开工作手册 / 打开手册面板 / 看板」** —— 跑 `node <skill目录>/scripts/open.mjs`，把面板打开给用户看。agent 命中这个 skill 时也会自动跑一次 `open.mjs --auto`（只在 Orca 里真开标签，别的地方只打印链接，不打扰）。**不用专门建一本「打开手册」手册**——这是系统自带命令，不是一项要沉淀的活。
 
 ---
@@ -108,6 +116,7 @@ agent 会：
 node <skill目录>/scripts/list.mjs [关键词]        # 有哪些手册
 node <skill目录>/scripts/new.mjs <场景> --id <id> # 建骨架
 node <skill目录>/scripts/copy.mjs <手册名>        # 复制共享手册到私有
+node <skill目录>/scripts/log.mjs --manual <name> --signal ... --note "..."  # 记一条使用信号
 node <skill目录>/scripts/build.mjs                # 只更新看板
 node <skill目录>/scripts/check.mjs [--fix]        # 只自检（退出码 0/1）
 node <skill目录>/scripts/finish.mjs               # 收尾标准动作

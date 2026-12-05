@@ -114,6 +114,30 @@ try {
   r = run("list.mjs", ["剪片"], project);
   ok("按关键词能搜到", r.code === 0 && r.out.includes("video-cut"));
 
+  console.log("信号 / 待升级");
+  r = run("log.mjs", ["--manual", "video-cut", "--signal", "gap", "--note", "步骤 2 缺验收"], project);
+  ok("log 记信号", r.code === 0 && r.out.includes("已记信号"));
+  r = run("log.mjs", ["--manual", "video-cut", "--signal", "gap", "--note", "步骤 2 缺验收"], project);
+  ok("log 24 小时内重复会跳过", r.code === 0 && r.out.includes("跳过"));
+  r = run("log.mjs", ["--manual", "video-cut", "--signal", "wrong", "--note", "验收值不对"], project);
+  ok("log 换一种信号能记", r.code === 0);
+  r = run("finish.mjs", [], project);
+  ok("累计 2 条会提示待升级", r.code === 0 && r.out.includes("待升级"));
+  ok("看板显示待升级", fs.readFileSync(path.join(project, "看板.html"), "utf8").includes("待升级"));
+
+  const videoFile = path.join(project, "manuals", "视频剪辑", "MANUAL.md");
+  const future = new Date(Date.now() + 10000);
+  fs.utimesSync(videoFile, future, future);
+  run("build.mjs", [], project);
+  ok("改过手册后旧信号自动失效", !fs.readFileSync(path.join(project, "看板.html"), "utf8").includes("待升级"));
+  const now = new Date();
+  fs.utimesSync(videoFile, now, now);
+  run("build.mjs", [], project);
+
+  r = run("log.mjs", ["--signal", "missing", "--note", "这类活还没有手册"], project);
+  r = run("finish.mjs", [], project);
+  ok("缺手册信号会提示", r.code === 0 && r.out.includes("缺手册信号"));
+
   console.log("多手册阶段化与记忆线索");
   const skillDoc = fs.readFileSync(path.join(repo, "skills", "agent-playbook", "SKILL.md"), "utf8");
   ok("元技能写明 MANUAL.md / library / 按阶段用 / 阶段交接",

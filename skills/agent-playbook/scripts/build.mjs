@@ -14,7 +14,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { readManuals, readManualsFrom, resolveLibraryDir, resolveRoot, toPosix } from "./lib.mjs";
+import { pendingSignals, readManuals, readManualsFrom, readSignals, resolveLibraryDir, resolveRoot, toPosix } from "./lib.mjs";
 
 const root = resolveRoot();
 const skillDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -30,6 +30,7 @@ const out = path.join(root, "看板.html");
 const privNames = new Set(priv.map((b) => b.name).filter(Boolean));
 const sharedNames = new Set(shared.map((b) => b.name).filter(Boolean));
 const dupNames = new Set([...privNames].filter((n) => sharedNames.has(n)));
+const pending = pendingSignals(readSignals(root), [...priv, ...shared]);
 
 const esc = (s) =>
   String(s ?? "")
@@ -47,12 +48,14 @@ const row = (b, source) => {
   const hay = esc([b.name, b.title, b.description, b.body.slice(0, 6000)].join(" "));
   const rel = esc(source === "共享" && libDir ? b.rel : toPosix(path.relative(root, b.file)));
   const dup = dupNames.has(b.name) ? `<span class="dup">有同名副本</span>` : "";
+  const pend = pending.get(b.name) || 0;
+  const signal = pend ? `<span class="signal${pend >= 2 ? " hot" : ""}">待升级 ${pend}</span>` : "";
   const legacy = b.format === "legacy" ? `<span class="legacy">旧格式 SKILL.md</span>` : "";
   const meta = [b.name, source === "共享" && b.updated ? `更新于 ${esc(b.updated)}` : ""].filter(Boolean).join(" · ");
   return `<article class="sheet" data-hay="${hay}">
 <div class="row-top"><h3 class="row-title">${esc(b.title)}</h3><span class="row-meta mono">${esc(meta)}</span></div>
 <p class="desc">${esc(b.description)}</p>
-<div class="row-foot"><span class="mono path">${rel}</span>${legacy}${dup}<details><summary>展开原文</summary><pre>${esc(b.body.trim())}</pre></details></div>
+<div class="row-foot"><span class="mono path">${rel}</span>${signal}${legacy}${dup}<details><summary>展开原文</summary><pre>${esc(b.body.trim())}</pre></details></div>
 </article>`;
 };
 
@@ -124,6 +127,8 @@ h1{font-size:34px;line-height:1.06;letter-spacing:-.03em;font-weight:700;margin:
 .path{color:var(--muted)}
 .dup{background:var(--dup-bg);color:var(--dup-ink);border-radius:999px;padding:1px 8px;font-size:10.5px}
 .legacy{background:rgba(0,0,0,.06);color:var(--muted);border-radius:999px;padding:1px 8px;font-size:10.5px}
+.signal{background:rgba(0,113,227,.10);color:#0b57b7;border-radius:999px;padding:1px 8px;font-size:10.5px}
+.signal.hot{background:rgba(255,149,0,.16);color:#8a4a00;font-weight:600}
 .runtime{margin-top:22px;padding:16px 18px 14px;background:var(--pane);border:1px solid var(--hair);
   border-radius:20px;box-shadow:var(--shadow);backdrop-filter:saturate(180%) blur(20px);
   -webkit-backdrop-filter:saturate(180%) blur(20px)}
