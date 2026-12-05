@@ -271,6 +271,41 @@ try {
   ok("在别的项目里也能收尾", r.code === 0, r.out.split("\n").slice(-2).join(" "));
   ok("看板生成在数据目录", fs.existsSync(path.join(dataDir, "看板.html")));
 
+  console.log("magpie 安装路径");
+  const magHome = path.join(tmp, "maghome");
+  const magSkill = path.join(magHome, ".config", "magpie", "library", "skills", "agent-playbook");
+  fs.cpSync(path.join(repo, "skills", "agent-playbook"), magSkill, { recursive: true });
+  const magData = path.join(magHome, ".agents", "skills", "agent-playbook-data");
+  fs.mkdirSync(path.join(magData, "manuals", "mag"), { recursive: true });
+  fs.writeFileSync(
+    path.join(magData, "manuals", "mag", "MANUAL.md"),
+    fm("mag-manual", "测试 magpie 安装路径下的手册。当测试时使用。"),
+    "utf8",
+  );
+  const runMag = (script, args) => {
+    try {
+      return {
+        code: 0,
+        out: execFileSync(process.execPath, [path.join(magSkill, "scripts", script), ...args], {
+          cwd: elsewhere,
+          encoding: "utf8",
+          stdio: ["ignore", "pipe", "pipe"],
+          env: { ...process.env, USERPROFILE: magHome, AGENT_PLAYBOOK_NO_OPEN: "1" },
+        }),
+      };
+    } catch (err) {
+      return { code: err.status ?? 1, out: `${err.stdout ?? ""}${err.stderr ?? ""}` };
+    }
+  };
+  r = runMag("check.mjs", ["--fix"]);
+  ok(
+    "magpie 安装：check 认得私有手册和共享书库",
+    r.code === 0 && r.out.includes("私有 1 本") && r.out.includes("共享 4 本"),
+    r.out.split("\n").slice(-3).join(" "),
+  );
+  r = runMag("list.mjs", ["mag"]);
+  ok("magpie 安装：list 能搜到私有手册", r.code === 0 && r.out.includes("mag-manual"));
+
   console.log("全局安装了 skill 也不抢项目根");
   const fakeHome = path.join(tmp, "假主目录");
   fs.mkdirSync(path.join(fakeHome, ".agents", "skills", "agent-playbook"), { recursive: true });

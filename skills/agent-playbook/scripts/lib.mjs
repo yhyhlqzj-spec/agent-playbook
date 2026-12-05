@@ -1,8 +1,29 @@
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const NAME_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+
+const HOME_DIR = os.homedir();
+/** 所有「全局安装」共用一个数据目录，换分发器/换 agent 都不会丢手册。 */
+export const CANONICAL_DATA_DIR = path.join(HOME_DIR, ".agents", "skills", "agent-playbook-data");
+/** 这些位置下的 skill 都算「安装版」，数据统一落在 CANONICAL_DATA_DIR。 */
+const INSTALL_ROOTS = [
+  path.join(HOME_DIR, ".agents", "skills"),
+  path.join(HOME_DIR, ".claude", "skills"),
+  path.join(HOME_DIR, ".codex", "skills"),
+  path.join(HOME_DIR, ".opencode", "skill"),
+  path.join(HOME_DIR, ".cursor", "skills"),
+  path.join(HOME_DIR, ".trae-cn", "skills"),
+  path.join(HOME_DIR, ".config", "magpie"),
+];
+
+function isUnder(child, root) {
+  const a = path.resolve(child);
+  const b = path.resolve(root);
+  return a === b || a.startsWith(b + path.sep);
+}
 
 /** 找项目根：优先环境变量，其次按"最像项目根"的顺序向上找。 */
 const MARKERS = [".git", "package.json"];
@@ -33,15 +54,12 @@ export function resolveRoot(start = process.cwd()) {
   const withManuals = chain.find((d) => has(d, "manuals") && looksLikeProject(d));
   if (withManuals) return withManuals;
 
-  // 2) 默认数据目录：装在哪个 agent 的 skills 目录，手册就放在它旁边的
-  //    agent-playbook-data/。不用选工作目录，也不受 npx skills update 影响
-  //    （更新只清 skill 自己那个目录，不碰旁边的数据目录）。
+  // 2) 默认数据目录：全局安装统一放 CANONICAL_DATA_DIR（不跟安装路径走）；
+  //    项目内安装放在项目的 skills 旁边。不用选工作目录，也不受更新影响
+  //    （更新只替换 skill 自己那个目录，不碰数据目录）。
   const skillDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-  const skillsRoot = path.dirname(skillDir);
-  const owner = path.basename(path.dirname(skillsRoot));
-  const isAgentSkillsDir = /^(\.claude|\.agents|\.opencode|\.cursor|opencode|claude)$/i.test(owner);
-  const dataDir = path.join(skillsRoot, "agent-playbook-data");
-  if (isAgentSkillsDir) return dataDir;
+  const dataDir = defaultDataDir(skillDir);
+  if (dataDir) return dataDir;
 
   // 3) 兜底：git 仓库 / node 项目 优先于「全局装过 skill 的主目录」
   //    （原来先认 skill 安装目录，会把随便一个项目的手册写回主目录）
@@ -123,11 +141,19 @@ export function readManuals(root) {
   return readManualsFrom(path.join(root, "manuals"), root);
 }
 
-/** 默认数据目录：装在 agent 的 skills 目录旁边时返回它，否则空串。 */
+/**
+ * 默认数据目录：
+ * - 全局安装（magpie / .agents / .claude / .codex …）：统一用 CANONICAL_DATA_DIR，
+ *   数据不跟安装路径走，换分发器也不会丢；
+ * - 项目内安装（<项目>/.claude/skills/agent-playbook）：数据跟项目走；
+ * - 其余（开发仓库等）：返回空串，交给 resolveRoot 的项目根判断。
+ */
 export function defaultDataDir(skillDir) {
+  if (INSTALL_ROOTS.some((root) => isUnder(skillDir, root))) return CANONICAL_DATA_DIR;
+
   const skillsRoot = path.dirname(skillDir);
   const owner = path.basename(path.dirname(skillsRoot));
-  const isAgentSkillsDir = /^(\.claude|\.agents|\.opencode|\.cursor|opencode|claude)$/i.test(owner);
+  const isAgentSkillsDir = /^(\.claude|\.agents|\.opencode|\.cursor|\.codex|opencode|claude)$/i.test(owner);
   return isAgentSkillsDir ? path.join(skillsRoot, "agent-playbook-data") : "";
 }
 

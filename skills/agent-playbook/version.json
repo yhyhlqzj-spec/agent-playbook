@@ -1,6 +1,6 @@
 {
   "name": "agent-playbook",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "updated": "2026-12-05",
-  "notes": "手册改为 MANUAL.md（不再被平台当技能）；共享书库并入唯一技能 library/；去掉记忆层、工具层与「关联」；看板顶部加运行逻辑说明；兼容读旧 SKILL.md。"
+  "notes": "修复 magpie 安装路径（config/magpie/library/skills、.codex/skills/magpie-skills）下的数据目录与共享书库识别：全局安装统一用 ~/.agents/skills/agent-playbook-data；冒烟 48 项。"
 }
