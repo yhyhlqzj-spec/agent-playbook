@@ -48,6 +48,10 @@ for (const book of books) {
     continue;
   }
 
+  if (book.format === "legacy") {
+    notes.push(`${rel}：还是旧格式 SKILL.md，建议改名为 MANUAL.md（这样平台不会把它当独立技能）`);
+  }
+
   if (!name) problems.push(`${rel}：frontmatter 缺 name`);
   else if (!NAME_RE.test(name)) problems.push(`${rel}：name 只能用小写字母/数字/连字符 → ${name}`);
   else if (name.startsWith("todo-")) problems.push(`${rel}：name 还是占位值 ${name}，改成有意义的英文 id`);

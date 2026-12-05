@@ -4,7 +4,7 @@
 
 装一个 skill，把重复的活写成手册——下次说「按 XX 手册做」，agent 自己读、照着做、按验收标准验。
 
-不是 MCP、不是插件、不起服务，也不加依赖：**一个 Agent Skill + 你的本地手册 + 一个共享手册库**。手册只写「流程 + 验收」，坑和会变的参数放记忆；多手册任务按阶段用，先筛再读、一次读一本；记忆优先读本 agent 的 `MEMORY.md` / `memory/<topic>.md`，跨 agent 才搜 magpie；共享手册库只读，想改就复制到本地再改。
+不是 MCP、不是插件、不起服务，也不加依赖：**一个 Agent Skill + 一堆 `MANUAL.md` 手册 + 一个内置共享书库**。手册只写「方法 + 验收」；坑、参数、工具选择都不归它。多手册任务按阶段用，先筛再读、一次读一本；共享书库只读，想改就复制到私有再改。
 
 ## 安装
 
@@ -12,13 +12,7 @@
 npx skills add yhyhlqzj-spec/agent-playbook
 ```
 
-仓库里有 **2 个 skill**：系统本体 `agent-playbook` + 共享手册库 `agent-playbook-library`，这条命令默认两个都装（已实测）。只装一个用 `-s`：
-
-```bash
-npx skills add yhyhlqzj-spec/agent-playbook -s agent-playbook          # 只要系统
-npx skills add yhyhlqzj-spec/agent-playbook -s agent-playbook-library  # 只要共享手册库
-npx skills add yhyhlqzj-spec/agent-playbook -l                         # 先列出来看有哪些
-```
+仓库里只有 **1 个 skill** `agent-playbook`；共享书库在它内部的 `library/`，跟着一起装、一起更新。
 
 装完就能用，**不用选工作目录**：手册默认放在 skill 旁边的 `agent-playbook-data/`。**Node 18+，零依赖**；`npx skills update` 只换 skill 本身，不碰你的手册和看板。
 
@@ -34,7 +28,7 @@ node <skill目录>/scripts/open.mjs
 
 ![看板](docs/panel.png)
 
-一本完整手册示例：[`examples/每周数据周报/SKILL.md`](examples/每周数据周报/SKILL.md)。
+一本完整手册示例：[`examples/每周数据周报/MANUAL.md`](examples/每周数据周报/MANUAL.md)。
 
 ---
 
@@ -83,14 +77,12 @@ agent 会：
 
 ```
 ~/.claude/skills/                     ← 或 .agents/skills/、.opencode/skill/
-├── agent-playbook/                   ← 系统本体，更新会替换
+├── agent-playbook/                   ← 唯一技能，更新会替换
 │   ├── SKILL.md
-│   └── scripts/, templates/, version.json
-├── agent-playbook-library/           ← 共享手册库（可选），本地只读，更新会替换
-│   ├── SKILL.md
-│   └── <场景名>/SKILL.md
+│   ├── scripts/, templates/, version.json
+│   └── library/<场景名>/MANUAL.md    ← 共享书库，只读，跟着技能一起更新
 └── agent-playbook-data/              ← 你的手册和看板，更新不会碰
-    ├── manuals/视频剪辑/SKILL.md
+    ├── manuals/视频剪辑/MANUAL.md
     └── 看板.html
 ```
 
@@ -98,19 +90,12 @@ agent 会：
 
 **系统文件和你的手册严格分开。** 更新只动**已安装的 skill 目录**（`.claude/skills/…`、`.agents/skills/…` 或全局），绝不碰 `manuals/` 或 `agent-playbook-data/`。
 
-### 共享手册库（可选，装第二个 skill）
+### 共享书库（技能内置，只读）
 
-```bash
-npx skills add yhyhlqzj-spec/agent-playbook                          # 两个都装（系统 + 共享手册库）
-npx skills add yhyhlqzj-spec/agent-playbook -s agent-playbook        # 只装系统
-npx skills add yhyhlqzj-spec/agent-playbook -s agent-playbook-library # 只装共享手册库
-```
-
-已实测：仓库里 2 个 skill，默认全装，`-s` 可只装一个，`-l` 可先列出有哪些。
-
-- 共享手册库是审核过的公共手册，装在同一层，**本地只读**；更新走 `npx skills update`，你不用写任何同步脚本。
+- 书库在 `agent-playbook/library/`，跟着唯一技能一起装、一起更新，**不是第二个 skill**。
+- **本地只读**；更新走 `npx skills update`，你不用写任何同步脚本。
 - 想改共享手册 → **复制到你的 `manuals/` 再改**；改不好把私有那本删掉，就回到共享原版。
-- **同名 = 同一本**：用你私有那本，共享版只作参考；面板会高亮同名，自检会提示，但系统不自动合并、也不生成 `-2` 副本。
+- **同名 = 同一本**：用你私有那本，共享版只作参考；面板会提示同名，自检会提示，但系统不自动合并、也不生成 `-2` 副本。
 - 你的私有手册永远不上传；想贡献给公共库就提 PR。
 
 ---
@@ -155,25 +140,25 @@ description: 把已有素材剪成一条能发的片子。当用户说"剪片/�
 ## 二、何时不用         ← 建议
 ## 三、前置条件         ← 必写
 ## 四、步骤             ← 必写，每步都要有验收
-## 五、关联             ← 建议，线索不是白名单
 ```
+
+（文件名是 `MANUAL.md`；不写「关联」，也不记录用哪个 SKILL / MCP / CLI。）
 
 三条硬要求：
 
-1. **`description` 写清"什么时候该用我"** —— 这是 agent 匹配的唯一依据。
+1. **`description` 写清"什么场景、用户会怎么说"** —— 系统列表和检索靠它。
 2. **每一步都有验收** —— "生成视频"不是验收，"1080×1920、-14 LUFS、抽 3 帧无黑屏"才是。
-3. **不写「常见坑」** —— 工具/模型升级后坑会过期，坑记到记忆系统；手册只写下限，agent 仍可用其他 skill / MCP / 记忆。
+3. **不写「常见坑」、不写工具选择** —— 坑、参数、报错不进手册；工具怎么用由 agent 自己判断。
 
 ### 什么内容落哪
 
 | 内容 | 落点 | 例子 |
 |---|---|---|
-| 可复用的作业流程 + 能判对错的验收 | **手册**（`manuals/`） | 剪一条片子的步骤和每步验收 |
+| 可复用的作业流程 + 能判对错的验收 | **手册**（`manuals/`，文件是 `MANUAL.md`） | 剪一条片子的步骤和每步验收 |
 | 工具怎么装、命令参数怎么用 | **工具自己的 SKILL** | OpenFilm 的 `render` 参数，手册只引用不抄 |
-| 本机/本项目的实测值、坑、口头约定 | **记忆**：本 agent 自带 `MEMORY.md`、同 agent 的 `memory/<topic>.md` | 音色、BGM、字幕时间戳语义、交付阈值 |
-| 跨 agent 共享的规则/事实 | **magpie-memory** | "手册不写常见坑"这类全局规则 |
+| 坑、报错、实测值、工具选择 | **agent 自己的记忆工具** | 音色、BGM、字幕时间戳语义、交付阈值 |
 
-手册里的「关联」只写**记忆检索线索**（落点 + 稳定主题词），不写会变的具体数值，也不把线索当白名单。遇到「实测 / 本机 / 老板定过 / 以当次要求为准」或按手册做完仍不对：先读本 agent 自带 `MEMORY.md` → 再按主题读 `memory/<topic>.md` → 跨 agent 共享的用 magpie-memory 搜（`magpie-memory__memory_search`，`scope=all`）；搜不到算没有、别猜，最后再问用户。用 magpie 的 agent 还可用 `memory_context` / `memory_save` / `memory_forget`。**这些是 agent 已有的能力，不是本系统新增的 MCP 或服务**；没有 magpie 的 agent 只用本地记忆，不受影响。
+记忆不在本系统里：各 agent 用自己的记忆工具，手册不记录这些，也不把工具选择写成规定。
 
 一个大任务要用多本手册时按阶段用：开局只用 `list.mjs` 筛候选、只读 frontmatter 和标题；一次只展开当前阶段那本，阶段结束用三行交接（产物路径 / 验收证据 / 下阶段入口）带到下一阶段；上游没过验收不进下一本。纯使用不跑 `finish.mjs`，只有改过手册才跑、整个任务合并跑一次。
 
@@ -231,7 +216,7 @@ node <skill目录>/scripts/check.mjs
 正文里用反引号包住、含 `/` 且以 `.md/.mjs/.js/.json/.html/.txt/.yaml/.yml/.sh/.ps1/.bat` 结尾的字符串会被当作文件引用校验。示例路径请用占位符（含 `<` `>` `*` 的会跳过），或确保文件真的存在。
 
 **手册可以放在子目录吗？**
-可以，`manuals/` 下任意层级，只要文件名是 `SKILL.md`。
+可以，`manuals/` 下任意层级，只要文件名是 `MANUAL.md`。旧的 `SKILL.md` 也还能读，但自检会提示改名（改名后平台才不会把它当独立技能）。
 
 ---
 

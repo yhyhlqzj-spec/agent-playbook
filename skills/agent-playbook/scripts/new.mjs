@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * 建一本新手册：manuals/<场景名>/SKILL.md
+ * 建一本新手册：manuals/<场景名>/MANUAL.md
  *
  *   node scripts/new.mjs 视频剪辑 --id jian-ji-chu-pian
  *
@@ -30,7 +30,7 @@ if (/[\\/]/.test(title) || title === "." || title === ".." || /^\./.test(title))
 
 const root = resolveRoot();
 const dir = path.join(root, "manuals", title);
-const file = path.join(dir, "SKILL.md");
+const file = path.join(dir, "MANUAL.md");
 
 if (fs.existsSync(file)) {
   console.error(`已经存在：${toPosix(path.relative(root, file))}（要改就直接改它，不要覆盖）`);
@@ -54,7 +54,7 @@ if (!NAME_RE.test(id)) {
   process.exit(1);
 }
 
-const templatePath = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "templates", "SKILL.template.md");
+const templatePath = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "templates", "MANUAL.template.md");
 const tpl = fs.readFileSync(templatePath, "utf8");
 const content = tpl.replaceAll("{{name}}", id).replaceAll("{{title}}", title);
 

@@ -2,13 +2,13 @@
 /**
  * 生成单文件看板 看板.html。
  *
- * 扫两处：本项目的 manuals/（私有手册）+ 共享手册库（skill 旁边的
- * agent-playbook-library；或用 AGENT_PLAYBOOK_LIBRARY 指定）。
+ * 扫两处：本项目的 manuals/（私有手册）+ 技能内部 library/（共享书库；
+ * 或用 AGENT_PLAYBOOK_LIBRARY 指定）。
  *
  *   node scripts/build.mjs
  *
- * 版式：文档目录式（不用卡片）——左右两栏，左「共享手册库」右「私有手册」，
- * 每栏是一份带分隔线的目录列表；iOS 26 浅色玻璃质感（白底），纯内联 CSS/JS，
+ * 版式：文档目录式（不用卡片）——顶部一条「运行逻辑」说明，下面左右两栏
+ * （左共享书库 / 右私有手册）；iOS 26 浅色玻璃质感（白底），纯内联 CSS/JS，
  * 单文件离线可开，不依赖任何外链。
  */
 import fs from "node:fs";
@@ -47,11 +47,12 @@ const row = (b, source) => {
   const hay = esc([b.name, b.title, b.description, b.body.slice(0, 6000)].join(" "));
   const rel = esc(source === "共享" && libDir ? b.rel : toPosix(path.relative(root, b.file)));
   const dup = dupNames.has(b.name) ? `<span class="dup">有同名副本</span>` : "";
+  const legacy = b.format === "legacy" ? `<span class="legacy">旧格式 SKILL.md</span>` : "";
   const meta = [b.name, source === "共享" && b.updated ? `更新于 ${esc(b.updated)}` : ""].filter(Boolean).join(" · ");
   return `<article class="sheet" data-hay="${hay}">
 <div class="row-top"><h3 class="row-title">${esc(b.title)}</h3><span class="row-meta mono">${esc(meta)}</span></div>
 <p class="desc">${esc(b.description)}</p>
-<div class="row-foot"><span class="mono path">${rel}</span>${dup}<details><summary>展开原文</summary><pre>${esc(b.body.trim())}</pre></details></div>
+<div class="row-foot"><span class="mono path">${rel}</span>${legacy}${dup}<details><summary>展开原文</summary><pre>${esc(b.body.trim())}</pre></details></div>
 </article>`;
 };
 
@@ -65,7 +66,7 @@ ${books.length ? `<div class="list">${books.map((b) => row(b, source)).join("\n"
 const total = priv.length + shared.length;
 const body = total
   ? `<div class="panes">
-${pane("共享手册库", "审核过的公共手册，本地只读；想改就复制到私有手册再改。", shared, "共享", "shared")}
+${pane("共享书库", "随技能一起装，本地只读；想改就复制到私有手册再改。", shared, "共享", "shared")}
 ${pane("私有手册", "你自己的手册，本机保存，随便改。", priv, "私有", "private")}
 </div>`
   : '<div class="empty"><h2>手册架还是空的</h2><p>用 <code>node scripts/new.mjs &lt;场景名&gt; --id &lt;英文id&gt;</code> 建第一本，再跑 <code>node scripts/build.mjs</code>。</p></div>';
@@ -122,6 +123,19 @@ h1{font-size:34px;line-height:1.06;letter-spacing:-.03em;font-weight:700;margin:
 .row-foot{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:7px}
 .path{color:var(--muted)}
 .dup{background:var(--dup-bg);color:var(--dup-ink);border-radius:999px;padding:1px 8px;font-size:10.5px}
+.legacy{background:rgba(0,0,0,.06);color:var(--muted);border-radius:999px;padding:1px 8px;font-size:10.5px}
+.runtime{margin-top:22px;padding:16px 18px 14px;background:var(--pane);border:1px solid var(--hair);
+  border-radius:20px;box-shadow:var(--shadow);backdrop-filter:saturate(180%) blur(20px);
+  -webkit-backdrop-filter:saturate(180%) blur(20px)}
+.runtime h2{font-size:16px;font-weight:650;letter-spacing:-.01em;margin:0 0 10px}
+.runtime-flow{display:flex;gap:10px;flex-wrap:wrap;margin:0;padding:0;list-style:none}
+.runtime-flow li{flex:1 1 190px;min-width:0;display:flex;gap:9px;align-items:flex-start;
+  background:var(--field);border:1px solid var(--hair);border-radius:12px;padding:10px 12px}
+.runtime-flow .n{flex:0 0 22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:11.5px;font-weight:700;background:#eaf2fe;color:#0b57b7}
+.runtime-flow b{display:block;font-size:12.5px;font-weight:650;margin:0 0 2px}
+.runtime-flow em{font-style:normal;display:block;font-size:11.5px;line-height:1.5;color:var(--muted)}
+.runtime-note{margin:10px 0 0;font-size:11.5px;line-height:1.55;color:var(--muted)}
 details{flex:1 1 100%}
 summary{cursor:pointer;color:var(--accent);font-size:12px;font-weight:600}
 pre{white-space:pre-wrap;word-break:break-word;background:#f5f5f7;border:1px solid var(--hair);
@@ -144,6 +158,16 @@ code{font-family:ui-monospace,"SF Mono",Consolas,monospace;font-size:11.5px;back
 <div class="searchbar"><input id="q" type="search" placeholder="搜手册：名称、说明、正文（按 / 聚焦）" aria-label="搜索手册"><span class="count" id="count"></span></div>
 </header>
 <main>
+<section class="runtime">
+<h2>运行逻辑</h2>
+<ol class="runtime-flow">
+<li><span class="n">1</span><div><b>用户派活</b><em>「按 XX 手册做」或重复性的活</em></div></li>
+<li><span class="n">2</span><div><b>系统检索</b><em>list.mjs 查私有手册 + 共享书库，同名用私有</em></div></li>
+<li><span class="n">3</span><div><b>照着做，按验收判</b><em>命中就读手册；没命中就照常做，收尾再问要不要记成手册</em></div></li>
+<li><span class="n">4</span><div><b>收尾回流</b><em>finish.mjs 更新手册、重建看板、自检</em></div></li>
+</ol>
+<p class="runtime-note">维护侧（不在运行时）：问题池 → 攒一波 → 改手册或系统 → 自检 → 升版本打 tag → 推 GitHub → magpie 自动拉取。</p>
+</section>
 ${body}
 </main>
 </div>

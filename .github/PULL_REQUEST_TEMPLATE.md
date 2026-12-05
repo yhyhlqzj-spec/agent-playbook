@@ -1,6 +1,6 @@
 ## 这是什么改动
 
-- [ ] 新增 / 修改共享手册（`skills/agent-playbook-library/<场景>/SKILL.md`）
+- [ ] 新增 / 修改共享手册（`skills/agent-playbook/library/<场景>/MANUAL.md`）
 - [ ] 改系统（`skills/agent-playbook/`）
 - [ ] 只改文档
 

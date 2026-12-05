@@ -49,12 +49,31 @@ fs.writeFileSync(path.join(project, "package.json"), "{}\n");
 
 const manual = (dir, body) => {
   fs.mkdirSync(path.join(project, "manuals", dir), { recursive: true });
-  fs.writeFileSync(path.join(project, "manuals", dir, "SKILL.md"), body, "utf8");
+  fs.writeFileSync(path.join(project, "manuals", dir, "MANUAL.md"), body, "utf8");
 };
 
 const fm = (name, desc) => `---\nname: ${name}\ndescription: ${desc}\n---\n\n# 标题\n\n## 何时用\n\n- 测试\n\n## 前置条件\n\n- 无\n\n## 步骤\n\n1. 做一件事\n   - 验收：成功\n`;
 
 try {
+  console.log("仓库形态");
+  const countFiles = (dir, name) => {
+    let n = 0;
+    (function walk(d) {
+      for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+        if (e.name === "node_modules" || e.name.startsWith(".")) continue;
+        const full = path.join(d, e.name);
+        if (e.isDirectory()) walk(full);
+        else if (e.name === name) n++;
+      }
+    })(dir);
+    return n;
+  };
+  const skillCount = countFiles(path.join(repo, "skills"), "SKILL.md");
+  const libCount = countFiles(path.join(repo, "skills", "agent-playbook", "library"), "MANUAL.md");
+  ok("仓库里只有 1 个 SKILL.md（单技能）", skillCount === 1, `实际 ${skillCount}`);
+  ok("共享书库有 4 本 MANUAL.md", libCount === 4, `实际 ${libCount}`);
+  ok("示例改用 MANUAL.md", fs.existsSync(path.join(repo, "examples", "每周数据周报", "MANUAL.md")));
+
   console.log("空项目");
   let r = run("check.mjs", [], project);
   ok("没有 manuals 时自检通过", r.code === 0, r.out.split("\n").slice(-2).join(" "));
@@ -68,7 +87,7 @@ try {
 
   console.log("建手册");
   r = run("new.mjs", ["视频剪辑", "--id", "video-cut"], project);
-  ok("中文场景名 + --id 能建", r.code === 0 && fs.existsSync(path.join(project, "manuals", "视频剪辑", "SKILL.md")));
+  ok("中文场景名 + --id 能建", r.code === 0 && fs.existsSync(path.join(project, "manuals", "视频剪辑", "MANUAL.md")));
   ok("提示里带真实脚本路径", r.out.includes("finish.mjs") && r.out.includes("agent-playbook"));
 
   r = run("check.mjs", [], project);
@@ -89,25 +108,26 @@ try {
   r = run("finish.mjs", [], project);
   ok("finish 退出码 0", r.code === 0, r.out.split("\n").slice(-3).join(" "));
   ok("看板里有这本", fs.readFileSync(path.join(project, "看板.html"), "utf8").includes("视频剪辑"));
+  ok("看板有运行逻辑", fs.readFileSync(path.join(project, "看板.html"), "utf8").includes("运行逻辑") && fs.readFileSync(path.join(project, "看板.html"), "utf8").includes("维护侧"));
 
   r = run("list.mjs", ["剪片"], project);
   ok("按关键词能搜到", r.code === 0 && r.out.includes("video-cut"));
 
   console.log("多手册阶段化与记忆线索");
   const skillDoc = fs.readFileSync(path.join(repo, "skills", "agent-playbook", "SKILL.md"), "utf8");
-  ok("元技能写明按阶段用/阶段交接/记忆检索线索",
-    skillDoc.includes("按阶段用") && skillDoc.includes("阶段交接") && (skillDoc.includes("记忆检索线索") || skillDoc.includes("记忆检索关键词")));
+  ok("元技能写明 MANUAL.md / library / 按阶段用 / 阶段交接",
+    skillDoc.includes("MANUAL.md") && skillDoc.includes("library/") && skillDoc.includes("按阶段用") && skillDoc.includes("阶段交接"));
 
   manual("周报", fm("weekly-report", "每周出一份数据周报。当测试时使用。"));
   r = run("list.mjs", ["剪片"], project);
   ok("两本手册按关键词只命中一本", r.code === 0 && r.out.includes("video-cut") && !r.out.includes("weekly-report"));
   fs.rmSync(path.join(project, "manuals", "周报"), { recursive: true, force: true });
 
-  manual("关联提及", fm("ref-mention", "测试关联里用手册名提及另一本。当测试时使用。") + "\n## 关联\n\n- 相关手册：视频剪辑\n- 记忆检索线索：本 agent 自带 MEMORY.md 直接读\n");
+  manual("提及", fm("ref-mention", "测试正文提到另一本手册名。当测试时使用。") + "\n正文提到另一本手册的名字：视频剪辑。\n");
   run("build.mjs", [], project);
   r = run("check.mjs", [], project);
-  ok("关联里用手册名而非路径提及另一本时不误报引用", r.code === 0, r.out.split("\n").slice(-2).join(" "));
-  fs.rmSync(path.join(project, "manuals", "关联提及"), { recursive: true, force: true });
+  ok("正文提到手册名而非路径时不误报引用", r.code === 0, r.out.split("\n").slice(-2).join(" "));
+  fs.rmSync(path.join(project, "manuals", "提及"), { recursive: true, force: true });
   run("build.mjs", [], project);
 
   console.log("坏手册");
@@ -137,15 +157,23 @@ try {
   ok("少两节会提示、常见坑不再要求", r.out.includes("正文少了") && !r.out.includes("常见坑"));
   fs.rmSync(path.join(project, "manuals", "少两节"), { recursive: true, force: true });
 
+  manual("旧格式", fm("legacy-manual", "测试旧格式兼容。当测试时使用。"));
+  fs.renameSync(path.join(project, "manuals", "旧格式", "MANUAL.md"), path.join(project, "manuals", "旧格式", "SKILL.md"));
+  run("build.mjs", [], project);
+  r = run("check.mjs", [], project);
+  ok("旧格式 SKILL.md 仍能读，并提示改名", r.code === 0 && r.out.includes("旧格式"), r.out.split("\n").slice(-2).join(" "));
+  fs.rmSync(path.join(project, "manuals", "旧格式"), { recursive: true, force: true });
+  run("build.mjs", [], project);
+
   console.log("看板新旧");
-  fs.utimesSync(path.join(project, "manuals", "视频剪辑", "SKILL.md"), new Date(), new Date(Date.now() + 5000));
+  fs.utimesSync(path.join(project, "manuals", "视频剪辑", "MANUAL.md"), new Date(), new Date(Date.now() + 5000));
   r = run("check.mjs", [], project);
   ok("看板过期会报", r.code === 1 && r.out.includes("比手册旧"));
   r = run("check.mjs", ["--fix"], project);
   ok("--fix 修好后通过", r.code === 0, r.out.split("\n").slice(-2).join(" "));
   // 把刚才人为推到未来的时间改回来，免得后面的断言被影响
   const past = new Date(Date.now() - 60_000);
-  fs.utimesSync(path.join(project, "manuals", "视频剪辑", "SKILL.md"), past, past);
+  fs.utimesSync(path.join(project, "manuals", "视频剪辑", "MANUAL.md"), past, past);
 
   console.log("打开面板");
   r = run("open.mjs", ["--print"], project);
@@ -157,7 +185,7 @@ try {
   const sub = path.join(project, "src", "deep");
   fs.mkdirSync(sub, { recursive: true });
   r = run("new.mjs", ["子目录手册", "--id", "from-sub"], sub);
-  ok("从子目录建，落在项目根", fs.existsSync(path.join(project, "manuals", "子目录手册", "SKILL.md")));
+  ok("从子目录建，落在项目根", fs.existsSync(path.join(project, "manuals", "子目录手册", "MANUAL.md")));
   manual("子目录手册", fm("from-sub", "测试从子目录建手册。当测试时使用。"));
 
   console.log("嵌套 .git");
@@ -184,7 +212,7 @@ try {
   console.log("共享手册库");
   const lib = path.join(tmp, "共享库");
   fs.mkdirSync(path.join(lib, "公共手册"), { recursive: true });
-  fs.writeFileSync(path.join(lib, "公共手册", "SKILL.md"), fm("shared-book", "共享手册库里的公共手册。当测试时使用。"), "utf8");
+  fs.writeFileSync(path.join(lib, "公共手册", "MANUAL.md"), fm("shared-book", "共享手册库里的公共手册。当测试时使用。"), "utf8");
   const runLib = (script, args, cwd) => {
     try {
       return {
@@ -235,7 +263,7 @@ try {
   const dataDir = path.join(tmp, "home", ".claude", "skills", "agent-playbook-data");
   const is = path.join(installed, "scripts");
   r = runAt(path.join(is, "new.mjs"), ["默认手册", "--id", "default-manual"], elsewhere);
-  const defaultFile = path.join(dataDir, "manuals", "默认手册", "SKILL.md");
+  const defaultFile = path.join(dataDir, "manuals", "默认手册", "MANUAL.md");
   ok("手册落在 skill 旁边的数据目录", r.code === 0 && fs.existsSync(defaultFile), r.out.split("\n")[0]);
   ok("数据目录不在 skill 目录里（更新不会删）", !defaultFile.startsWith(installed + path.sep));
   fs.writeFileSync(defaultFile, fm("default-manual", "测试免选工作目录的默认手册。当测试时使用。"), "utf8");

@@ -77,6 +77,9 @@ export function firstHeading(body) {
   return "";
 }
 
+export const MANUAL_FILE = "MANUAL.md";
+export const LEGACY_MANUAL_FILE = "SKILL.md";
+
 /** 读某个目录下全部手册。只看这个目录，绝不扫全局 skills。relBase 决定 rel 相对谁。 */
 export function readManualsFrom(dir, relBase = dir, { skipTopLevelFiles = false } = {}) {
   const out = [];
@@ -86,7 +89,7 @@ export function readManualsFrom(dir, relBase = dir, { skipTopLevelFiles = false 
       if (entry.name === "node_modules" || entry.name.startsWith(".")) continue;
       const full = path.join(d, entry.name);
       if (entry.isDirectory()) walk(full, depth + 1);
-      else if (entry.name === "SKILL.md") {
+      else if (entry.name === MANUAL_FILE || entry.name === LEGACY_MANUAL_FILE) {
         if (skipTopLevelFiles && depth === 0) continue;
         const rel = path.relative(relBase, full).split(path.sep).join("/");
         let text;
@@ -100,6 +103,7 @@ export function readManualsFrom(dir, relBase = dir, { skipTopLevelFiles = false 
         out.push({
           file: full,
           rel,
+          format: entry.name === MANUAL_FILE ? "manual" : "legacy",
           name: meta.name || "",
           description: meta.description || "",
           updated: meta.updated || "",
@@ -128,14 +132,14 @@ export function defaultDataDir(skillDir) {
 }
 
 /**
- * 共享手册库目录：环境变量优先；否则找 skill 旁边的 agent-playbook-library，
+ * 共享书库目录：环境变量优先；否则用 skill 自己内部的 library/，
  * 但只在「这个 skill 真的属于当前这套手册」时才算数——
  * 默认数据目录模式（全局安装），或 skill 就装在当前项目里（项目级安装）。
  * 别人的项目里跑本仓库的脚本时不会误挂。
  */
 export function resolveLibraryDir(skillDir, root) {
   if (process.env.AGENT_PLAYBOOK_LIBRARY) return path.resolve(process.env.AGENT_PLAYBOOK_LIBRARY);
-  const cand = path.join(path.dirname(skillDir), "agent-playbook-library");
+  const cand = path.join(skillDir, "library");
   if (!fs.existsSync(cand)) return "";
   if (!root) return cand;
   const r = path.resolve(root);

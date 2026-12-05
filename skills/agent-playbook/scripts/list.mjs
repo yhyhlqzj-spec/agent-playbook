@@ -29,7 +29,8 @@ if (hit.length === 0) {
 }
 
 for (const b of hit) {
-  console.log(`- ${b.title}  [${b.name}]（${b.source}）`);
+  const legacy = b.format === "legacy" ? " · 旧格式 SKILL.md" : "";
+  console.log(`- ${b.title}  [${b.name}]（${b.source}${legacy}）`);
   console.log(`  ${b.description}`);
   console.log(`  ${b.source === "共享" && libDir ? `${libDir}/${b.rel}` : b.rel}`);
 }

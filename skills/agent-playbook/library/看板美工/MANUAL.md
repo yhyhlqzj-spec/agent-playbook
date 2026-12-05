@@ -1,4 +1,4 @@
----
+﻿---
 name: kanban-art
 description: 重做或美化 HTML 看板、手册架、清单页、单文件报告时。当用户说“看板太丑 / 面板重做一下 / HTML 美化 / 做个好看的清单页 / 这个页面太像模板”时使用，产出一个离线可打开、带搜索和验收的单文件 HTML。
 updated: 2026-12-04
@@ -43,11 +43,3 @@ updated: 2026-12-04
 4. **截图自查并收尾**
    - 做：桌面全页 + 600px 窄屏截图，按设计 skill 的“自我批评”过一遍；跑 `node <skill目录>/scripts/finish.mjs`。
    - 验收：截图里能看到版式层次；搜索后条目数变化；窄屏不横向溢出；`finish` 退出码 0。
-
-## 五、关联
-
-> 线索，不是白名单。没列到的 skill / MCP / 记忆照样可以用。
-
-- 设计 skill（在 magpie 技能索引里按名字搜，不用安装）：`frontend-design`（定视觉方向、自我批评）、`anti-ui-slop`（交付前终检）、`design-taste-frontend`、`canvas-design`、`orca-chat-visuals`
-- 元技能：`agent-playbook`
-- 记忆检索线索：①本 agent 自带 `MEMORY.md` 直接读；②同 agent 长笔记按主题读 `memory/<topic>.md`；③跨 agent 共享事实/规则才搜 magpie-memory，搜不到算没有、别猜。关键词写稳定主题词（看板 / class 改名 / 看板残留 / 更新中断），不写具体数值。
