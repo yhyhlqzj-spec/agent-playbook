@@ -109,7 +109,7 @@ try {
   r = run("finish.mjs", [], project);
   ok("finish 退出码 0", r.code === 0, r.out.split("\n").slice(-3).join(" "));
   ok("看板里有这本", fs.readFileSync(path.join(project, "看板.html"), "utf8").includes("视频剪辑"));
-  ok("看板有运行逻辑", fs.readFileSync(path.join(project, "看板.html"), "utf8").includes("运行逻辑") && fs.readFileSync(path.join(project, "看板.html"), "utf8").includes("维护侧"));
+  ok("看板有「怎么用」使用说明", fs.readFileSync(path.join(project, "看板.html"), "utf8").includes("怎么用") && fs.readFileSync(path.join(project, "看板.html"), "utf8").includes("说这几句"));
 
   r = run("list.mjs", ["剪片"], project);
   ok("按关键词能搜到", r.code === 0 && r.out.includes("video-cut"));

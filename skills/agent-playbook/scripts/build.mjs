@@ -164,14 +164,16 @@ code{font-family:ui-monospace,"SF Mono",Consolas,monospace;font-size:11.5px;back
 </header>
 <main>
 <section class="runtime">
-<h2>运行逻辑</h2>
+<h2>怎么用（对 AI 说这几句就行）</h2>
 <ol class="runtime-flow">
-<li><span class="n">1</span><div><b>用户派活</b><em>「按 XX 手册做」或重复性的活</em></div></li>
-<li><span class="n">2</span><div><b>系统检索</b><em>list.mjs 查私有手册 + 共享书库，同名用私有</em></div></li>
-<li><span class="n">3</span><div><b>照着做，按验收判</b><em>命中就读手册；没命中就照常做，收尾再问要不要记成手册</em></div></li>
-<li><span class="n">4</span><div><b>收尾回流</b><em>finish.mjs 更新手册、重建看板、自检</em></div></li>
+<li><span class="n">1</span><div><b>照现成手册干活</b><em>「用 agent-playbook SKILL，按〈某某〉手册做。」</em></div></li>
+<li><span class="n">2</span><div><b>用共享书库</b><em>「用 agent-playbook SKILL 共享书库里的〈某某〉。」</em></div></li>
+<li><span class="n">3</span><div><b>改成自己的 + 整理进来</b><em>「把共享书库的〈某某〉复制到私有手册，再把最近工作回流整理进去。」</em></div></li>
+<li><span class="n">4</span><div><b>把这次的活记成手册</b><em>「用 agent-playbook SKILL，把这阵子做的事记成手册（场景：___）。」</em></div></li>
+<li><span class="n">5</span><div><b>不要某本了</b><em>「帮我删掉〈某某〉私有手册。」</em></div></li>
+<li><span class="n">6</span><div><b>活干完、有新方法/经验</b><em>说「固化」或「收尾」——AI 整理回流、自检、更新看板。</em></div></li>
 </ol>
-<p class="runtime-note">维护侧（不在运行时）：问题池 → 攒一波 → 改手册或系统 → 自检 → 升版本打 tag → 推 GitHub → magpie 自动拉取。</p>
+<p class="runtime-note">它不替你干活、也不装工具：只把「这类活怎么做、怎么算做完」写成手册，让 AI 下次照着做、按验收判。共享只读，想改就复制到私有（同名用私有）；私有手册本机保存、不上传。</p>
 </section>
 ${body}
 </main>
