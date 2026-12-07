@@ -2,9 +2,9 @@
 /**
  * 记一条手册使用信号（不是记忆，不改手册）。
  *
- *   node scripts/log.mjs --manual <name> --signal gap|wrong|better|missing --note "一句说明"
+ *   node scripts/log.mjs --manual <name> --signal gap|wrong|better|missing|tool --note "一句说明"
  *
- * 什么时候记：用了手册，且发现缺口 / 步骤错 / 有更好方法 / 该有手册却没有。
+ * 什么时候记：用了手册，且发现缺口 / 步骤错 / 有更好方法 / 该有手册却没有 / 工具没找对。
  * 正常使用不记。信号只用来在看板和收尾里提示「该升级了」，改不改由 AI/人判断。
  */
 import fs from "node:fs";
@@ -22,9 +22,9 @@ const signal = val("--signal").toLowerCase();
 const note = val("--note");
 let manual = val("--manual");
 
-const allowed = new Set(["gap", "wrong", "better", "missing"]);
+const allowed = new Set(["gap", "wrong", "better", "missing", "tool"]);
 if (!allowed.has(signal)) {
-  console.error("用法：node scripts/log.mjs --manual <name> --signal gap|wrong|better|missing --note \"一句说明\"");
+  console.error("用法：node scripts/log.mjs --manual <name> --signal gap|wrong|better|missing|tool --note \"一句说明\"");
   process.exit(1);
 }
 if (!manual) manual = signal === "missing" ? "（无）" : "";
