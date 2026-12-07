@@ -59,7 +59,7 @@ Agent Playbook 让这件事有落点：
 
 agent 会：
 
-1. `node scripts/new.mjs 视频剪辑 --id jian-ji-chu-pian` 建骨架
+1. `node scripts/new.mjs AI剪辑 --id ai-editing` 建骨架
 2. 按「何时用 / 何时不用 / 前置条件 / 步骤(每步验收) / 关联」填实（三节必写；坑记到记忆系统）
 3. `node scripts/finish.mjs` → 自检 + 生成看板 + 自动打开面板
 
@@ -140,7 +140,7 @@ node .claude/skills/agent-playbook/scripts/finish.mjs
 
 ```markdown
 ---
-name: jian-ji-chu-pian
+name: ai-editing
 description: 把已有素材剪成一条能发的片子。当用户说"剪片/出片/加字幕并导出"时使用。
 ---
 

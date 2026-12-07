@@ -71,7 +71,7 @@ try {
   const skillCount = countFiles(path.join(repo, "skills"), "SKILL.md");
   const libCount = countFiles(path.join(repo, "skills", "agent-playbook", "library"), "MANUAL.md");
   ok("仓库里只有 1 个 SKILL.md（单技能）", skillCount === 1, `实际 ${skillCount}`);
-  ok("共享书库有 4 本 MANUAL.md", libCount === 4, `实际 ${libCount}`);
+  ok("共享书库有 3 本 MANUAL.md", libCount === 3, `实际 ${libCount}`);
   ok("示例改用 MANUAL.md", fs.existsSync(path.join(repo, "examples", "每周数据周报", "MANUAL.md")));
 
   console.log("空项目");
@@ -336,7 +336,7 @@ try {
   r = runMag("check.mjs", ["--fix"]);
   ok(
     "magpie 安装：check 认得私有手册和共享书库",
-    r.code === 0 && r.out.includes("私有 1 本") && r.out.includes("共享 4 本"),
+    r.code === 0 && r.out.includes("私有 1 本") && r.out.includes("共享 3 本"),
     r.out.split("\n").slice(-3).join(" "),
   );
   r = runMag("list.mjs", ["mag"]);
