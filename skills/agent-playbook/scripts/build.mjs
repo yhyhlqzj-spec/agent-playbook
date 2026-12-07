@@ -30,7 +30,7 @@ const out = path.join(root, "看板.html");
 const privNames = new Set(priv.map((b) => b.name).filter(Boolean));
 const sharedNames = new Set(shared.map((b) => b.name).filter(Boolean));
 const dupNames = new Set([...privNames].filter((n) => sharedNames.has(n)));
-const pending = pendingSignals(readSignals(root), [...priv, ...shared]);
+const pending = pendingSignals(readSignals(root), priv);
 
 const esc = (s) =>
   String(s ?? "")
@@ -45,7 +45,7 @@ const fmtTime = (d) => {
 };
 
 const row = (b, source) => {
-  const hay = esc([b.name, b.title, b.description, b.body.slice(0, 6000)].join(" "));
+  const hay = esc([b.name, b.title, b.description, b.body.slice(0, 6000)].join(" ")).toLowerCase();
   const rel = esc(source === "共享" && libDir ? b.rel : toPosix(path.relative(root, b.file)));
   const dup = dupNames.has(b.name) ? `<span class="dup">有同名副本</span>` : "";
   const pend = pending.get(b.name) || 0;

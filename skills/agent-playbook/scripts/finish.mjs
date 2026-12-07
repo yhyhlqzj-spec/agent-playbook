@@ -49,13 +49,15 @@ for (const b of shared) console.log(`  - [共享] ${b.title} → ${path.join(lib
 console.log(`看板：${fs.existsSync(path.join(root, "看板.html")) ? "看板.html（双击打开）" : "未生成"}`);
 
 const signals = readSignals(root);
-const pending = pendingSignals(signals, [...priv, ...shared]);
+const pending = pendingSignals(signals, priv);
 if (pending.size) {
   const hot = [...pending].filter(([, n]) => n >= 2);
   const warm = [...pending].filter(([, n]) => n < 2);
   if (hot.length) console.log(`待升级（≥2 条信号）：${hot.map(([name, n]) => `${name}（${n}）`).join("、")}`);
   if (warm.length) console.log(`有信号（先记着）：${warm.map(([name, n]) => `${name}（${n}）`).join("、")}`);
 }
+const sharedSignals = signals.filter((s) => s.source === "shared");
+if (sharedSignals.length) console.log(`共享手册信号 ${sharedSignals.length} 条（共享只读、只在开发端升级：请把改进反馈维护者，用户端不自动待升级）`);
 const missing = signals.filter((s) => s.signal === "missing");
 if (missing.length) console.log(`缺手册信号：${missing.length} 条（有重复的活还没有对应手册）`);
 

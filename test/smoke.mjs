@@ -129,7 +129,13 @@ try {
   const future = new Date(Date.now() + 10000);
   fs.utimesSync(videoFile, future, future);
   run("build.mjs", [], project);
-  ok("改过手册后旧信号自动失效", !fs.readFileSync(path.join(project, "看板.html"), "utf8").includes("待升级"));
+  ok("改手册不再自动清信号（信号保留到明确 resolve）", fs.readFileSync(path.join(project, "看板.html"), "utf8").includes("待升级"));
+  r = run("log.mjs", ["--manual", "video-cut", "--list"], project);
+  ok("能列出待处理信号明细", r.code === 0 && r.out.includes("gap"));
+  r = run("log.mjs", ["--manual", "video-cut", "--resolve"], project);
+  ok("resolve 能关掉信号", r.code === 0 && r.out.includes("已关闭"));
+  run("build.mjs", [], project);
+  ok("resolve 后不再待升级", !fs.readFileSync(path.join(project, "看板.html"), "utf8").includes("待升级"));
   const now = new Date();
   fs.utimesSync(videoFile, now, now);
   run("build.mjs", [], project);
@@ -142,6 +148,10 @@ try {
   const skillDoc = fs.readFileSync(path.join(repo, "skills", "agent-playbook", "SKILL.md"), "utf8");
   ok("元技能写明 MANUAL.md / library / 按阶段用 / 阶段交接",
     skillDoc.includes("MANUAL.md") && skillDoc.includes("library/") && skillDoc.includes("按阶段用") && skillDoc.includes("阶段交接"));
+  ok("元技能含回流小节（固化/收尾/AI 整理、不每轮跑）",
+    skillDoc.includes("回流") && skillDoc.includes("固化") && skillDoc.includes("别每轮跑"));
+  ok("SKILL.md 无 BOM、以 --- 开头（frontmatter 才认得到）",
+    skillDoc.charCodeAt(0) !== 0xfeff && skillDoc.startsWith("---"), `首字符 ${JSON.stringify(skillDoc.slice(0, 3))}`);
 
   manual("周报", fm("weekly-report", "每周出一份数据周报。当测试时使用。"));
   r = run("list.mjs", ["剪片"], project);
@@ -153,6 +163,15 @@ try {
   r = run("check.mjs", [], project);
   ok("正文提到手册名而非路径时不误报引用", r.code === 0, r.out.split("\n").slice(-2).join(" "));
   fs.rmSync(path.join(project, "manuals", "提及"), { recursive: true, force: true });
+  run("build.mjs", [], project);
+
+  manual("大写搜索", fm("upper-search", "测大写关键字 HTML 的搜索。当测试时使用。"));
+  run("build.mjs", [], project);
+  const hays = [...fs.readFileSync(path.join(project, "看板.html"), "utf8").matchAll(/data-hay="([^"]*)"/g)].map((m) => m[1]);
+  ok("看板 data-hay 已转小写（大写关键字也能搜到）",
+    hays.length > 0 && hays.every((h) => !/[A-Z]/.test(h)) && hays.some((h) => h.includes("html")),
+    `${hays.length} 条 data-hay`);
+  fs.rmSync(path.join(project, "manuals", "大写搜索"), { recursive: true, force: true });
   run("build.mjs", [], project);
 
   console.log("坏手册");

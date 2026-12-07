@@ -121,16 +121,12 @@ export function readSignals(root) {
   return out;
 }
 
-/** 每条信号只在「比手册本体新」时算待处理；改过手册，旧信号自动失效。 */
+/** 每本手册当前累计多少条**未处理**信号（按条 resolve 后减少；不再按 mtime 自动失效）。 */
 export function pendingSignals(signals, books) {
-  const byName = new Map();
-  for (const b of books) if (b.name && !byName.has(b.name)) byName.set(b.name, b);
+  const names = new Set(books.map((b) => b.name).filter(Boolean));
   const counts = new Map();
   for (const s of signals) {
-    const b = byName.get(s.manual);
-    if (!b) continue;
-    const at = Date.parse(s.at || "");
-    if (!at || at <= b.mtime.getTime()) continue;
+    if (!names.has(s.manual)) continue;
     counts.set(s.manual, (counts.get(s.manual) || 0) + 1);
   }
   return counts;
@@ -189,8 +185,15 @@ export function readManuals(root) {
 export function defaultDataDir(skillDir) {
   if (INSTALL_ROOTS.some((root) => isUnder(skillDir, root))) return CANONICAL_DATA_DIR;
 
-  const skillsRoot = path.dirname(skillDir);
-  const owner = path.basename(path.dirname(skillsRoot));
+  const skillsRoot = path.dirname(skillDir); // …/<agent>/skills （或 …/<agent>/skill）
+  const agentHome = path.dirname(skillsRoot); // …/<agent>
+  const owner = path.basename(agentHome);
+
+  // 通用：任意「家目录下的 .<agent>/skills（或 skill）」都算全局安装 → 统一落 CANONICAL_DATA_DIR。
+  // 不再写死 agent 名单，装到 .windsurf/.qwen/.roo/.kiro/.trae 等新分发器也不会把手册写进随机项目。
+  if (path.dirname(agentHome) === HOME_DIR && owner.startsWith(".")) return CANONICAL_DATA_DIR;
+
+  // 项目内安装（<项目>/.claude/skills/agent-playbook）：数据跟项目走（skillsRoot 旁）。
   const isAgentSkillsDir = /^(\.claude|\.agents|\.opencode|\.cursor|\.codex|opencode|claude)$/i.test(owner);
   return isAgentSkillsDir ? path.join(skillsRoot, "agent-playbook-data") : "";
 }
