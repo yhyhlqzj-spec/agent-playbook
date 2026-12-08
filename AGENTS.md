@@ -12,13 +12,7 @@ node skills/agent-playbook/scripts/finish.mjs
 
 它会重建 `看板.html`、自检、列清单。退出码非 0 就是没交付完。
 
-用手册时发现问题，记一条信号（不改手册）：
-
-```bash
-node skills/agent-playbook/scripts/log.mjs --manual <name> --signal gap|wrong|better|missing --note "说明"
-```
-
-同一本累计 2 条会提示待升级；改过手册后旧信号自动失效。
+用手册时发现问题：跑不通 / 写错 → 当场改；缺口 / 更好方法 / 拿不准 → 先问用户，或把反馈给维护者。
 
 ## 结构约定
 
@@ -26,7 +20,7 @@ node skills/agent-playbook/scripts/log.mjs --manual <name> --signal gap|wrong|be
 |---|---|---|
 | `skills/agent-playbook/` | 系统本体 | 可以，改完要同步 README |
 | `skills/agent-playbook/library/` | 共享书库（技能内置，公共手册，只读发布） | 可以改，但每本都要过审核门：通用可复用、无内部信息、name 全局唯一、带 `updated` |
-| `skills/agent-playbook/scripts/*.mjs` | 八个零依赖脚本（含打开面板、复制、信号） | 可以，改完必须跑通 `node scripts/check.mjs` |
+| `skills/agent-playbook/scripts/*.mjs` | 七个零依赖脚本（含打开面板、复制） | 可以，改完必须跑通 `node scripts/check.mjs` |
 | `skills/agent-playbook/templates/MANUAL.template.md` | 新手册骨架 | 可以 |
 | `manuals/` | 开发者仓库自己的手册（脚本会优先用项目里这套） | 随便改，但**不要提交**（已 gitignore） |
 | `看板.html` | 生成物 | 不要手改，跑 `build.mjs` |

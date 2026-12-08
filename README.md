@@ -73,13 +73,7 @@ agent 会：
 
 **手册用着用着发现不对** —— 当场改，改完再跑一次 `finish.mjs`。手册是活的。
 
-**用了手册，分开处理** —— 跑不通/写错就当场改；缺口/更好方法/拿不准记一条信号（先不改手册）：
-
-```bash
-node <skill目录>/scripts/log.mjs --manual <name> --signal gap|wrong|better|missing --note "一句说明"
-```
-
-同一本累计 **2 条**，`finish` 和看板标「待升级」提醒回头处理；修好后关掉信号：`log.mjs --manual <name> --resolve`（或先 `--list` 看 id，再 `--resolve <id>` 按条关），拿不准就问用户。**只对私有手册计数**；共享手册只在开发端升级，用户端记了也不计入待升级。
+**用了手册，分开处理** —— 跑不通/写错就当场改；缺口/更好方法/拿不准先问用户，或把反馈给维护者（别把半成品写进手册）。
 
 **用户说「打开手册 / 打开工作手册 / 打开手册面板 / 看板」** —— 跑 `node <skill目录>/scripts/open.mjs`，把面板打开给用户看。agent 命中这个 skill 时也会自动跑一次 `open.mjs --auto`（只在 Orca 里真开标签，别的地方只打印链接，不打扰）。**不用专门建一本「打开手册」手册**——这是系统自带命令，不是一项要沉淀的活。
 
@@ -126,7 +120,6 @@ node <skill目录>/scripts/log.mjs --manual <name> --signal gap|wrong|better|mis
 node <skill目录>/scripts/list.mjs [关键词]        # 有哪些手册（带词按相关度排；不带词列全部）
 node <skill目录>/scripts/new.mjs <场景> --id <id> # 建骨架
 node <skill目录>/scripts/copy.mjs <手册名>        # 复制共享手册到私有
-node <skill目录>/scripts/log.mjs --manual <name> --signal ... --note "..."  # 记信号（--list 列 / --resolve 关）
 node <skill目录>/scripts/build.mjs                # 只更新看板
 node <skill目录>/scripts/check.mjs [--fix]        # 只自检（退出码 0/1）
 node <skill目录>/scripts/finish.mjs               # 收尾标准动作
@@ -190,7 +183,7 @@ description: 把已有素材剪成一条能发的片子。当用户说"剪片/�
 |---|---|
 | MCP server | 要配置、要常驻进程。这个系统只是读写 Markdown，不需要协议 |
 | 平台插件 | 绑死一家（Claude / OpenCode / Cursor），失去通用性 |
-| CLI 工具集 | 命令一多就没人记。8 个命令脚本 + 1 个共享库，已经是上限 |
+| CLI 工具集 | 命令一多就没人记。7 个命令脚本 + 1 个共享库，已经是上限 |
 
 **Skill 是这里唯一合理的形态**：零配置、零进程、跨平台，而且它本身就在教 agent 怎么用它。
 

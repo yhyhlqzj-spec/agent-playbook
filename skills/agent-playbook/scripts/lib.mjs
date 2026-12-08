@@ -97,40 +97,6 @@ export function firstHeading(body) {
 
 export const MANUAL_FILE = "MANUAL.md";
 export const LEGACY_MANUAL_FILE = "SKILL.md";
-export const SIGNALS_FILE = "agent-playbook-signals.jsonl";
-
-/** 手册使用信号（一行一条 JSON）：缺什么、哪里错、有没有更好方法。 */
-export function signalsPath(root) {
-  return path.join(root, SIGNALS_FILE);
-}
-
-export function readSignals(root) {
-  const file = signalsPath(root);
-  if (!fs.existsSync(file)) return [];
-  const out = [];
-  for (const line of fs.readFileSync(file, "utf8").split(/\r?\n/)) {
-    const s = line.trim();
-    if (!s) continue;
-    try {
-      const o = JSON.parse(s);
-      if (o && o.manual && o.signal) out.push(o);
-    } catch {
-      // 坏行跳过，不让日志弄坏整个系统
-    }
-  }
-  return out;
-}
-
-/** 每本手册当前累计多少条**未处理**信号（按条 resolve 后减少；不再按 mtime 自动失效）。 */
-export function pendingSignals(signals, books) {
-  const names = new Set(books.map((b) => b.name).filter(Boolean));
-  const counts = new Map();
-  for (const s of signals) {
-    if (!names.has(s.manual)) continue;
-    counts.set(s.manual, (counts.get(s.manual) || 0) + 1);
-  }
-  return counts;
-}
 
 /** 读某个目录下全部手册。只看这个目录，绝不扫全局 skills。relBase 决定 rel 相对谁。 */
 export function readManualsFrom(dir, relBase = dir, { skipTopLevelFiles = false } = {}) {
