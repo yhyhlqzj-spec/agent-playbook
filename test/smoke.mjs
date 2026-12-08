@@ -113,6 +113,10 @@ try {
 
   r = run("list.mjs", ["剪片"], project);
   ok("按关键词能搜到", r.code === 0 && r.out.includes("video-cut"));
+  r = run("list.mjs", ["剪个片"], project);
+  ok("别名/相关度：换种说法也能命中（剪个片→video-cut）", r.code === 0 && r.out.includes("video-cut"));
+  r = run("list.mjs", [], project);
+  ok("不带关键词列全部并给提示", r.code === 0 && r.out.includes("video-cut") && r.out.includes("没带关键词"));
 
   console.log("信号 / 待升级");
   r = run("log.mjs", ["--manual", "video-cut", "--signal", "gap", "--note", "步骤 2 缺验收"], project);
@@ -157,6 +161,11 @@ try {
   r = run("list.mjs", ["剪片"], project);
   ok("两本手册按关键词只命中一本", r.code === 0 && r.out.includes("video-cut") && !r.out.includes("weekly-report"));
   fs.rmSync(path.join(project, "manuals", "周报"), { recursive: true, force: true });
+
+  manual("口播稿", fm("koubo", "写口播和短视频脚本。当测试时使用。"));
+  r = run("list.mjs", ["口播"], project);
+  ok("别名/相关度：口播→命中写作类手册", r.code === 0 && r.out.includes("koubo"));
+  fs.rmSync(path.join(project, "manuals", "口播稿"), { recursive: true, force: true });
 
   manual("提及", fm("ref-mention", "测试正文提到另一本手册名。当测试时使用。") + "\n正文提到另一本手册的名字：视频剪辑。\n");
   run("build.mjs", [], project);

@@ -123,7 +123,7 @@ node <skill目录>/scripts/log.mjs --manual <name> --signal gap|wrong|better|mis
 `<skill目录>` = 装好的 skill 目录（就是 `SKILL.md` 所在那层）：
 
 ```bash
-node <skill目录>/scripts/list.mjs [关键词]        # 有哪些手册
+node <skill目录>/scripts/list.mjs [关键词]        # 有哪些手册（带词按相关度排；不带词列全部）
 node <skill目录>/scripts/new.mjs <场景> --id <id> # 建骨架
 node <skill目录>/scripts/copy.mjs <手册名>        # 复制共享手册到私有
 node <skill目录>/scripts/log.mjs --manual <name> --signal ... --note "..."  # 记信号（--list 列 / --resolve 关）
