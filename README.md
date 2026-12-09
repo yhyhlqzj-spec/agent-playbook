@@ -4,7 +4,7 @@
 
 装一个 skill，把重复的活写成手册。下次说「按 XX 手册做」，agent 自己读、照着做、按验收标准验。
 
-**是什么**：一个 Agent Skill + 一堆 `MANUAL.md` 手册 + 内置共享书库。不是 MCP、不是插件、不起服务、零依赖。
+**是什么**：一个 Agent Skill + 一堆自写手册（文件名用英文 id，如 `ai-editing.md`；也认旧 `MANUAL.md`）+ 内置共享书库。不是 MCP、不是插件、不起服务、零依赖。
 
 **手册只写**：怎么做 + 怎么算做完（方法 + 验收）；坑、参数、用什么工具都不归它。
 
@@ -90,9 +90,9 @@ agent 会：
 ├── agent-playbook/                   ← 唯一技能，更新会替换
 │   ├── SKILL.md
 │   ├── scripts/, templates/, version.json
-│   └── library/<场景名>/MANUAL.md    ← 共享书库，只读，跟着技能一起更新
+│   └── library/<场景名>/<英文id>.md  ← 共享书库，只读，跟着技能一起更新
 └── agent-playbook-data/              ← 你的手册和看板，更新不会碰
-    ├── manuals/视频剪辑/MANUAL.md
+    ├── manuals/视频剪辑/video-cut.md  ← 文件名用英文 id（也认旧 MANUAL.md）
     └── 看板.html
 ```
 
@@ -117,7 +117,7 @@ agent 会：
 `<skill目录>` = 装好的 skill 目录（就是 `SKILL.md` 所在那层）：
 
 ```bash
-node <skill目录>/scripts/list.mjs [关键词]        # 有哪些手册（带词按相关度排；不带词列全部）
+node <skill目录>/scripts/list.mjs "<关键词>"        # 按相关度检索 top-K 候选（带命中原因/置信度）；--all 列全部
 node <skill目录>/scripts/new.mjs <场景> --id <id> # 建骨架
 node <skill目录>/scripts/copy.mjs <手册名>        # 复制共享手册到私有
 node <skill目录>/scripts/build.mjs                # 只更新看板
@@ -155,7 +155,7 @@ description: 把已有素材剪成一条能发的片子。当用户说"剪片/�
 ## 四、步骤             ← 必写，每步都要有验收
 ```
 
-（文件名是 `MANUAL.md`；不写「关联」，也不记录用哪个 SKILL / MCP / CLI。）
+（文件名推荐用英文 id，如 `ai-editing.md`，也认旧 `MANUAL.md`；不写「关联」，也不记录用哪个 SKILL / MCP / CLI。）
 
 三条底线（指引，不是死规则）：
 
@@ -167,7 +167,7 @@ description: 把已有素材剪成一条能发的片子。当用户说"剪片/�
 
 | 内容 | 落点 | 例子 |
 |---|---|---|
-| 可复用的作业流程 + 能判对错的验收 | **手册**（`manuals/`，文件是 `MANUAL.md`） | 剪一条片子的步骤和每步验收 |
+| 可复用的作业流程 + 能判对错的验收 | **手册**（`manuals/`，文件是 `<英文id>.md`） | 剪一条片子的步骤和每步验收 |
 | 工具怎么装、命令参数怎么用 | **工具自己的 SKILL** | OpenFilm 的 `render` 参数，手册只引用不抄 |
 | 坑、报错、实测值、工具选择 | **agent 自己的记忆工具** | 音色、BGM、字幕时间戳语义、交付阈值 |
 
@@ -229,7 +229,7 @@ node <skill目录>/scripts/check.mjs
 正文里用反引号包住、含 `/` 且以 `.md/.mjs/.js/.json/.html/.txt/.yaml/.yml/.sh/.ps1/.bat` 结尾的字符串会被当作文件引用校验。示例路径请用占位符（含 `<` `>` `*` 的会跳过），或确保文件真的存在。
 
 **手册可以放在子目录吗？**
-可以，`manuals/` 下任意层级，只要文件名是 `MANUAL.md`。旧的 `SKILL.md` 也还能读，但自检会提示改名（改名后平台才不会把它当独立技能）。
+可以，`manuals/` 下任意层级，文件名用英文 id（`<英文id>.md`）或旧的 `MANUAL.md` 都认。更旧的 `SKILL.md` 也还能读，但自检会提示改名（改名后平台才不会把它当独立技能）。
 
 ---
 

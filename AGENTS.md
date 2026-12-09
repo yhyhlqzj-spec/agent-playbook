@@ -1,6 +1,6 @@
 # AGENTS.md
 
-这个仓库是 **Agent Playbook 系统本身**（一个 Skill + 几个脚本），你的手册是另一回事。手册文件是 `MANUAL.md`，不是平台技能。
+这个仓库是 **Agent Playbook 系统本身**（一个 Skill + 几个脚本），你的手册是另一回事。手册文件是 `<英文id>.md`（如 `ai-editing.md`，也认旧 `MANUAL.md`），不是平台技能。
 
 ## 最重要的一条
 

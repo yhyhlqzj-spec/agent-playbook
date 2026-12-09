@@ -1,127 +1,307 @@
 #!/usr/bin/env node
 /**
- * 列出手册，方便 agent 挑对的用（语义优先，零依赖）。
+ * 列出手册，帮 agent 挑对的用。零依赖、离线、纯 Node 内置模块。
  *
- *   node scripts/list.mjs            全部（私有 + 共享）：逐本列 name+说明，agent 自己判断
- *   node scripts/list.mjs 口播       按相关度排序：别名/同义扩展 + 字段加权 + 字符相似度
+ *   node scripts/list.mjs <任务描述/关键词>      按相关度返回 top-K 候选（默认 8）
+ *   node scripts/list.mjs <关键词> --top 5       自定义返回条数（最多不超过实际有效）
+ *   node scripts/list.mjs --all                  列全部（仅精简目录：标题 + id，不含正文）
+ *   node scripts/list.mjs <关键词> --json        机器可读（含 retriever_version / schema_version / 命中原因）
  *
- * 检索怎么做（不联网、不建索引、不上向量模型）：
- *   1) 带词时，先用「别名/同义词表」把常见说法归一（剪个片→剪辑、口播→写作、生图→AI生成…）；
- *   2) 再按 说明 > 标题 > name > 正文 的权重打分，并用字符 bigram 相似度兜底（防错字 / 换说法）；
- *   3) 按相关度从高到低输出。
- * 手册库通常就几本，真正的"语义"由 agent 读说明自己判断——这里只把候选按相关度排好。
+ * 设计（见 docs/系统设计定稿说明.md 与 _维护/检索地基重构-计划.md）：
+ *   1) 分段：中文→字符 bigram(主)+unigram(辅)；英文/数字→完整词项（不拆碎）；中英边界不切 n-gram。
+ *   2) 字段加权 BM25（k1=1.2,b=0.75）：各字段独立算 BM25 再按权重合并（field-weighted BM25）。
+ *   3) 精确短语加分（标题/关键词整串命中给高分，when 中、description 小）。
+ *   4) 别名/同义词组做输入归一（口语→手册）。
+ *   5) 永远 top-K，不 dump 全部；每个候选带「命中原因」；置信度用「最高分强度 + 一二名分差 + 是否强命中」三信号。
+ * 真正的「哪本对口」仍由 agent 读这些候选的描述自己判断——检索负责找全，判断交给模型。
  */
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { readManuals, readManualsFrom, resolveLibraryDir, resolveRoot } from "./lib.mjs";
+import { readManuals, readManualsFrom, resolveLibraryDir, resolveRoot, toPosix } from "./lib.mjs";
 
-// 别名 / 同义词表：可在这里补充（同一组里的词视为"同一类活"）。
-// 只在带关键词检索时用；组里长度 ≥2 的词才参与"字符重合"触发，避免单字误伤。
+export const RETRIEVER_VERSION = "2.0.0";
+export const SCHEMA_VERSION = "1.0.0";
+
+// 可调的算法参数（集中放这里，方便以后用检索测试校准）
+const K1 = 1.2;
+const B = 0.75;
+const FIELD_WEIGHTS = { name: 5, title: 5, keywords: 4, when: 3.5, description: 2.5, category: 2, body: 1 };
+const TYPE_WEIGHT = { word: 1, bi: 1, uni: 0.35 }; // unigram 单字区分度弱，压权
+const ALIAS_FACTOR = 0.6;
+const ABS_MIN = 0.8; // 低于此视为无有效匹配
+const REL_FLOOR = 0.3; // 只保留离最高分不太远的候选
+const DEFAULT_TOP = 8;
+
+// 别名 / 同义词表：同一组里的词视为"同一类活"。可继续补。
 const ALIAS_GROUPS = [
   ["剪辑", "剪片", "剪个片", "剪一条片子", "剪片子", "片子", "出片", "成片", "粗剪", "混剪", "卡点", "剪成"],
   ["写作", "文案", "口播", "脚本", "短视频脚本", "旁白", "详情", "社媒", "文稿", "写稿", "改稿", "润色"],
   ["生图", "生视频", "文生图", "图生图", "文生视频", "图生视频", "提示词", "反推", "出图", "冰箱贴", "文创", "包装", "设计稿", "产品设计"],
+  ["搜索", "搜一下", "搜一搜", "查找", "查一下", "查资料", "查询", "检索", "联网", "上网查", "核实", "查证", "求证", "验证", "调研", "打听"],
 ];
 
-const kwRaw = process.argv.slice(2).join(" ").trim();
-const kw = kwRaw.toLowerCase();
-const root = resolveRoot();
-const skillDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const libDir = resolveLibraryDir(skillDir, root);
+/* ---------------- 文本归一化与分段 ---------------- */
+const norm = (s) => {
+  const str = String(s ?? "");
+  return (str.normalize ? str.normalize("NFKC") : str).toLowerCase();
+};
+const CJK_RE = /[㐀-䶿一-鿿豈-﫿]/;
+const WORD_RE = /[a-z0-9]/;
 
-const priv = readManuals(root).filter((b) => !b.error).map((b) => ({ ...b, source: "私有" }));
-const shared = libDir
-  ? readManualsFrom(libDir, libDir, { skipTopLevelFiles: true }).filter((b) => !b.error).map((b) => ({ ...b, source: "共享" }))
-  : [];
-const all = [...priv, ...shared];
-
-const bigrams = (s) => {
-  const t = String(s || "").toLowerCase().replace(/\s+/g, "");
+/** 把一段文本切成带类型的词项：[{term,type}]，type: 'bi'|'uni'|'word' */
+function tokenize(s) {
+  const chars = [...norm(s)];
   const out = [];
-  for (let i = 0; i < t.length - 1; i++) out.push(t.slice(i, i + 2));
+  let cjk = "";
+  let word = "";
+  const flushCjk = () => {
+    if (!cjk) return;
+    const cs = [...cjk];
+    for (const c of cs) out.push({ term: c, type: "uni" });
+    for (let i = 0; i + 1 < cs.length; i++) out.push({ term: cs[i] + cs[i + 1], type: "bi" });
+    cjk = "";
+  };
+  const flushWord = () => {
+    if (!word) return;
+    out.push({ term: word, type: "word" });
+    word = "";
+  };
+  for (const c of chars) {
+    if (CJK_RE.test(c)) {
+      flushWord();
+      cjk += c;
+    } else if (WORD_RE.test(c)) {
+      flushCjk();
+      word += c;
+    } else {
+      flushCjk();
+      flushWord();
+    }
+  }
+  flushCjk();
+  flushWord();
   return out;
-};
+}
 
-// Dice 系数：0~1，越大越像
-const bigramSim = (a, b) => {
-  const A = new Set(bigrams(a));
-  const B = new Set(bigrams(b));
-  if (!A.size || !B.size) return 0;
-  let inter = 0;
-  for (const g of A) if (B.has(g)) inter++;
-  return (2 * inter) / (A.size + B.size);
-};
-
-// 两串共有的不同字符数
+// 两串共有的不同字符数（用于别名口语触发）
 const charOverlap = (a, b) => {
-  const A = new Set(String(a || "").toLowerCase().replace(/\s+/g, ""));
-  const B = new Set(String(b || "").toLowerCase().replace(/\s+/g, ""));
+  const A = new Set([...a]);
+  const B = new Set([...b]);
   let n = 0;
   for (const c of A) if (B.has(c)) n++;
   return n;
 };
 
-// 把关键词扩展成一组检索词（原词 + 命中的别名组全部词）
-const expandTerms = (q) => {
-  const terms = new Set([q]);
-  if (!q) return terms;
+function matchAliasGroups(normQ) {
+  const groups = [];
+  if (!normQ) return groups;
   for (const group of ALIAS_GROUPS) {
-    const triggered = group.some((t) => {
-      const tl = t.toLowerCase();
-      if (q.includes(tl) || tl.includes(q)) return true;
-      // 共有的不同字符够多也算命中（剪个片 ~ 剪片 共享"剪""片"）；
-      // 长词要求更高比例的重合，避免"文生视频"因共享"视频"误触发写作组
+    const hit = group.some((t) => {
+      const tl = norm(t);
+      if (normQ.includes(tl) || tl.includes(normQ)) return true;
       const need = tl.length <= 2 ? tl.length : Math.ceil(tl.length * 0.6);
-      return charOverlap(q, tl) >= need;
+      return charOverlap(normQ, tl) >= need;
     });
-    if (triggered) for (const t of group) terms.add(t.toLowerCase());
+    if (hit) groups.push(group);
   }
-  return terms;
-};
-
-const scoreBook = (b, terms) => {
-  const desc = (b.description || "").toLowerCase();
-  const title = (b.title || "").toLowerCase();
-  const name = (b.name || "").toLowerCase();
-  const body = (b.body || "").toLowerCase();
-  let score = 0;
-  for (const t of terms) {
-    if (!t) continue;
-    if (desc.includes(t)) score += 10;
-    if (title.includes(t)) score += 8;
-    if (name.includes(t)) score += 6;
-    if (body.includes(t)) score += 2;
-  }
-  // 字符相似度兜底：足够像（≥0.34）才加分，避免噪声
-  const sim = bigramSim(kw, `${b.name || ""} ${b.title || ""} ${b.description || ""}`);
-  if (sim >= 0.34) score += sim * 12;
-  return score;
-};
-
-let hit;
-if (!kw) {
-  hit = all;
-} else {
-  const terms = expandTerms(kw);
-  const scored = all
-    .map((b) => ({ b, s: scoreBook(b, terms) }))
-    .filter((x) => x.s > 0)
-    .sort((a, b) => b.s - a.s || String(a.b.title).localeCompare(String(b.b.title)));
-  const top = scored.length ? scored[0].s : 0;
-  // 只保留够相关的（离最高分不太远），避免沾一个词就把所有手册都列出来
-  hit = scored.filter((x) => x.s >= Math.max(3, top * 0.5)).map((x) => x.b);
+  return groups;
 }
 
-if (hit.length === 0) {
-  console.log(kw ? `没有匹配「${kwRaw}」的手册（换个别说法，或不带关键词看看全部）` : "还没有手册");
+/* ---------------- 读手册并建小型内存索引 ---------------- */
+const skillDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const root = resolveRoot();
+const libDir = resolveLibraryDir(skillDir, root);
+
+const priv = readManuals(root).filter((b) => !b.error).map((b) => ({ ...b, source: "私有", base: root }));
+const shared = libDir
+  ? readManualsFrom(libDir, libDir, { skipTopLevelFiles: true }).filter((b) => !b.error).map((b) => ({ ...b, source: "共享", base: libDir }))
+  : [];
+const docs = [...priv, ...shared];
+
+const fieldText = (b) => ({
+  name: b.name || "",
+  title: b.title || "",
+  keywords: Array.isArray(b.keywords) ? b.keywords.join(" ") : b.keywords || "",
+  when: b.when || "",
+  description: b.description || "",
+  category: b.category || "",
+  body: b.body || "",
+});
+
+for (const b of docs) {
+  const ft = fieldText(b);
+  b.norm = {};
+  b.fields = {};
+  for (const f of Object.keys(FIELD_WEIGHTS)) {
+    const toks = tokenize(ft[f]);
+    const tf = new Map();
+    for (const { term } of toks) tf.set(term, (tf.get(term) || 0) + 1);
+    b.fields[f] = { tf, len: toks.length };
+    b.norm[f] = norm(ft[f]).replace(/\s+/g, " ");
+  }
+  b.dispPath = b.source === "共享" && libDir ? `${toPosix(libDir)}/${b.rel}` : toPosix(path.relative(root, b.file));
+}
+
+const N = docs.length;
+const df = new Map();
+for (const b of docs) {
+  const seen = new Set();
+  for (const f of Object.keys(FIELD_WEIGHTS)) for (const term of b.fields[f].tf.keys()) seen.add(term);
+  for (const term of seen) df.set(term, (df.get(term) || 0) + 1);
+}
+const idfOf = (term) => {
+  const d = df.get(term) || 0;
+  return Math.log(1 + (N - d + 0.5) / (d + 0.5));
+};
+// 每个字段的平均长度（用于长度归一）
+const avgLen = {};
+for (const f of Object.keys(FIELD_WEIGHTS)) {
+  const total = docs.reduce((s, b) => s + b.fields[f].len, 0);
+  avgLen[f] = total / Math.max(1, N);
+}
+
+/* ---------------- 检索 ---------------- */
+function parseArgs(argv) {
+  const opts = { json: false, all: false, top: DEFAULT_TOP, words: [] };
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    if (a === "--json") opts.json = true;
+    else if (a === "--all") opts.all = true;
+    else if (a === "--top") { const n = parseInt(argv[++i], 10); if (Number.isFinite(n) && n > 0) opts.top = n; }
+    else if (/^--top=/.test(a)) { const n = parseInt(a.slice(6), 10); if (Number.isFinite(n) && n > 0) opts.top = n; }
+    else opts.words.push(a);
+  }
+  return opts;
+}
+
+const opts = parseArgs(process.argv.slice(2));
+const kwRaw = opts.words.join(" ").trim();
+const normQ = norm(kwRaw).replace(/\s+/g, " ");
+
+function printUsage() {
+  console.log("用法：node scripts/list.mjs <任务描述或关键词>        （按相关度返回 top-K 候选）");
+  console.log("      node scripts/list.mjs --all                     （列全部，仅精简目录）");
+  console.log("      node scripts/list.mjs <关键词> --top 5 --json    （机器可读）");
+  console.log(`现有手册：私有 ${priv.length} 本 · 共享 ${shared.length} 本`);
+}
+
+// --all：精简目录（只有标题 + id + 来源，不 dump 正文）
+if (opts.all && !kwRaw) {
+  if (opts.json) {
+    console.log(JSON.stringify({ retriever_version: RETRIEVER_VERSION, schema_version: SCHEMA_VERSION, mode: "index", count: docs.length,
+      candidates: docs.map((b) => ({ id: b.name, title: b.title, source: b.source, path: b.dispPath })) }, null, 2));
+    process.exit(0);
+  }
+  console.log("（--all：全部手册精简目录；挑中某本再看全文）");
+  for (const b of docs) console.log(`- ${b.title}  [${b.name}]（${b.source}）`);
+  console.log(`\n共 ${docs.length} 本（私有 ${priv.length} · 共享 ${shared.length}）`);
   process.exit(0);
 }
 
-if (!kw) console.log("（没带关键词：下面是全部手册，按说明挑对的那本；带上关键词会按相关度排序）");
-for (const b of hit) {
-  const legacy = b.format === "legacy" ? " · 旧格式 SKILL.md" : "";
-  console.log(`- ${b.title}  [${b.name}]（${b.source}${legacy}）`);
-  console.log(`  ${b.description}`);
-  console.log(`  ${b.source === "共享" && libDir ? `${libDir}/${b.rel}` : b.rel}`);
+if (!kwRaw) {
+  printUsage();
+  process.exit(0);
 }
-console.log(`\n共 ${hit.length} 本（私有 ${priv.length} · 共享 ${shared.length}）${kw ? " · 按相关度排序" : ""}`);
+
+// 查询词项权重表：原始查询 token + 别名扩展 token（别名降权）
+const qmap = new Map(); // term -> weight
+for (const { term, type } of tokenize(normQ)) qmap.set(term, (qmap.get(term) || 0) + (TYPE_WEIGHT[type] || 1));
+for (const group of matchAliasGroups(normQ)) {
+  for (const alias of group) {
+    for (const { term, type } of tokenize(alias)) {
+      const w = ALIAS_FACTOR * (TYPE_WEIGHT[type] || 1);
+      qmap.set(term, (qmap.get(term) || 0) + w);
+    }
+  }
+}
+
+function scoreDoc(b) {
+  let total = 0;
+  const reasons = [];
+  const matchedFields = [];
+  // 字段加权 BM25
+  for (const f of Object.keys(FIELD_WEIGHTS)) {
+    const { tf, len } = b.fields[f];
+    let fs = 0;
+    const hits = [];
+    for (const [term, qw] of qmap) {
+      const tfv = tf.get(term) || 0;
+      if (!tfv) continue;
+      const idf = idfOf(term);
+      if (idf <= 0) continue;
+      fs += qw * idf * (tfv * (K1 + 1)) / (tfv + K1 * (1 - B + (B * len) / (avgLen[f] || 1)));
+      if (TYPE_WEIGHT.word || true) hits.push(term);
+    }
+    if (fs > 0) {
+      total += FIELD_WEIGHTS[f] * fs;
+      if (f !== "body") matchedFields.push(f);
+    }
+  }
+  // 精确短语加分
+  const exact = [];
+  let bonus = 0;
+  if (normQ.length >= 2) {
+    if (b.norm.title && b.norm.title.includes(normQ)) { bonus += 10; exact.push("标题整串"); }
+    if (b.norm.keywords) {
+      for (const kw of (Array.isArray(b.keywords) ? b.keywords : String(b.keywords || "").split(/[,，、;；|]/))) {
+        const nk = norm(kw).trim();
+        if (nk.length >= 2 && (b.norm.keywords.includes(nk) && (normQ.includes(nk) || nk.includes(normQ)))) { bonus += 9; exact.push(`关键词「${kw.trim()}」`); break; }
+      }
+    }
+    if (b.norm.when && b.norm.when.includes(normQ)) { bonus += 4; exact.push("场景整串"); }
+    if (b.norm.description && b.norm.description.includes(normQ)) { bonus += 2; exact.push("说明整串"); }
+  }
+  total += bonus;
+  // 命中原因（人类可读）
+  if (matchedFields.length) reasons.push("字段命中：" + matchedFields.map((f) => fieldName(f)).join("、"));
+  if (exact.length) reasons.push("精确：" + [...new Set(exact)].join("、"));
+  return { score: total, reasons, strong: exact.length > 0, matchedFields };
+}
+
+const fieldName = (f) => ({ name: "id", title: "标题", keywords: "关键词", when: "何时用", description: "说明", category: "分类", body: "正文" }[f] || f);
+
+const scored = docs
+  .map((b) => ({ b, ...scoreDoc(b) }))
+  .filter((x) => x.score > 0)
+  .sort((a, b) => b.score - a.score || String(a.b.title).localeCompare(String(b.b.title)));
+
+let top1 = scored.length ? scored[0].score : 0;
+let top2 = scored.length > 1 ? scored[1].score : 0;
+const floor = Math.max(ABS_MIN, top1 * REL_FLOOR);
+let kept = scored.filter((x) => x.score >= floor).slice(0, opts.top);
+
+function classify() {
+  if (!kept.length) return "无";
+  const gap = top2 > 0 ? (top1 - top2) / top1 : 1;
+  const strong = kept[0].strong;
+  if (strong && top1 >= 6) return "高";
+  if (top1 >= 6 || (strong && gap > 0.2)) return "中";
+  return "低";
+}
+const CONF = classify();
+const CONF_LABEL = { "高": "高（很可能对口）", "中": "中（可能对口，读描述确认）", "低": "低（不太确定，读描述判断）", "无": "无" }[CONF];
+
+if (opts.json) {
+  console.log(JSON.stringify({
+    retriever_version: RETRIEVER_VERSION, schema_version: SCHEMA_VERSION,
+    query: kwRaw, mode: "search", confidence: CONF, count: kept.length,
+    candidates: kept.map((x) => ({ id: x.b.name, name: x.b.name, title: x.b.title, source: x.b.source, path: x.b.dispPath, score: Number(x.score.toFixed(2)), reasons: x.reasons })),
+  }, null, 2));
+  process.exit(0);
+}
+
+if (!kept.length) {
+  console.log(`没有匹配「${kwRaw}」的手册。换个说法再试，或用 --all 看全部精简目录。`);
+  console.log(`（共 ${docs.length} 本：私有 ${priv.length} · 共享 ${shared.length}）`);
+  process.exit(0);
+}
+
+console.log(`检索「${kwRaw}」→ top ${kept.length}｜置信度：${CONF_LABEL}`);
+for (const x of kept) {
+  const legacy = x.b.format === "legacy" ? " · 旧格式 SKILL.md" : "";
+  console.log(`- ${x.b.title}  [${x.b.name}]（${x.b.source}${legacy}）  score=${x.score.toFixed(1)}`);
+  console.log(`  ${x.b.description}`);
+  if (x.reasons.length) console.log(`  命中原因：${x.reasons.join("；")}`);
+  console.log(`  ${x.b.dispPath}`);
+}
+console.log(`\n共 ${docs.length} 本（私有 ${priv.length} · 共享 ${shared.length}）· 按相关度排序`);

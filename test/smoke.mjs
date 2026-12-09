@@ -69,9 +69,21 @@ try {
     return n;
   };
   const skillCount = countFiles(path.join(repo, "skills"), "SKILL.md");
-  const libCount = countFiles(path.join(repo, "skills", "agent-playbook", "library"), "MANUAL.md");
+  const countMd = (dir) => {
+    let n = 0;
+    (function walk(d, depth) {
+      for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+        if (e.name === "node_modules" || e.name.startsWith(".")) continue;
+        const full = path.join(d, e.name);
+        if (e.isDirectory()) walk(full, depth + 1);
+        else if (depth > 0 && /\.md$/i.test(e.name)) n++;
+      }
+    })(dir, 0);
+    return n;
+  };
+  const libCount = countMd(path.join(repo, "skills", "agent-playbook", "library"));
   ok("仓库里只有 1 个 SKILL.md（单技能）", skillCount === 1, `实际 ${skillCount}`);
-  ok("共享书库有 4 本 MANUAL.md", libCount === 4, `实际 ${libCount}`);
+  ok("共享书库有 4 本手册（<id>.md）", libCount === 4, `实际 ${libCount}`);
   ok("示例改用 MANUAL.md", fs.existsSync(path.join(repo, "examples", "每周数据周报", "MANUAL.md")));
 
   console.log("空项目");
@@ -87,7 +99,7 @@ try {
 
   console.log("建手册");
   r = run("new.mjs", ["视频剪辑", "--id", "video-cut"], project);
-  ok("中文场景名 + --id 能建", r.code === 0 && fs.existsSync(path.join(project, "manuals", "视频剪辑", "MANUAL.md")));
+  ok("中文场景名 + --id 能建", r.code === 0 && fs.existsSync(path.join(project, "manuals", "视频剪辑", "video-cut.md")));
   ok("提示里带真实脚本路径", r.out.includes("finish.mjs") && r.out.includes("agent-playbook"));
 
   run("build.mjs", [], project);
@@ -105,6 +117,7 @@ try {
   ok("场景名带路径分隔符会被拒", r.code === 1 && !fs.existsSync(path.join(project, "跑出去")));
 
   console.log("正常收尾");
+  fs.rmSync(path.join(project, "manuals", "视频剪辑", "video-cut.md"), { force: true });
   manual("视频剪辑", fm("video-cut", "把素材剪成一条能发的片子。当用户说剪片时使用。"));
   r = run("finish.mjs", [], project);
   ok("finish 退出码 0", r.code === 0, r.out.split("\n").slice(-3).join(" "));
@@ -116,7 +129,7 @@ try {
   r = run("list.mjs", ["剪个片"], project);
   ok("别名/相关度：换种说法也能命中（剪个片→video-cut）", r.code === 0 && r.out.includes("video-cut"));
   r = run("list.mjs", [], project);
-  ok("不带关键词列全部并给提示", r.code === 0 && r.out.includes("video-cut") && r.out.includes("没带关键词"));
+  ok("不带关键词给用法、不 dump 全部", r.code === 0 && r.out.includes("用法"));
 
   console.log("多手册阶段化与记忆线索");
   const skillDoc = fs.readFileSync(path.join(repo, "skills", "agent-playbook", "SKILL.md"), "utf8");
@@ -209,7 +222,7 @@ try {
   const sub = path.join(project, "src", "deep");
   fs.mkdirSync(sub, { recursive: true });
   r = run("new.mjs", ["子目录手册", "--id", "from-sub"], sub);
-  ok("从子目录建，落在项目根", fs.existsSync(path.join(project, "manuals", "子目录手册", "MANUAL.md")));
+  ok("从子目录建，落在项目根", fs.existsSync(path.join(project, "manuals", "子目录手册", "from-sub.md")));
   manual("子目录手册", fm("from-sub", "测试从子目录建手册。当测试时使用。"));
 
   console.log("嵌套 .git");
@@ -252,7 +265,7 @@ try {
       return { code: err.status ?? 1, out: `${err.stdout ?? ""}${err.stderr ?? ""}` };
     }
   };
-  r = runLib("list.mjs", [], project);
+  r = runLib("list.mjs", ["公共"], project);
   ok("共享手册出现在 list 里并标共享", r.code === 0 && r.out.includes("shared-book") && r.out.includes("共享"), r.out.split("\n").slice(-2).join(" "));
   r = runLib("build.mjs", [], project);
   ok("看板里有共享手册", r.code === 0 && fs.readFileSync(path.join(project, "看板.html"), "utf8").includes("公共手册"));
@@ -262,7 +275,7 @@ try {
   r = runLib("copy.mjs", ["shared-book"], project);
   ok(
     "copy：共享手册复制到私有（同名）",
-    r.code === 0 && fs.existsSync(path.join(project, "manuals", "公共手册", "MANUAL.md")),
+    r.code === 0 && fs.existsSync(path.join(project, "manuals", "公共手册", "shared-book.md")),
     r.out.split("\n").slice(-2).join(" "),
   );
   r = runLib("copy.mjs", ["shared-book"], project);
@@ -297,7 +310,7 @@ try {
   const dataDir = path.join(tmp, "home", ".claude", "skills", "agent-playbook-data");
   const is = path.join(installed, "scripts");
   r = runAt(path.join(is, "new.mjs"), ["默认手册", "--id", "default-manual"], elsewhere);
-  const defaultFile = path.join(dataDir, "manuals", "默认手册", "MANUAL.md");
+  const defaultFile = path.join(dataDir, "manuals", "默认手册", "default-manual.md");
   ok("手册落在 skill 旁边的数据目录", r.code === 0 && fs.existsSync(defaultFile), r.out.split("\n")[0]);
   ok("数据目录不在 skill 目录里（更新不会删）", !defaultFile.startsWith(installed + path.sep));
   fs.writeFileSync(defaultFile, fm("default-manual", "测试免选工作目录的默认手册。当测试时使用。"), "utf8");

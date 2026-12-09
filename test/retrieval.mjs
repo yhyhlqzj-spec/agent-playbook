@@ -1,0 +1,116 @@
+#!/usr/bin/env node
+/**
+ * 检索回归测试：把脚本当用户在用，用一组「自然语言任务 → 期望命中的共享手册」跑 list.mjs，
+ * 断言期望手册出现在 top-K 里。库里手册/关键词/权重一改，跑一遍就知道召回是变好还是变坏。
+ *
+ *   node test/retrieval.mjs
+ *
+ * 只在临时目录里折腾、指向仓库自带共享书库，不碰真实用户手册。退出码 0 = 全过。
+ */
+import { execFileSync } from "node:child_process";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const listScript = path.join(repo, "skills", "agent-playbook", "scripts", "list.mjs");
+const library = path.join(repo, "skills", "agent-playbook", "library");
+
+let passed = 0;
+const failures = [];
+
+function runList(args, cwd) {
+  try {
+    const out = execFileSync(process.execPath, [listScript, ...args], {
+      cwd,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "pipe"],
+      env: { ...process.env, AGENT_PLAYBOOK_NO_OPEN: "1", AGENT_PLAYBOOK_LIBRARY: library },
+    });
+    return { code: 0, out };
+  } catch (err) {
+    return { code: err.status ?? 1, out: `${err.stdout ?? ""}${err.stderr ?? ""}` };
+  }
+}
+
+function ok(name, cond, detail = "") {
+  if (cond) {
+    passed++;
+    console.log(`  ok   ${name}`);
+  } else {
+    failures.push(`${name}${detail ? ` — ${detail}` : ""}`);
+    console.log(`  FAIL ${name}${detail ? ` — ${detail}` : ""}`);
+  }
+}
+
+// 覆盖 标准 / 口语 / 场景 / 中英混排 四种说法
+const CASES = [
+  ["剪个15秒的信息流广告", "ai-editing"],
+  ["把直播录屏粗剪一下", "ai-editing"],
+  ["剪个片", "ai-editing"],
+  ["写条口播文案", "writing"],
+  ["帮我写个电商详情页", "writing"],
+  ["这篇稿子润色一下", "writing"],
+  ["生图提示词怎么写", "ai-gen"],
+  ["设计个冰箱贴", "ai-gen"],
+  ["文生视频提示词", "ai-gen"],
+  ["上网查下最新政策", "advanced-web-research"],
+  ["帮我核实一下这个说法对不对", "advanced-web-research"],
+  ["调研一下竞品", "advanced-web-research"],
+];
+
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "ap-retrieval-"));
+const project = path.join(tmp, "项目");
+fs.mkdirSync(project, { recursive: true });
+fs.writeFileSync(path.join(project, "package.json"), "{}\n");
+
+try {
+  console.log("检索召回（期望手册应在 top-K 内）");
+  for (const [query, expected] of CASES) {
+    const r = runList([query, "--json"], project);
+    let ids = [];
+    try {
+      ids = JSON.parse(r.out).candidates.map((c) => c.id);
+    } catch {
+      /* ignore */
+    }
+    ok(`「${query}」→ ${expected}`, r.code === 0 && ids.includes(expected), `实际 [${ids.join(", ")}]`);
+  }
+
+  console.log("输出契约");
+  const rj = runList(["剪片", "--json"], project);
+  let j = null;
+  try {
+    j = JSON.parse(rj.out);
+  } catch {
+    /* ignore */
+  }
+  ok("--json 带 retriever_version / schema_version", !!j && !!j.retriever_version && !!j.schema_version);
+  ok("--json 候选含 id/命中原因/score", !!j && j.candidates.every((c) => c.id && Array.isArray(c.reasons) && typeof c.score === "number"));
+
+  const rAll = runList(["--all"], project);
+  ok("--all 列全部精简目录（含 4 本共享）", rAll.code === 0 && ["ai-editing", "writing", "ai-gen", "advanced-web-research"].every((id) => rAll.out.includes(id)));
+
+  const rNone = runList([], project);
+  ok("无查询给用法、不 dump 全部", rNone.code === 0 && rNone.out.includes("用法"), rNone.out.split("\n")[0]);
+
+  const rTop = runList(["提示词", "--top", "1", "--json"], project);
+  let jt = null;
+  try {
+    jt = JSON.parse(rTop.out);
+  } catch {
+    /* ignore */
+  }
+  ok("--top 限制条数", !!jt && jt.candidates.length <= 1);
+} finally {
+  fs.rmSync(tmp, { recursive: true, force: true });
+}
+
+console.log("-".repeat(48));
+if (failures.length) {
+  console.log(`失败 ${failures.length} 项 / 通过 ${passed} 项`);
+  for (const f of failures) console.log(`  - ${f}`);
+  process.exit(1);
+}
+console.log(`全部通过（${passed} 项）`);

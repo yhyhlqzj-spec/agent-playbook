@@ -43,7 +43,7 @@ if (hit.length > 1) {
 const book = hit[0];
 const scene = path.basename(path.dirname(book.file));
 const destDir = path.join(root, "manuals", scene);
-const destFile = path.join(destDir, "MANUAL.md");
+const destFile = path.join(destDir, `${book.name}.md`);
 
 if (readManuals(root).some((b) => !b.error && b.name === book.name)) {
   console.error(`私有里已经有同名手册（${book.name}）。要改就直接改那本，或先删掉再复制。`);

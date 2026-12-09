@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * 建一本新手册：manuals/<场景名>/MANUAL.md
+ * 建一本新手册：manuals/<场景名>/<id>.md（文件名 = frontmatter name）
  *
  *   node scripts/new.mjs 视频剪辑 --id jian-ji-chu-pian
  *
@@ -29,14 +29,8 @@ if (/[\\/]/.test(title) || title === "." || title === ".." || /^\./.test(title))
 }
 
 const root = resolveRoot();
-const dir = path.join(root, "manuals", title);
-const file = path.join(dir, "MANUAL.md");
 
-if (fs.existsSync(file)) {
-  console.error(`已经存在：${toPosix(path.relative(root, file))}（要改就直接改它，不要覆盖）`);
-  process.exit(1);
-}
-
+// 先定 id、再定文件名：手册文件用 <id>.md（文件名 = frontmatter name，检索友好）
 let id = (idArg || "").toLowerCase();
 if (!id) {
   const guessed = title
@@ -51,6 +45,16 @@ if (!id) {
 }
 if (!NAME_RE.test(id)) {
   console.error(`id 不合法：${id}（只能小写字母/数字/连字符，如 jian-ji-chu-pian）`);
+  process.exit(1);
+}
+
+const dir = path.join(root, "manuals", title);
+const file = path.join(dir, `${id}.md`);
+const legacyFile = path.join(dir, "MANUAL.md");
+
+if (fs.existsSync(dir) && (fs.existsSync(file) || fs.existsSync(legacyFile))) {
+  const existing = fs.existsSync(file) ? file : legacyFile;
+  console.error(`已经存在：${toPosix(path.relative(root, existing))}（要改就直接改它，不要覆盖）`);
   process.exit(1);
 }
 

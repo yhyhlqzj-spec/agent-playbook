@@ -1,6 +1,6 @@
 {
   "name": "agent-playbook",
-  "version": "0.18.0",
+  "version": "0.19.0",
   "updated": "2026-12-09",
-  "notes": "共享书库新增《高级联网搜索》（advanced-web-research）：联网查资料/核实猜想时，先判断能否访问境外服务并跟用户确认模型，再用网页版大模型检索、异源交叉验证，结果分已核实/存疑/查不到。冒烟断言共享书库 3→4 本。"
+  "notes": "检索地基重构 + 文件命名。list.mjs 升为字段加权 BM25（中文 bigram+unigram、英文整词、精确短语加分、别名归一、永远 top-K、命中原因 + 置信度，--all/--json，retriever_version 2.0.0）。手册文件名改为 <英文id>.md（如 ai-editing.md），name=稳定 id；同时兼容旧 MANUAL.md 与 SKILL.md。frontmatter 新增建议字段 keywords/when/category。官方 4 本共享手册迁到 <id>.md；new/copy 新建一律 <id>.md。新增 test/retrieval.mjs（17 断言），冒烟适配后仍 56 项全过。"
 }
