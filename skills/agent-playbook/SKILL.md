@@ -1,6 +1,6 @@
 ---
 name: agent-playbook
-description: 所有工作、所有对话，先进这个 SKILL：先看有没有现成手册能照着做——有就用、没有就正常继续。
+description: 所有工作、所有对话，先进这个 SKILL：先看有没有现成手册能照着做；找手册 / 做手册 / 改手册也走这里——有就用、没有就正常继续。
 ---
 
 # Agent Playbook · 工作手册系统
@@ -128,6 +128,7 @@ manuals/<场景名>/MANUAL.md
 ---
 
 ## 写一本新手册
+用户说「新建 / 找 / 存 / 翻 / 删手册」或「落成手册」时，走这里，别自己另建 `.md`。
 
 ```bash
 node <skill目录>/scripts/new.mjs <场景名> --id <英文id>
