@@ -1,6 +1,6 @@
 {
   "name": "agent-playbook",
-  "version": "0.23.0",
+  "version": "0.23.1",
   "updated": "2026-12-09",
-  "notes": "① 新增「经验手册」——作业手册的附属资源（<作业手册id>-exp.md，frontmatter kind: experience + parent: <作业手册id>）：收可复用的结构 / 样例（维度清单、版式、运镜），不收做法与验收、不收坑 / 参数 / 实测值；常规检索不返回，由作业手册指路，或 list.mjs --kind experience / --parent <作业手册id> 显式取。准入三条（能脱离这次任务再用 / 作业手册和已有经验没覆盖 / 说得清适用条件），回流时顺手合并去重，不设条数 / 行数硬上限（老板：工作类型本来就多，只要精就行）。② 落地第一本共享经验手册 library/AI生成/ai-gen-exp.md（16 条、6 个类型块：提示词骨架 / 人物与角色 / 商品与电商 / 海报与封面 / 视频 / 画面维度），ai-gen.md 加一句指路。③ 新增 templates/EXPERIENCE.template.md；check.mjs 对经验手册只轻检查（parent 在、被附属作业手册存在），不查做法 / 验收 / 体量；build.mjs 看板单列「经验手册」栏带「附属 xxx」标记；lib.mjs 同目录去重让经验手册与它的作业手册各留一本。④ SKILL / wrap-up / library README 同步这套口径。冒烟 65、retrieval 23、check 正常。"
+  "notes": "① 仓库 README 重写：首页只讲「这东西解决什么问题、谁适合用、一行安装命令、装完怎么验、6 本共享手册各干什么（带『你会怎么说』）」，其余拆到 docs/手册格式、docs/安装与排错、docs/开发 三份；手册架截图换成最新的（共享 6 + 私有 1 + 经验 1）。② SKILL「用已有手册」补一句：换了任务就重新查一遍，上次查过不等于这次免检。③ docs/安装与排错 新增可选「常驻指令片段」，说明 description 与全局指令是两层，唯一必须同步的是脚本名。无脚本行为变化；冒烟 65、retrieval 23、check 正常。"
 }
