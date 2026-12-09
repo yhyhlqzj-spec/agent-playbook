@@ -80,7 +80,7 @@ const stripQuotes = (v) => String(v).replace(/^["']|["']$/g, "");
  */
 export function parseFrontmatter(text) {
   const meta = {};
-  const src = String(text).replace(/^﻿/, "");
+  const src = String(text).replace(/^\uFEFF/, "");
   const m = /^---\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/.exec(src);
   if (!m) return { meta, body: src };
   let curKey = null;
@@ -149,7 +149,7 @@ export function readManualsFrom(dir, relBase = dir, { skipTopLevelFiles = false 
       if (skipTopLevelFiles && depth === 0) continue;
       let text;
       try {
-        text = fs.readFileSync(full, "utf8").replace(/^﻿/, "");
+        text = fs.readFileSync(full, "utf8").replace(/^\uFEFF/, "");
       } catch (err) {
         if (entry.name === MANUAL_FILE) {
           const rel = path.relative(relBase, full).split(path.sep).join("/");

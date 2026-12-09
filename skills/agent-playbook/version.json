@@ -1,6 +1,6 @@
 {
   "name": "agent-playbook",
-  "version": "0.19.0",
+  "version": "0.19.1",
   "updated": "2026-12-09",
-  "notes": "检索地基重构 + 文件命名。list.mjs 升为字段加权 BM25（中文 bigram+unigram、英文整词、精确短语加分、别名归一、永远 top-K、命中原因 + 置信度，--all/--json，retriever_version 2.0.0）。手册文件名改为 <英文id>.md（如 ai-editing.md），name=稳定 id；同时兼容旧 MANUAL.md 与 SKILL.md。frontmatter 新增建议字段 keywords/when/category。官方 4 本共享手册迁到 <id>.md；new/copy 新建一律 <id>.md。新增 test/retrieval.mjs（17 断言），冒烟适配后仍 56 项全过。"
+  "notes": "清理隐藏字符（纯清理，无功能变化）：lib.mjs 里清理 BOM 的正则在源码中直接嵌入了不可见的 U+FEFF 字符（被 magpie 标为「隐藏文字」），改为可见的转义写法（反斜杠 uFEFF）；并去掉 copy.mjs / library/README.md / MANUAL 模板 等文件行首的 UTF-8 BOM。全仓扫描无残留不可见字符（⚠️ emoji 里的 U+FE0F 属正常，保留）。冒烟 56、retrieval 17、check 正常。"
 }

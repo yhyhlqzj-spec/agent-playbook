@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env node
+#!/usr/bin/env node
 /**
  * 把共享书库里的手册复制到私有 manuals/，同名、不加后缀。
  *
