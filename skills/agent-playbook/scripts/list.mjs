@@ -39,6 +39,7 @@ const ALIAS_GROUPS = [
   ["生图", "生视频", "文生图", "图生图", "文生视频", "图生视频", "提示词", "反推", "出图", "冰箱贴", "文创", "包装", "设计稿", "产品设计"],
   ["搜索", "搜一下", "搜一搜", "查找", "查一下", "查资料", "查询", "检索", "联网", "上网查", "核实", "查证", "求证", "验证", "调研", "打听"],
   ["规划", "计划", "方案", "思路", "怎么做", "怎么干", "怎么安排", "拆解", "技术选型", "落地", "评估", "工作计划", "工作思路"],
+  ["你觉得呢", "你说呢", "你怎么看", "你的看法", "给个建议", "有什么建议"],
 ];
 
 /* ---------------- 文本归一化与分段 ---------------- */
@@ -100,7 +101,7 @@ function matchAliasGroups(normQ) {
     const hit = group.some((t) => {
       const tl = norm(t);
       if (normQ.includes(tl) || tl.includes(normQ)) return true;
-      const need = tl.length <= 2 ? tl.length : Math.ceil(tl.length * 0.6);
+      const need = tl.length <= 2 ? tl.length : Math.max(3, Math.ceil(tl.length * 0.6));
       return charOverlap(normQ, tl) >= need;
     });
     if (hit) groups.push(group);

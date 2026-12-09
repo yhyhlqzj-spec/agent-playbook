@@ -58,8 +58,12 @@ const CASES = [
   ["上网查下最新政策", "advanced-web-research"],
   ["帮我核实一下这个说法对不对", "advanced-web-research"],
   ["调研一下竞品", "advanced-web-research"],
+  ["你觉得呢", "advanced-web-research"],
+  ["这个你怎么看", "advanced-web-research"],
   ["帮我把这个项目规划一下怎么做", "work-plan"],
   ["先想个思路，这活怎么安排", "work-plan"],
+  ["把这次的东西固化收尾一下", "wrap-up"],
+  ["整理一下手册，回流一下", "wrap-up"],
 ];
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "ap-retrieval-"));
@@ -92,7 +96,7 @@ try {
   ok("--json 候选含 id/命中原因/score", !!j && j.candidates.every((c) => c.id && Array.isArray(c.reasons) && typeof c.score === "number"));
 
   const rAll = runList(["--all"], project);
-  ok("--all 列全部精简目录（含 5 本共享）", rAll.code === 0 && ["ai-editing", "writing", "ai-gen", "advanced-web-research", "work-plan"].every((id) => rAll.out.includes(id)));
+  ok("--all 列全部精简目录（含 6 本共享）", rAll.code === 0 && ["ai-editing", "writing", "ai-gen", "advanced-web-research", "work-plan", "wrap-up"].every((id) => rAll.out.includes(id)));
 
   const rNone = runList([], project);
   ok("无查询给用法、不 dump 全部", rNone.code === 0 && rNone.out.includes("用法"), rNone.out.split("\n")[0]);

@@ -23,9 +23,9 @@ npx skills update                                # 更新（书库跟着更新�
 
 - 通用可复用，不含内部路径、品牌隐私、公司数据、版权素材（公开仓库，全世界可见）。
 - 文件名用 `<英文id>.md`（= frontmatter `name`，如 `ai-editing.md`；兼容旧 `MANUAL.md`）；`name` 全局唯一（小写字母/数字/连字符），英文语义。
-- 三节齐全：何时用 / 前置条件 / 步骤；每步有可判对错的验收。
-- 正文 ≤ 60 行、步骤 ≤ 7 步。
-- 不写「常见坑」；不写「关联」；不记录用哪个 SKILL / MCP / CLI。
+- 三节齐全：何时用 / 前置条件 / 做法（步骤、阶段、要点、清单、原则任选）；有能判对错的验收。
+- 正文 ≤ 60 行；若用步骤，≤ 7 步。
+- 不写「常见坑」；不写「关联」；工具可以写名字，但标「参考 / 用户指定」，保持可替换。
 - frontmatter 带 `updated: YYYY-MM-DD`。
 
 ## 目录
@@ -36,4 +36,4 @@ skills/agent-playbook/library/
 └── <场景名>/<英文id>.md  ← 每本一个目录（= frontmatter name；兼容旧 MANUAL.md）
 ```
 
-当前共享手册：AI剪辑（ai-editing）、写作（writing）、AI生成（ai-gen）、高级联网搜索（advanced-web-research）、工作计划（work-plan）。
+当前共享手册：AI剪辑（ai-editing）、写作（writing）、AI生成（ai-gen）、高级联网搜索（advanced-web-research）、工作计划（work-plan）、收尾与回流（wrap-up）。
