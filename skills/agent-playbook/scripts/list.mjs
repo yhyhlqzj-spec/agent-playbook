@@ -118,7 +118,15 @@ const priv = readManuals(root).filter((b) => !b.error).map((b) => ({ ...b, sourc
 const shared = libDir
   ? readManualsFrom(libDir, libDir, { skipTopLevelFiles: true }).filter((b) => !b.error).map((b) => ({ ...b, source: "共享", base: libDir }))
   : [];
-const docs = [...priv, ...shared];
+const all = [...priv, ...shared];
+// 经验手册（kind: experience）是作业手册的附属资源，默认不参与检索、不抢候选位；
+// 只由作业手册指路后按需读，或用 --kind experience / --parent <id> 显式取。
+const isExp = (b) => String(b.kind || "").toLowerCase() === "experience";
+const docs = all.filter((b) => !isExp(b));
+const exps = all.filter(isExp);
+// 目录计数只算作业手册（docs），经验手册单列
+const nPriv = docs.filter((b) => b.source === "私有").length;
+const nShared = docs.filter((b) => b.source === "共享").length;
 
 const fieldText = (b) => ({
   name: b.name || "",
@@ -143,6 +151,10 @@ for (const b of docs) {
   }
   b.dispPath = b.source === "共享" && libDir ? `${toPosix(libDir)}/${b.rel}` : toPosix(path.relative(root, b.file));
 }
+// 经验手册不参与打分，只补路径，供 --kind / --parent / --all 用
+for (const b of exps) {
+  b.dispPath = b.source === "共享" && libDir ? `${toPosix(libDir)}/${b.rel}` : toPosix(path.relative(root, b.file));
+}
 
 const N = docs.length;
 const df = new Map();
@@ -164,13 +176,17 @@ for (const f of Object.keys(FIELD_WEIGHTS)) {
 
 /* ---------------- 检索 ---------------- */
 function parseArgs(argv) {
-  const opts = { json: false, all: false, top: DEFAULT_TOP, words: [] };
+  const opts = { json: false, all: false, top: DEFAULT_TOP, words: [], kind: "", parent: "" };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === "--json") opts.json = true;
     else if (a === "--all") opts.all = true;
     else if (a === "--top") { const n = parseInt(argv[++i], 10); if (Number.isFinite(n) && n > 0) opts.top = n; }
     else if (/^--top=/.test(a)) { const n = parseInt(a.slice(6), 10); if (Number.isFinite(n) && n > 0) opts.top = n; }
+    else if (a === "--kind") opts.kind = String(argv[++i] || "").trim().toLowerCase();
+    else if (/^--kind=/.test(a)) opts.kind = a.slice(7).trim().toLowerCase();
+    else if (a === "--parent") opts.parent = String(argv[++i] || "").trim();
+    else if (/^--parent=/.test(a)) opts.parent = a.slice(9).trim();
     else opts.words.push(a);
   }
   return opts;
@@ -184,19 +200,46 @@ function printUsage() {
   console.log("用法：node scripts/list.mjs <任务描述或关键词>        （按相关度返回 top-K 候选）");
   console.log("      node scripts/list.mjs --all                     （列全部，仅精简目录）");
   console.log("      node scripts/list.mjs <关键词> --top 5 --json    （机器可读）");
-  console.log(`现有手册：私有 ${priv.length} 本 · 共享 ${shared.length} 本`);
+  console.log("      node scripts/list.mjs --kind experience         （列经验手册，按需读）");
+  console.log("      node scripts/list.mjs --parent <作业手册id>      （列某本作业手册的附属经验）");
+  console.log(`现有手册：私有 ${nPriv} 本 · 共享 ${nShared} 本` + (exps.length ? `（其中经验手册 ${exps.length} 本，默认不进检索）` : ""));
+}
+
+// --kind experience / --parent <id>：显式取经验手册（默认检索不返回它们）
+const wantExp = opts.kind === "experience" || !!opts.parent;
+if (wantExp) {
+  const list = exps
+    .filter((b) => (opts.parent ? String(b.parent || "").toLowerCase() === opts.parent.toLowerCase() : true))
+    .filter((b) => (kwRaw ? norm(b.title + " " + b.description + " " + b.body).includes(normQ) : true));
+  if (opts.json) {
+    console.log(JSON.stringify({ retriever_version: RETRIEVER_VERSION, schema_version: SCHEMA_VERSION, mode: "experience",
+      count: list.length, candidates: list.map((b) => ({ id: b.name, title: b.title, parent: b.parent, source: b.source, path: b.dispPath })) }, null, 2));
+    process.exit(0);
+  }
+  if (!list.length) {
+    console.log(opts.parent ? `「${opts.parent}」还没有附属经验手册。` : "还没有任何经验手册。");
+    process.exit(0);
+  }
+  console.log("（经验手册：可复用的结构 / 样例，不是做法与验收；按需读）");
+  for (const b of list) console.log(`- ${b.title}  [${b.name}]（${b.source}${b.parent ? ` · 附属 ${b.parent}` : ""}）\n  ${b.description}\n  ${b.dispPath}`);
+  process.exit(0);
 }
 
 // --all：精简目录（只有标题 + id + 来源，不 dump 正文）
 if (opts.all && !kwRaw) {
   if (opts.json) {
     console.log(JSON.stringify({ retriever_version: RETRIEVER_VERSION, schema_version: SCHEMA_VERSION, mode: "index", count: docs.length,
-      candidates: docs.map((b) => ({ id: b.name, title: b.title, source: b.source, path: b.dispPath })) }, null, 2));
+      candidates: docs.map((b) => ({ id: b.name, title: b.title, source: b.source, path: b.dispPath })),
+      experience: exps.map((b) => ({ id: b.name, title: b.title, parent: b.parent, source: b.source, path: b.dispPath })) }, null, 2));
     process.exit(0);
   }
   console.log("（--all：全部手册精简目录；挑中某本再看全文）");
   for (const b of docs) console.log(`- ${b.title}  [${b.name}]（${b.source}）`);
-  console.log(`\n共 ${docs.length} 本（私有 ${priv.length} · 共享 ${shared.length}）`);
+  if (exps.length) {
+    console.log("\n（经验手册：附属资源，不进常规检索；作业手册里会指路，也可 --kind experience 看）");
+    for (const b of exps) console.log(`- ${b.title}  [${b.name}]（${b.source}${b.parent ? ` · 附属 ${b.parent}` : ""}）`);
+  }
+  console.log(`\n共 ${docs.length} 本（私有 ${nPriv} · 共享 ${nShared}）` + (exps.length ? ` · 经验手册另 ${exps.length} 本` : ""));
   process.exit(0);
 }
 
@@ -294,7 +337,7 @@ if (opts.json) {
 
 if (!kept.length) {
   console.log(`没有匹配「${kwRaw}」的手册。换个说法再试，或用 --all 看全部精简目录。`);
-  console.log(`（共 ${docs.length} 本：私有 ${priv.length} · 共享 ${shared.length}）`);
+  console.log(`（共 ${docs.length} 本：私有 ${nPriv} · 共享 ${nShared}）`);
   process.exit(0);
 }
 
@@ -306,4 +349,4 @@ for (const x of kept) {
   if (x.reasons.length) console.log(`  命中原因：${x.reasons.join("；")}`);
   console.log(`  ${x.b.dispPath}`);
 }
-console.log(`\n共 ${docs.length} 本（私有 ${priv.length} · 共享 ${shared.length}）· 按相关度排序`);
+console.log(`\n共 ${docs.length} 本（私有 ${nPriv} · 共享 ${nShared}）· 按相关度排序` + (exps.length ? ` · 经验手册另 ${exps.length} 本（--kind experience 看）` : ""));

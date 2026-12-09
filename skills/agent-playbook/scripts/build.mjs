@@ -23,8 +23,14 @@ const libDir = resolveLibraryDir(skillDir, root);
 const privAll = readManuals(root);
 const sharedAll = libDir ? readManualsFrom(libDir, libDir, { skipTopLevelFiles: true }) : [];
 const broken = [...privAll, ...sharedAll].filter((b) => b.error);
-const priv = privAll.filter((b) => !b.error);
-const shared = sharedAll.filter((b) => !b.error);
+const isExp = (b) => String(b.kind || "").toLowerCase() === "experience";
+const priv = privAll.filter((b) => !b.error && !isExp(b));
+const shared = sharedAll.filter((b) => !b.error && !isExp(b));
+// 经验手册：作业手册的附属资源，单独一栏列，不混进上面两层的手册数
+const exps = [
+  ...privAll.filter((b) => !b.error && isExp(b)).map((b) => ({ ...b, source: "私有" })),
+  ...sharedAll.filter((b) => !b.error && isExp(b)).map((b) => ({ ...b, source: "共享" })),
+];
 const out = path.join(root, "看板.html");
 
 const privNames = new Set(priv.map((b) => b.name).filter(Boolean));
@@ -48,11 +54,12 @@ const row = (b, source) => {
   const rel = esc(source === "共享" && libDir ? b.rel : toPosix(path.relative(root, b.file)));
   const dup = dupNames.has(b.name) ? `<span class="dup">有同名副本</span>` : "";
   const legacy = b.format === "legacy" ? `<span class="legacy">旧格式 SKILL.md</span>` : "";
+  const parent = b.parent ? `<span class="parent">附属 ${esc(b.parent)}</span>` : "";
   const meta = [b.name, source === "共享" && b.updated ? `更新于 ${esc(b.updated)}` : ""].filter(Boolean).join(" · ");
   return `<article class="sheet" data-hay="${hay}">
 <div class="row-top"><h3 class="row-title">${esc(b.title)}</h3><span class="row-meta mono">${esc(meta)}</span></div>
 <p class="desc">${esc(b.description)}</p>
-<div class="row-foot"><span class="mono path">${rel}</span>${legacy}${dup}<details><summary>展开原文</summary><pre>${esc(b.body.trim())}</pre></details></div>
+<div class="row-foot"><span class="mono path">${rel}</span>${legacy}${parent}${dup}<details><summary>展开原文</summary><pre>${esc(b.body.trim())}</pre></details></div>
 </article>`;
 };
 
@@ -64,11 +71,18 @@ ${books.length ? `<div class="list">${books.map((b) => row(b, source)).join("\n"
 </section>`;
 
 const total = priv.length + shared.length;
+const expPane = exps.length
+  ? `<section class="runtime exp-pane">
+<h2>经验手册（作业手册的附属资源）</h2>
+<p class="runtime-note">可复用的结构 / 样例，不是做法与验收。常规检索不返回它们，由对应作业手册指路，或用 <code>list.mjs --kind experience</code> / <code>--parent &lt;作业手册id&gt;</code> 取。</p>
+<div class="list">${exps.map((b) => row(b, b.source)).join("\n")}</div>
+</section>`
+  : "";
 const body = total
   ? `<div class="panes">
 ${pane("共享书库", "随技能一起装，本地只读；想改就复制到私有手册再改。", shared, "共享", "shared")}
 ${pane("私有手册", "你自己的手册，本机保存，随便改。", priv, "私有", "private")}
-</div>`
+</div>${expPane}`
   : '<div class="empty"><h2>手册架还是空的</h2><p>用 <code>node scripts/new.mjs &lt;场景名&gt; --id &lt;英文id&gt;</code> 建第一本，再跑 <code>node scripts/build.mjs</code>。</p></div>';
 
 const htmlDoc = `<!doctype html>
@@ -124,6 +138,9 @@ h1{font-size:34px;line-height:1.06;letter-spacing:-.03em;font-weight:700;margin:
 .path{color:var(--muted)}
 .dup{background:var(--dup-bg);color:var(--dup-ink);border-radius:999px;padding:1px 8px;font-size:10.5px}
 .legacy{background:rgba(0,0,0,.06);color:var(--muted);border-radius:999px;padding:1px 8px;font-size:10.5px}
+.parent{background:rgba(0,113,227,.1);color:#0b57b7;border-radius:999px;padding:1px 8px;font-size:10.5px}
+.exp-pane{margin-top:20px}
+.exp-pane .list{border-top:1px solid var(--hair);margin-top:4px}
 .runtime{margin-top:22px;padding:16px 18px 14px;background:var(--pane);border:1px solid var(--hair);
   border-radius:20px;box-shadow:var(--shadow);backdrop-filter:saturate(180%) blur(20px);
   -webkit-backdrop-filter:saturate(180%) blur(20px)}
@@ -154,7 +171,7 @@ code{font-family:ui-monospace,"SF Mono",Consolas,monospace;font-size:11.5px;back
 <header class="masthead">
 <div class="crumb">Agent Playbook / 手册架</div>
 <h1>手册架</h1>
-<p class="lede">共享 ${shared.length} 本 · 私有 ${priv.length} 本${libDir ? `（共享库：${esc(toPosix(libDir))}）` : "（未挂共享库）"} ｜ 生成于 ${fmtTime(new Date())} ｜ 改完手册跑 <code>finish.mjs</code> 即更新</p>
+<p class="lede">共享 ${shared.length} 本 · 私有 ${priv.length} 本${exps.length ? ` · 经验手册 ${exps.length} 本` : ""}${libDir ? `（共享库：${esc(toPosix(libDir))}）` : "（未挂共享库）"} ｜ 生成于 ${fmtTime(new Date())} ｜ 改完手册跑 <code>finish.mjs</code> 即更新</p>
 <div class="searchbar"><input id="q" type="search" placeholder="搜手册：名称、说明、正文（按 / 聚焦）" aria-label="搜索手册"><span class="count" id="count"></span></div>
 </header>
 <main>
@@ -186,6 +203,6 @@ try {
   console.error("常见原因：文件被浏览器/编辑器占用，或目录只读。");
   process.exit(1);
 }
-console.log(`已生成看板：${toPosix(path.relative(root, out))}（共享 ${shared.length} 本 · 私有 ${priv.length} 本）`);
+console.log(`已生成看板：${toPosix(path.relative(root, out))}（共享 ${shared.length} 本 · 私有 ${priv.length} 本${exps.length ? ` · 经验手册 ${exps.length} 本` : ""}）`);
 if (dupNames.size) console.log(`[..] 私有与共享有同名手册：${[...dupNames].join("、")}（用私有那本，共享版作参考）`);
 if (broken.length) console.log(`[!] ${broken.length} 本读不出来，未上板：${broken.map((b) => b.rel).join("、")}`);

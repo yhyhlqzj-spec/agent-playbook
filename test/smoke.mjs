@@ -83,8 +83,9 @@ try {
   };
   const libCount = countMd(path.join(repo, "skills", "agent-playbook", "library"));
   ok("仓库里只有 1 个 SKILL.md（单技能）", skillCount === 1, `实际 ${skillCount}`);
-  ok("共享书库有 6 本手册（<id>.md）", libCount === 6, `实际 ${libCount}`);
+  ok("共享书库有 7 本 .md（6 本作业手册 + 1 本经验手册）", libCount === 7, `实际 ${libCount}`);
   ok("示例改用 MANUAL.md", fs.existsSync(path.join(repo, "examples", "每周数据周报", "MANUAL.md")));
+  ok("经验手册骨架在模板里", fs.existsSync(path.join(repo, "skills", "agent-playbook", "templates", "EXPERIENCE.template.md")));
 
   console.log("空项目");
   let r = run("check.mjs", [], project);
@@ -295,6 +296,34 @@ try {
   fs.rmSync(path.join(project, "manuals", "副本"), { recursive: true, force: true });
   runLib("build.mjs", [], project);
 
+  console.log("经验手册（作业手册的附属资源）");
+  const expBody = `---\nname: video-cut-exp\nkind: experience\nparent: video-cut\ndescription: 〈视频剪辑〉的附属经验手册，只放可复用的结构样例。\n---\n\n# 视频剪辑 · 经验手册\n\n## 口播成片\n\n### 字幕分段\n\n- **适用**：口播成片要分字幕时。\n- **结构 / 经验**：一句一条，断在气口。\n`;
+  fs.mkdirSync(path.join(project, "manuals", "视频剪辑经验"), { recursive: true });
+  fs.writeFileSync(path.join(project, "manuals", "视频剪辑经验", "video-cut-exp.md"), expBody, "utf8");
+  run("build.mjs", [], project);
+  r = run("check.mjs", [], project);
+  ok("经验手册有 kind+parent 就通过，不要求「何时用/前置条件/步骤」", r.code === 0, r.out.split("\n").slice(-2).join(" "));
+  ok("自检把经验手册单列、不算进作业手册数", r.out.includes("经验手册 1 本"), r.out.split("\n").slice(3, 5).join(" "));
+  r = run("list.mjs", ["剪片"], project);
+  ok("常规检索不返回经验手册", r.code === 0 && !r.out.includes("video-cut-exp"), r.out.split("\n").slice(-2).join(" "));
+  r = run("list.mjs", ["--kind", "experience"], project);
+  ok("--kind experience 能列出经验手册", r.code === 0 && r.out.includes("video-cut-exp"));
+  r = run("list.mjs", ["--parent", "video-cut"], project);
+  ok("--parent <作业手册id> 能取到它的附属经验", r.code === 0 && r.out.includes("video-cut-exp") && r.out.includes("附属 video-cut"));
+  r = run("list.mjs", ["--all"], project);
+  ok("--all 里经验手册单列一节、不混进目录计数", r.code === 0 && r.out.includes("经验手册") && r.out.includes("video-cut-exp"));
+  const expLong = expBody + Array.from({ length: 80 }, (_, i) => `- 第 ${i} 条补充内容`).join("\n") + "\n";
+  fs.writeFileSync(path.join(project, "manuals", "视频剪辑经验", "video-cut-exp.md"), expLong, "utf8");
+  run("build.mjs", [], project);
+  r = run("check.mjs", [], project);
+  ok("经验手册不设 60 行 / 条数上限（不提示超限）", r.code === 0 && !r.out.includes("超过 60 行"), r.out.split("\n").slice(-2).join(" "));
+  fs.writeFileSync(path.join(project, "manuals", "视频剪辑经验", "video-cut-exp.md"), expBody.replace("parent: video-cut\n", ""), "utf8");
+  run("build.mjs", [], project);
+  r = run("check.mjs", [], project);
+  ok("经验手册缺 parent 会报", r.code === 1 && r.out.includes("缺 parent"));
+  fs.rmSync(path.join(project, "manuals", "视频剪辑经验"), { recursive: true, force: true });
+  run("build.mjs", [], project);
+
   console.log("默认数据目录（装完不用选工作目录）");
   const installed = path.join(tmp, "home", ".claude", "skills", "agent-playbook");
   fs.cpSync(path.join(repo, "skills", "agent-playbook"), installed, { recursive: true });
@@ -347,7 +376,7 @@ try {
   r = runMag("check.mjs", ["--fix"]);
   ok(
     "magpie 安装：check 认得私有手册和共享书库",
-    r.code === 0 && r.out.includes("私有 1 本") && r.out.includes("共享 6 本"),
+    r.code === 0 && r.out.includes("私有 1 本") && r.out.includes("共享 6 本") && r.out.includes("经验手册 1 本"),
     r.out.split("\n").slice(-3).join(" "),
   );
   r = runMag("list.mjs", ["mag"]);

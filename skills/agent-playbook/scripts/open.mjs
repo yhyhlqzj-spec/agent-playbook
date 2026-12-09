@@ -33,9 +33,13 @@ if (!fs.existsSync(panel)) {
 const url = pathToFileURL(panel).href;
 const skillDir = path.resolve(here, "..");
 const libDir = resolveLibraryDir(skillDir, root);
-const privCount = readManuals(root).filter((b) => !b.error).length;
-const sharedCount = libDir ? readManualsFrom(libDir, libDir, { skipTopLevelFiles: true }).filter((b) => !b.error).length : 0;
-console.log(`手册面板：${toPosix(path.relative(root, panel))}（私有 ${privCount} 本 · 共享 ${sharedCount} 本）`);
+const isExp = (b) => String(b.kind || "").toLowerCase() === "experience";
+const privAll = readManuals(root).filter((b) => !b.error);
+const sharedAll = libDir ? readManualsFrom(libDir, libDir, { skipTopLevelFiles: true }).filter((b) => !b.error) : [];
+const privCount = privAll.filter((b) => !isExp(b)).length;
+const sharedCount = sharedAll.filter((b) => !isExp(b)).length;
+const expCount = [...privAll, ...sharedAll].filter(isExp).length;
+console.log(`手册面板：${toPosix(path.relative(root, panel))}（私有 ${privCount} 本 · 共享 ${sharedCount} 本${expCount ? ` · 经验手册 ${expCount} 本` : ""}）`);
 console.log(`链接：${url}`);
 
 if (printOnly || (auto && (!process.env.ORCA_CLI_COMMAND || process.env.AGENT_PLAYBOOK_NO_OPEN))) {

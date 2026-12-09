@@ -174,6 +174,8 @@ export function readManualsFrom(dir, relBase = dir, { skipTopLevelFiles = false 
         keywords: asList(meta.keywords),
         when: Array.isArray(meta.when) ? meta.when.join("；") : meta.when || "",
         category: meta.category || "",
+        kind: meta.kind || "",
+        parent: meta.parent || "",
         title: firstHeading(body) || path.basename(path.dirname(full)),
         body,
         mtime: fs.statSync(full).mtime,
@@ -182,6 +184,7 @@ export function readManualsFrom(dir, relBase = dir, { skipTopLevelFiles = false 
   };
   walk(dir, 0);
   // 同一目录多份手册文件时只留一本：<id>.md > MANUAL.md > SKILL.md
+  // （经验手册 kind: experience 是独立的一类，跟同目录的作业手册各留一本，不互相顶掉）
   const byDir = new Map();
   const rank = (b) => {
     const fname = path.basename(b.file);
@@ -190,7 +193,7 @@ export function readManualsFrom(dir, relBase = dir, { skipTopLevelFiles = false 
     return 1;
   };
   for (const b of out) {
-    const key = path.dirname(b.file);
+    const key = `${path.dirname(b.file)}\u0000${String(b.kind || "").toLowerCase() === "experience" ? "exp" : "doc"}`;
     const prev = byDir.get(key);
     if (!prev || rank(b) < rank(prev)) byDir.set(key, b);
   }

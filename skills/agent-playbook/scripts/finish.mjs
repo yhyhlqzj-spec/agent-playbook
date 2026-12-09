@@ -43,7 +43,11 @@ if (priv.length + shared.length === 0) {
   console.error("     要么还没建（先跑 new.mjs），要么你在别的目录里执行了（回到有 manuals/ 的项目根）。");
   process.exit(1);
 }
-console.log(`手册清单（私有 ${priv.length} 本 · 共享 ${shared.length} 本）：`);
+const isExp = (b) => String(b.kind || "").toLowerCase() === "experience";
+const nPriv = priv.filter((b) => !isExp(b)).length;
+const nShared = shared.filter((b) => !isExp(b)).length;
+const nExp = [...priv, ...shared].filter(isExp).length;
+console.log(`手册清单（私有 ${nPriv} 本 · 共享 ${nShared} 本${nExp ? ` · 经验手册 ${nExp} 本` : ""}）：`);
 for (const b of priv) console.log(`  - [私有] ${b.title} → ${b.rel}`);
 for (const b of shared) console.log(`  - [共享] ${b.title} → ${path.join(libDir, b.rel)}`);
 console.log(`看板：${fs.existsSync(path.join(root, "看板.html")) ? "看板.html（双击打开）" : "未生成"}`);

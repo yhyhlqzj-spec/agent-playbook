@@ -20,6 +20,7 @@ const notes = [];
 
 const manualsDir = path.join(root, "manuals");
 const books = readManuals(root);
+const isExp = (b) => String(b.kind || "").toLowerCase() === "experience";
 
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const skillDir = path.resolve(scriptDir, "..");
@@ -65,6 +66,20 @@ for (const book of books) {
   else if (description.includes("【") || /TODO/.test(description))
     notes.push(`${rel}：description 还是占位文字，建议写清场景、用户会怎么说（不卡交付）`);
   else if (description.length < 10) notes.push(`${rel}：description 太短，机器可能匹配不上`);
+
+  // 经验手册：附属资源，轻检查（parent 在、被附属的作业手册存在），不查做法/验收/体量
+  if (isExp(book)) {
+    if (!book.parent) problems.push(`${rel}：经验手册（kind: experience）缺 parent（要写它附属的作业手册 id）`);
+    else {
+      const known = new Set([...books, ...shared].filter((b) => !isExp(b)).map((b) => String(b.name || "").toLowerCase()));
+      if (!known.has(String(book.parent).toLowerCase())) {
+        notes.push(`${rel}：parent「${book.parent}」没找到对应的作业手册（共享库还没更新时也会这样；确认一下 id）`);
+      }
+    }
+    if (!/^#{1,6}\s/m.test(body)) notes.push(`${rel}：正文没分类型块（建议按类型「## 海报」分组，一条经验一个三级标题）`);
+    continue;
+  }
+  if (book.kind && !isExp(book)) notes.push(`${rel}：kind=${book.kind} 不认识（目前只认 experience，其余按作业手册处理）`);
 
   const missing = ["何时用", "前置条件", "步骤"].filter((s) => !body.includes(s));
   if (missing.length >= 2) notes.push(`${rel}：正文少了 ${missing.map((s) => `「${s}」`).join("")}（若是工具类手册可忽略）`);
@@ -166,7 +181,10 @@ function run(script) {
 const stamp = new Date().toLocaleString("zh-CN", { hour12: false });
 console.log(`Agent Playbook 自检  ${stamp}${skillVersion(scriptDir) ? `  (v${skillVersion(scriptDir)})` : ""}`);
 console.log(`项目：${toPosix(root)}`);
-console.log(`手册：私有 ${books.length} 本 · 共享 ${shared.length} 本${libDir ? `（${toPosix(libDir)}）` : "（未挂共享库）"}`);
+const expCount = [...books, ...shared].filter(isExp).length;
+const docBooks = books.filter((b) => !isExp(b)).length;
+const docShared = shared.filter((b) => !isExp(b)).length;
+console.log(`手册：私有 ${docBooks} 本 · 共享 ${docShared} 本${expCount ? ` · 经验手册 ${expCount} 本` : ""}${libDir ? `（${toPosix(libDir)}）` : "（未挂共享库）"}`);
 for (const p of problems) console.log(`  [!!] ${p}`);
 for (const n of notes) console.log(`  [..] ${n}`);
 if (problems.length === 0) console.log("  [OK] 结构、frontmatter、引用、看板均正常");
