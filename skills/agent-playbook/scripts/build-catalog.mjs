@@ -249,7 +249,9 @@ function main(argv) {
   const text = serialize(catalog);
   let changed = true;
   if (fs.existsSync(outPath)) {
-    try { changed = fs.readFileSync(outPath, "utf8") !== text; } catch { changed = true; }
+    // 变更判定按「换行归一」比较：checkout 可能把 LF 变成 CRLF，直接比字节会把纯换行差异当成变化、
+    // 造成无意义重写。归一后相等就跳过写入。
+    try { changed = fs.readFileSync(outPath, "utf8").replace(/\r\n?/g, "\n") !== text; } catch { changed = true; }
   }
   if (changed) {
     try {
