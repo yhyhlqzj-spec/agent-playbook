@@ -27,7 +27,7 @@ npx skills update                                # 更新（书库跟着更新�
 - 正文 ≤ 60 行；若用步骤，≤ 7 步。
 - 不写「常见坑」；不写「关联」；工具可以写名字，但标「参考 / 用户指定」，保持可替换。
 - 同一类活有多个变体时用「类型清单」一节收着（只列与主干的差异），不另起一本、也不另加经验节。
-- 可复用的结构 / 样例不往作业手册正文里加，放它的**附属经验手册** `<作业手册id>-exp.md`：frontmatter 要有 `kind: experience` + `parent: <作业手册id>`，正文按类型分块，每条写清**适用** + **结构 / 经验**。经验手册不设条数 / 行数上限，但不收坑 / 参数 / 实测值，也不参与常规检索。
+- 可复用的结构 / 预设不往作业手册正文里加，放它的**附属经验手册** `<作业手册id>-exp.md`（主手册 + 它当**一组**，一起复制 / 同步 / 看板展示）：frontmatter 要有 `name: <id>-exp` + `kind: experience` + `parent: <作业手册id>`，正文用**书本目录两层**——① 通用经验（跨类型）② 分类型预设（每类型一节，节内 1/2/3），每个预设写清**核心结构 + 适配规则**，编号稳定不重排。经验手册不设条数 / 行数上限，但不收坑 / 参数 / 实测值，也不参与常规 Top-K（命中主手册时卡片带出）。
 - frontmatter 带 `updated: YYYY-MM-DD`。
 
 ## 目录
@@ -39,4 +39,4 @@ skills/agent-playbook/library/
 └── <场景名>/<id>-exp.md      ← 作业手册的附属经验手册（kind: experience，不进常规检索）
 ```
 
-当前共享手册：AI剪辑（ai-editing）、写作（writing）、AI生成（ai-gen）、高级联网搜索（advanced-web-research）、工作计划（work-plan）、收尾与回流（wrap-up）。附属经验手册：AI生成（ai-gen-exp）。
+当前共享手册：AI剪辑（ai-editing）、写作（writing）、AI生成（ai-gen）、高级联网搜索（advanced-web-research）、工作计划（work-plan）、收尾与回流（wrap-up）、视频切分（video-cut）。附属经验手册：AI生成（ai-gen-exp）、视频切分（video-cut-exp）。
