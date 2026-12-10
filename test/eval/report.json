@@ -1,0 +1,684 @@
+{
+  "generated_at": "2026-12-10T03:19:37.527Z",
+  "overall": {
+    "n": 34,
+    "recall3": 0.9705882352941176,
+    "recall8": 1,
+    "mrr": 0.9470588235294118,
+    "top1": 0.9117647058823529
+  },
+  "perLang": {
+    "zh": {
+      "n": 12,
+      "recall3": 1,
+      "recall8": 1,
+      "mrr": 0.9583333333333334,
+      "top1": 0.9166666666666666
+    },
+    "en": {
+      "n": 10,
+      "recall3": 1,
+      "recall8": 1,
+      "mrr": 1,
+      "top1": 1
+    },
+    "mixed": {
+      "n": 6,
+      "recall3": 1,
+      "recall8": 1,
+      "mrr": 1,
+      "top1": 1
+    },
+    "implicit": {
+      "n": 6,
+      "recall3": 0.8333333333333334,
+      "recall8": 1,
+      "mrr": 0.7833333333333333,
+      "top1": 0.6666666666666666
+    }
+  },
+  "noMatch": {
+    "accuracy": 0.8333333333333334,
+    "false_suggestion_rate": 0.16666666666666666,
+    "n": 6,
+    "false_suggestions": [
+      {
+        "q": "Excel 数据透视表怎么用",
+        "top": "advanced-web-research"
+      }
+    ]
+  },
+  "private": {
+    "override_rate": 1,
+    "new_rate": 1,
+    "rows": [
+      {
+        "q": "口播带货实操版流程",
+        "id": "ai-editing",
+        "source": "私有",
+        "override": true,
+        "note": "私有覆盖共享同名",
+        "found": true,
+        "sourceOk": true,
+        "isPrivatePath": true,
+        "ids": [
+          "ai-editing",
+          "ai-gen",
+          "advanced-web-research",
+          "writing",
+          "wrap-up",
+          "work-plan",
+          "tax-report"
+        ]
+      },
+      {
+        "q": "小红书爆款笔记公式",
+        "id": "writing",
+        "source": "私有",
+        "override": true,
+        "note": "私有覆盖共享同名",
+        "found": true,
+        "sourceOk": true,
+        "isPrivatePath": true,
+        "ids": [
+          "writing",
+          "tax-report",
+          "ai-gen"
+        ]
+      },
+      {
+        "q": "帮我做账报税",
+        "id": "tax-report",
+        "source": "私有",
+        "override": false,
+        "note": "私有新增",
+        "found": true,
+        "sourceOk": true,
+        "isPrivatePath": true,
+        "ids": [
+          "tax-report",
+          "advanced-web-research",
+          "wrap-up",
+          "work-plan",
+          "ai-editing"
+        ]
+      },
+      {
+        "q": "给狗洗澡美容的步骤",
+        "id": "pet-grooming",
+        "source": "私有",
+        "override": false,
+        "note": "私有新增",
+        "found": true,
+        "sourceOk": true,
+        "isPrivatePath": true,
+        "ids": [
+          "pet-grooming",
+          "ai-gen",
+          "work-plan",
+          "advanced-web-research"
+        ]
+      },
+      {
+        "q": "帮我做账报税",
+        "id": "tax-report",
+        "source": "私有",
+        "override": false,
+        "note": "存在无效私有手册时仍正常",
+        "found": true,
+        "sourceOk": true,
+        "isPrivatePath": true,
+        "ids": [
+          "tax-report",
+          "advanced-web-research",
+          "wrap-up",
+          "work-plan",
+          "ai-editing"
+        ]
+      }
+    ]
+  },
+  "cases": [
+    {
+      "q": "剪一条15秒的信息流广告",
+      "lang": "zh",
+      "expect": "ai-editing",
+      "rank": 0,
+      "lexical": "lexical_strong",
+      "top": [
+        "ai-editing",
+        "writing",
+        "advanced-web-research",
+        "wrap-up"
+      ]
+    },
+    {
+      "q": "把直播录像粗剪一下，去掉废话和口误",
+      "lang": "zh",
+      "expect": "ai-editing",
+      "rank": 0,
+      "lexical": "lexical_strong",
+      "top": [
+        "ai-editing",
+        "writing",
+        "ai-gen",
+        "wrap-up",
+        "work-plan",
+        "advanced-web-research"
+      ]
+    },
+    {
+      "q": "给口播视频配上字幕",
+      "lang": "zh",
+      "expect": "ai-editing",
+      "rank": 1,
+      "lexical": "lexical_strong",
+      "top": [
+        "writing",
+        "ai-editing",
+        "ai-gen",
+        "work-plan",
+        "wrap-up",
+        "advanced-web-research"
+      ]
+    },
+    {
+      "q": "写一条带货口播文案",
+      "lang": "zh",
+      "expect": "writing",
+      "rank": 0,
+      "lexical": "lexical_strong",
+      "top": [
+        "writing",
+        "ai-editing",
+        "ai-gen",
+        "wrap-up",
+        "advanced-web-research",
+        "work-plan"
+      ]
+    },
+    {
+      "q": "帮我润色这篇公众号文章",
+      "lang": "zh",
+      "expect": "writing",
+      "rank": 0,
+      "lexical": "lexical_strong",
+      "top": [
+        "writing",
+        "ai-gen",
+        "ai-editing",
+        "advanced-web-research",
+        "wrap-up",
+        "work-plan"
+      ]
+    },
+    {
+      "q": "写个电商产品详情页文案",
+      "lang": "zh",
+      "expect": "writing",
+      "rank": 0,
+      "lexical": "lexical_strong",
+      "top": [
+        "writing",
+        "ai-gen",
+        "ai-editing",
+        "advanced-web-research",
+        "work-plan",
+        "wrap-up"
+      ]
+    },
+    {
+      "q": "画个冰箱贴的设计稿",
+      "lang": "zh",
+      "expect": "ai-gen",
+      "rank": 0,
+      "lexical": "lexical_strong",
+      "top": [
+        "ai-gen",
+        "writing",
+        "ai-editing",
+        "work-plan",
+        "advanced-web-research",
+        "wrap-up"
+      ]
+    },
+    {
+      "q": "文生图的提示词怎么写才不飘",
+      "lang": "zh",
+      "expect": "ai-gen",
+      "rank": 0,
+      "lexical": "lexical_strong",
+      "top": [
+        "ai-gen",
+        "writing",
+        "ai-editing",
+        "work-plan",
+        "wrap-up",
+        "advanced-web-research"
+      ]
+    },
+    {
+      "q": "从这张参考图反推出提示词",
+      "lang": "zh",
+      "expect": "ai-gen",
+      "rank": 0,
+      "lexical": "lexical_strong",
+      "top": [
+        "ai-gen",
+        "writing",
+        "ai-editing",
+        "wrap-up",
+        "work-plan",
+        "advanced-web-research"
+      ]
+    },
+    {
+      "q": "帮我上网查一下最新的退税政策",
+      "lang": "zh",
+      "expect": "advanced-web-research",
+      "rank": 0,
+      "lexical": "lexical_strong",
+      "top": [
+        "advanced-web-research",
+        "work-plan",
+        "wrap-up",
+        "writing",
+        "ai-editing",
+        "ai-gen"
+      ]
+    },
+    {
+      "q": "核实一下这个网传说法是不是真的",
+      "lang": "zh",
+      "expect": "advanced-web-research",
+      "rank": 0,
+      "lexical": "lexical_strong",
+      "top": [
+        "advanced-web-research",
+        "work-plan",
+        "wrap-up",
+        "writing",
+        "ai-editing",
+        "ai-gen"
+      ]
+    },
+    {
+      "q": "这个项目怎么落地，先给个整体思路",
+      "lang": "zh",
+      "expect": "work-plan",
+      "rank": 0,
+      "lexical": "lexical_strong",
+      "top": [
+        "work-plan",
+        "advanced-web-research",
+        "ai-gen",
+        "wrap-up",
+        "ai-editing",
+        "writing"
+      ]
+    },
+    {
+      "q": "edit a 15 second feed ad video",
+      "lang": "en",
+      "expect": "ai-editing",
+      "rank": 0,
+      "lexical": "lexical_strong",
+      "top": [
+        "ai-editing",
+        "writing",
+        "advanced-web-research",
+        "ai-gen"
+      ]
+    },
+    {
+      "q": "cut a talking head video and add subtitles",
+      "lang": "en",
+      "expect": "ai-editing",
+      "rank": 0,
+      "lexical": "lexical_weak",
+      "top": [
+        "ai-editing",
+        "ai-gen",
+        "writing"
+      ]
+    },
+    {
+      "q": "write a voiceover script for a short video",
+      "lang": "en",
+      "expect": "writing",
+      "rank": 0,
+      "lexical": "lexical_strong",
+      "top": [
+        "writing",
+        "ai-editing",
+        "ai-gen"
+      ]
+    },
+    {
+      "q": "write an ecommerce product description",
+      "lang": "en",
+      "expect": "writing",
+      "rank": 0,
+      "lexical": "lexical_strong",
+      "top": [
+        "writing",
+        "ai-gen"
+      ]
+    },
+    {
+      "q": "help me write copy for a social media post",
+      "lang": "en",
+      "expect": "writing",
+      "rank": 0,
+      "lexical": "lexical_strong",
+      "top": [
+        "writing"
+      ]
+    },
+    {
+      "q": "write a prompt for text to image generation",
+      "lang": "en",
+      "expect": "ai-gen",
+      "rank": 0,
+      "lexical": "lexical_strong",
+      "top": [
+        "ai-gen"
+      ]
+    },
+    {
+      "q": "design a sticker product mockup",
+      "lang": "en",
+      "expect": "ai-gen",
+      "rank": 0,
+      "lexical": "lexical_strong",
+      "top": [
+        "ai-gen"
+      ]
+    },
+    {
+      "q": "search the web for the latest policy",
+      "lang": "en",
+      "expect": "advanced-web-research",
+      "rank": 0,
+      "lexical": "lexical_strong",
+      "top": [
+        "advanced-web-research"
+      ]
+    },
+    {
+      "q": "fact check this claim for me",
+      "lang": "en",
+      "expect": "advanced-web-research",
+      "rank": 0,
+      "lexical": "lexical_weak",
+      "top": [
+        "advanced-web-research"
+      ]
+    },
+    {
+      "q": "make a plan and roadmap for this project",
+      "lang": "en",
+      "expect": "work-plan",
+      "rank": 0,
+      "lexical": "lexical_strong",
+      "top": [
+        "work-plan"
+      ]
+    },
+    {
+      "q": "帮我剪个 vlog，加 BGM 和 subtitle",
+      "lang": "mixed",
+      "expect": "ai-editing",
+      "rank": 0,
+      "lexical": "lexical_strong",
+      "top": [
+        "ai-editing",
+        "advanced-web-research",
+        "ai-gen"
+      ]
+    },
+    {
+      "q": "写一个 reel 的 script",
+      "lang": "mixed",
+      "expect": "writing",
+      "rank": 0,
+      "lexical": "lexical_strong",
+      "top": [
+        "writing",
+        "ai-gen",
+        "advanced-web-research",
+        "work-plan",
+        "wrap-up",
+        "ai-editing"
+      ]
+    },
+    {
+      "q": "给这张图写个 prompt 反推一下",
+      "lang": "mixed",
+      "expect": "ai-gen",
+      "rank": 0,
+      "lexical": "lexical_strong",
+      "top": [
+        "ai-gen",
+        "writing",
+        "ai-editing",
+        "work-plan",
+        "wrap-up",
+        "advanced-web-research"
+      ]
+    },
+    {
+      "q": "帮我 research 一下竞品的最新动态",
+      "lang": "mixed",
+      "expect": "advanced-web-research",
+      "rank": 0,
+      "lexical": "lexical_strong",
+      "top": [
+        "advanced-web-research",
+        "wrap-up",
+        "ai-gen",
+        "work-plan",
+        "writing"
+      ]
+    },
+    {
+      "q": "这个 project 怎么做，给我个 plan",
+      "lang": "mixed",
+      "expect": "work-plan",
+      "rank": 0,
+      "lexical": "lexical_strong",
+      "top": [
+        "work-plan",
+        "advanced-web-research",
+        "wrap-up",
+        "ai-gen",
+        "ai-editing",
+        "writing"
+      ]
+    },
+    {
+      "q": "把这次的 content 整理一下收尾沉淀",
+      "lang": "mixed",
+      "expect": "wrap-up",
+      "rank": 0,
+      "lexical": "lexical_strong",
+      "top": [
+        "wrap-up",
+        "advanced-web-research",
+        "writing",
+        "work-plan",
+        "ai-gen",
+        "ai-editing"
+      ]
+    },
+    {
+      "q": "客户给了一堆素材，想发个短视频到抖音",
+      "lang": "implicit",
+      "expect": "ai-editing",
+      "rank": 1,
+      "lexical": "lexical_strong",
+      "top": [
+        "writing",
+        "ai-editing",
+        "ai-gen",
+        "wrap-up",
+        "work-plan",
+        "advanced-web-research"
+      ]
+    },
+    {
+      "q": "我需要一段能直接念出来的词儿，配着画面播",
+      "lang": "implicit",
+      "expect": "writing",
+      "rank": 0,
+      "lexical": "lexical_strong",
+      "top": [
+        "writing",
+        "ai-editing",
+        "ai-gen",
+        "wrap-up",
+        "work-plan",
+        "advanced-web-research"
+      ]
+    },
+    {
+      "q": "想做个周边小玩意儿卖给粉丝，先出张图看看",
+      "lang": "implicit",
+      "expect": "ai-gen",
+      "rank": 0,
+      "lexical": "lexical_strong",
+      "top": [
+        "ai-gen",
+        "writing",
+        "ai-editing",
+        "work-plan",
+        "advanced-web-research",
+        "wrap-up"
+      ]
+    },
+    {
+      "q": "别人说的一件事我不太信，想弄明白到底真假",
+      "lang": "implicit",
+      "expect": "advanced-web-research",
+      "rank": 0,
+      "lexical": "lexical_weak",
+      "top": [
+        "advanced-web-research",
+        "writing",
+        "ai-editing",
+        "wrap-up",
+        "work-plan",
+        "ai-gen"
+      ]
+    },
+    {
+      "q": "手头这摊活有点大，不知从哪下手，先理个条理",
+      "lang": "implicit",
+      "expect": "work-plan",
+      "rank": 4,
+      "lexical": "lexical_weak",
+      "top": [
+        "wrap-up",
+        "ai-gen",
+        "ai-editing",
+        "advanced-web-research",
+        "work-plan",
+        "writing"
+      ]
+    },
+    {
+      "q": "这事儿忙完了，想把经验留下来下次还能用",
+      "lang": "implicit",
+      "expect": "wrap-up",
+      "rank": 0,
+      "lexical": "lexical_strong",
+      "top": [
+        "wrap-up",
+        "advanced-web-research",
+        "work-plan",
+        "ai-gen",
+        "writing",
+        "ai-editing"
+      ]
+    },
+    {
+      "q": "汽车怎么换机油",
+      "lang": "noneg",
+      "expect": null,
+      "rank": -1,
+      "lexical": "lexical_weak",
+      "top": [
+        "work-plan",
+        "advanced-web-research",
+        "wrap-up"
+      ]
+    },
+    {
+      "q": "Python 列表推导式怎么写",
+      "lang": "noneg",
+      "expect": null,
+      "rank": -1,
+      "lexical": "lexical_weak",
+      "top": [
+        "ai-gen",
+        "work-plan",
+        "ai-editing",
+        "writing",
+        "advanced-web-research",
+        "wrap-up"
+      ]
+    },
+    {
+      "q": "红烧肉的家常做法",
+      "lang": "noneg",
+      "expect": null,
+      "rank": -1,
+      "lexical": "lexical_weak",
+      "top": [
+        "wrap-up",
+        "ai-gen",
+        "advanced-web-research",
+        "work-plan",
+        "writing"
+      ]
+    },
+    {
+      "q": "马拉松比赛前怎么热身",
+      "lang": "noneg",
+      "expect": null,
+      "rank": -1,
+      "lexical": "lexical_weak",
+      "top": [
+        "work-plan",
+        "advanced-web-research"
+      ]
+    },
+    {
+      "q": "猫咪拉肚子怎么办",
+      "lang": "noneg",
+      "expect": null,
+      "rank": -1,
+      "lexical": "lexical_weak",
+      "top": [
+        "work-plan",
+        "advanced-web-research",
+        "ai-editing"
+      ]
+    },
+    {
+      "q": "Excel 数据透视表怎么用",
+      "lang": "noneg",
+      "expect": null,
+      "rank": -1,
+      "lexical": "lexical_strong",
+      "top": [
+        "advanced-web-research",
+        "work-plan",
+        "ai-gen",
+        "writing",
+        "ai-editing",
+        "wrap-up"
+      ]
+    }
+  ]
+}
