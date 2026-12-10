@@ -1,186 +1,221 @@
 #!/usr/bin/env node
 /**
- * 列出手册，帮 agent 挑对的用。零依赖、离线、纯 Node 内置模块。
+ * 列出手册候选，帮 agent 挑对的用。【Tier 3：目录快照 + 运行时合并私有 + BM25 候选卡片】
  *
- *   node scripts/list.mjs <任务描述/关键词>      按相关度返回 top-K 候选（默认 8）
- *   node scripts/list.mjs <关键词> --top 5       自定义返回条数（最多不超过实际有效）
- *   node scripts/list.mjs --all                  列全部（仅精简目录：标题 + id，不含正文）
- *   node scripts/list.mjs <关键词> --json        机器可读（含 retriever_version / schema_version / 命中原因）
+ *   node scripts/list.mjs <任务描述/关键词>       按相关度返回候选卡片（默认 top-20）
+ *   node scripts/list.mjs <关键词> --top 5       自定义返回条数
+ *   node scripts/list.mjs --all                  列全部（精简目录：标题 + id + 来源，不含正文）
+ *   node scripts/list.mjs --catalog              列「全量压缩目录」（id｜一行 when｜分类｜来源），低置信度兜底用
+ *   node scripts/list.mjs <关键词> --json        机器可读（含 retriever_version / schema_version / 词法状态 / coverage / margin）
+ *   node scripts/list.mjs --kind experience      列经验手册（按需读）
+ *   node scripts/list.mjs --parent <作业手册id>   列某本作业手册的附属经验手册
  *
- * 设计（见 docs/系统设计定稿说明.md 与 _维护/检索地基重构-计划.md）：
- *   1) 分段：中文→字符 bigram(主)+unigram(辅)；英文/数字→完整词项（不拆碎）；中英边界不切 n-gram。
- *   2) 字段加权 BM25（k1=1.2,b=0.75）：各字段独立算 BM25 再按权重合并（field-weighted BM25）。
- *   3) 精确短语加分（标题/关键词整串命中给高分，when 中、description 小）。
- *   4) 别名/同义词组做输入归一（口语→手册）。
- *   5) 永远 top-K，不 dump 全部；每个候选带「命中原因」；置信度用「最高分强度 + 一二名分差 + 是否强命中」三信号。
- * 真正的「哪本对口」仍由 agent 读这些候选的描述自己判断——检索负责找全，判断交给模型。
+ * 数据流（方案 §4.1，本机核实）：
+ *   ① 读「共享目录快照」generated/catalog.shared.json（随技能包发）——路径相对技能包根解析
+ *   ② 运行时扫描「私有目录」root/manuals（纯内存，不落盘、不缓存）
+ *   ③ 按稳定 id merge（同 id 私有覆盖共享；每条 path 指向最终生效的那份）
+ *   ④ 纯 JS BM25 打分 → top-K 候选卡片
+ *
+ * 无匹配要拆责任（方案 §4.2，决策 B）：
+ *   - 脚本只报「词法证据状态」lexical_strong / lexical_weak / no_lexical_match / ambiguous，
+ *     coverage（查询词权重覆盖率）、margin（top1/top2 相对差）只作诊断。
+ *   - 语义判断（match / weak / none）归调用方模型。
+ *   - 铁律：no_lexical_match ≠ no_relevant_manual；词法零命中不等于没有对口手册。
+ *
+ * 「重估触发」注记（方案 §7 / 决策 A）：现在不做 embedding / 独立服务 / MCP。只有真实评测证明
+ * 存在「持续、明显、且元数据/词法补不齐」的召回缺口时才重议；届时唯一真解是放宽离线
+ * （上查询侧编码器），不是把 BM25 调狠。
  */
+import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { readManuals, readManualsFrom, resolveLibraryDir, resolveRoot, toPosix } from "./lib.mjs";
+import {
+  RETRIEVER_VERSION,
+  SCHEMA_VERSION,
+  CATALOG_VERSION,
+  findCatalogPath,
+  manualFieldText,
+  readManuals,
+  readManualsFrom,
+  readSkillVersion,
+  resolveLibraryDir,
+  resolveRoot,
+  toPosix,
+} from "./lib.mjs";
+import { norm, tokenize, TYPE_WEIGHT, matchAliasGroups } from "./tokenize.mjs";
 
-export const RETRIEVER_VERSION = "2.0.0";
-export const SCHEMA_VERSION = "1.0.0";
+export { RETRIEVER_VERSION, SCHEMA_VERSION };
 
 // 可调的算法参数（集中放这里，方便以后用检索测试校准）
 const K1 = 1.2;
 const B = 0.75;
 const FIELD_WEIGHTS = { name: 5, title: 5, keywords: 4, when: 3.5, description: 2.5, category: 2, body: 1 };
-const TYPE_WEIGHT = { word: 1, bi: 1, uni: 0.35 }; // unigram 单字区分度弱，压权
 const ALIAS_FACTOR = 0.6;
-const ABS_MIN = 0.8; // 低于此视为无有效匹配
-const REL_FLOOR = 0.3; // 只保留离最高分不太远的候选
-const DEFAULT_TOP = 8;
+const ABS_MIN = 0.8; // 低于此视为词法信号很弱（只影响词法状态判定，不做硬切候选）
+const DEFAULT_TOP = 20;
 
-// 别名 / 同义词表：同一组里的词视为"同一类活"。可继续补。
-const ALIAS_GROUPS = [
-  ["剪辑", "剪片", "剪个片", "剪一条片子", "剪片子", "片子", "出片", "成片", "粗剪", "混剪", "卡点", "剪成"],
-  ["写作", "文案", "口播", "脚本", "短视频脚本", "旁白", "详情", "社媒", "文稿", "写稿", "改稿", "润色"],
-  ["生图", "生视频", "文生图", "图生图", "文生视频", "图生视频", "提示词", "反推", "出图", "冰箱贴", "文创", "包装", "设计稿", "产品设计"],
-  ["搜索", "搜一下", "搜一搜", "查找", "查一下", "查资料", "查询", "检索", "联网", "上网查", "核实", "查证", "求证", "验证", "调研", "打听"],
-  ["规划", "计划", "方案", "思路", "怎么做", "怎么干", "怎么安排", "拆解", "技术选型", "落地", "评估", "工作计划", "工作思路"],
-  ["你觉得呢", "你说呢", "你怎么看", "你的看法", "给个建议", "有什么建议"],
-];
-
-/* ---------------- 文本归一化与分段 ---------------- */
-const norm = (s) => {
-  const str = String(s ?? "");
-  return (str.normalize ? str.normalize("NFKC") : str).toLowerCase();
-};
-const CJK_RE = /[㐀-䶿一-鿿豈-﫿]/;
-const WORD_RE = /[a-z0-9]/;
-
-/** 把一段文本切成带类型的词项：[{term,type}]，type: 'bi'|'uni'|'word' */
-function tokenize(s) {
-  const chars = [...norm(s)];
-  const out = [];
-  let cjk = "";
-  let word = "";
-  const flushCjk = () => {
-    if (!cjk) return;
-    const cs = [...cjk];
-    for (const c of cs) out.push({ term: c, type: "uni" });
-    for (let i = 0; i + 1 < cs.length; i++) out.push({ term: cs[i] + cs[i + 1], type: "bi" });
-    cjk = "";
-  };
-  const flushWord = () => {
-    if (!word) return;
-    out.push({ term: word, type: "word" });
-    word = "";
-  };
-  for (const c of chars) {
-    if (CJK_RE.test(c)) {
-      flushWord();
-      cjk += c;
-    } else if (WORD_RE.test(c)) {
-      flushCjk();
-      word += c;
-    } else {
-      flushCjk();
-      flushWord();
-    }
-  }
-  flushCjk();
-  flushWord();
-  return out;
-}
-
-// 两串共有的不同字符数（用于别名口语触发）
-const charOverlap = (a, b) => {
-  const A = new Set([...a]);
-  const B = new Set([...b]);
-  let n = 0;
-  for (const c of A) if (B.has(c)) n++;
-  return n;
-};
-
-function matchAliasGroups(normQ) {
-  const groups = [];
-  if (!normQ) return groups;
-  for (const group of ALIAS_GROUPS) {
-    const hit = group.some((t) => {
-      const tl = norm(t);
-      if (normQ.includes(tl) || tl.includes(normQ)) return true;
-      const need = tl.length <= 2 ? tl.length : Math.max(3, Math.ceil(tl.length * 0.6));
-      return charOverlap(normQ, tl) >= need;
-    });
-    if (hit) groups.push(group);
-  }
-  return groups;
-}
-
-/* ---------------- 读手册并建小型内存索引 ---------------- */
 const skillDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const root = resolveRoot();
 const libDir = resolveLibraryDir(skillDir, root);
+const packagedLib = path.join(skillDir, "library");
+const libIsPackaged = !!libDir && path.resolve(libDir) === path.resolve(packagedLib);
+const warn = (s) => process.stderr.write(s + "\n");
 
-const priv = readManuals(root).filter((b) => !b.error).map((b) => ({ ...b, source: "私有", base: root }));
-const shared = libDir
-  ? readManualsFrom(libDir, libDir, { skipTopLevelFiles: true }).filter((b) => !b.error).map((b) => ({ ...b, source: "共享", base: libDir }))
-  : [];
-const all = [...priv, ...shared];
-// 经验手册（kind: experience）是作业手册的附属资源，默认不参与检索、不抢候选位；
-// 只由作业手册指路后按需读，或用 --kind experience / --parent <id> 显式取。
-const isExp = (b) => String(b.kind || "").toLowerCase() === "experience";
-const docs = all.filter((b) => !isExp(b));
+/* ======================= ①+② 装载共享 + 私有 ======================= */
+
+/** 把一本读出来的手册（readManuals* 形状）标准化成统一记录。 */
+function fromBook(b, { source, absPath }) {
+  return {
+    id: String(b.name || "").trim(),
+    name: String(b.name || "").trim(),
+    title: b.title || "",
+    description: String(b.description || ""),
+    keywords: Array.isArray(b.keywords) ? b.keywords : [],
+    when: String(b.when || ""),
+    category: b.category || "",
+    kind: b.kind || "",
+    parent: b.parent || "",
+    body: String(b.body || ""),
+    format: b.format || "manual",
+    source,
+    absPath,
+    dispPath: toPosix(absPath),
+  };
+}
+
+/** 从快照一条文档记录转成统一记录（路径相对技能包根 → 绝对）。 */
+function fromCatalogDoc(d) {
+  const absPath = path.join(skillDir, ...String(d.path || "").split("/"));
+  return {
+    id: String(d.id || d.name || "").trim(),
+    name: String(d.id || d.name || "").trim(),
+    title: d.title || "",
+    description: String(d.description || ""),
+    keywords: Array.isArray(d.keywords) ? d.keywords : [],
+    when: String(d.when || ""),
+    category: d.category || "",
+    kind: d.kind || "",
+    parent: d.parent || "",
+    body: String(d.body || ""),
+    format: "manual",
+    source: "共享",
+    absPath,
+    dispPath: toPosix(absPath),
+  };
+}
+
+/** 运行期对快照做「最小校验」（便宜、不重 hash）：JSON 能解析、版本兼容、documents 是数组、字段齐全。 */
+function minimalValidate(cat) {
+  if (!cat || typeof cat !== "object") return "快照不是对象";
+  if (cat.catalog_version !== CATALOG_VERSION) return `catalog_version 不兼容（${cat.catalog_version} ≠ ${CATALOG_VERSION}）`;
+  if (cat.retriever_version !== RETRIEVER_VERSION) return `retriever_version 不兼容（${cat.retriever_version} ≠ ${RETRIEVER_VERSION}）`;
+  if (cat.schema_version !== SCHEMA_VERSION) return `schema_version 不兼容（${cat.schema_version} ≠ ${SCHEMA_VERSION}）`;
+  const ver = readSkillVersion(skillDir);
+  if (ver && cat.skill_version && cat.skill_version !== ver) return `skill_version 不兼容（${cat.skill_version} ≠ ${ver}）`;
+  if (!Array.isArray(cat.documents)) return "documents 不是数组";
+  for (const d of cat.documents) {
+    if (!d || typeof d !== "object") return "documents 里有非对象条目";
+    for (const k of ["id", "name", "path", "keywords", "when", "description"]) if (!(k in d)) return `文档 ${d.id || "?"} 缺字段 ${k}`;
+  }
+  return ""; // 通过
+}
+
+/**
+ * 装载共享手册。返回 { docs, state, note }：
+ *   state: 'fresh' 用快照 | 'absent' 无快照回退扫描 | 'stale' 版本不符回退扫描 | 'invalid' 损坏回退扫描 | 'scan' 外部指定库直接扫描 | 'none' 无共享库
+ */
+function loadShared() {
+  if (!libDir) return { docs: [], state: "none", note: "" };
+  if (!libIsPackaged) {
+    // 外部指定共享库（如 AGENT_PLAYBOOK_LIBRARY）→ 直接扫，不信任快照（快照路径基于技能包根）
+    const books = readManualsFrom(libDir, libDir, { skipTopLevelFiles: true }).filter((b) => !b.error);
+    return { docs: books.map((b) => fromBook(b, { source: "共享", absPath: b.file })), state: "scan", note: "" };
+  }
+  const catalogPath = findCatalogPath(skillDir);
+  if (!catalogPath) {
+    const books = readManualsFrom(libDir, libDir, { skipTopLevelFiles: true }).filter((b) => !b.error);
+    return { docs: books.map((b) => fromBook(b, { source: "共享", absPath: b.file })), state: "absent", note: "没有共享目录快照，已回退实时扫描共享库" };
+  }
+  let cat;
+  try {
+    cat = JSON.parse(fs.readFileSync(catalogPath, "utf8"));
+  } catch (err) {
+    const books = readManualsFrom(libDir, libDir, { skipTopLevelFiles: true }).filter((b) => !b.error);
+    return { docs: books.map((b) => fromBook(b, { source: "共享", absPath: b.file })), state: "invalid", note: `共享目录快照损坏（${String(err.message).split("\n")[0]}），已回退实时扫描` };
+  }
+  const bad = minimalValidate(cat);
+  if (bad) {
+    const books = readManualsFrom(libDir, libDir, { skipTopLevelFiles: true }).filter((b) => !b.error);
+    const state = /不是数组|非对象|缺字段|不是对象/.test(bad) ? "invalid" : "stale";
+    return { docs: books.map((b) => fromBook(b, { source: "共享", absPath: b.file })), state, note: `共享目录快照不可用（${bad}），已回退实时扫描` };
+  }
+  return { docs: cat.documents.map(fromCatalogDoc), state: "fresh", note: "" };
+}
+
+const sharedLoad = loadShared();
+if (sharedLoad.note) warn(`[catalog:${sharedLoad.state}] ${sharedLoad.note}`);
+
+const privBooks = readManuals(root).filter((b) => !b.error);
+const privDocs = privBooks.map((b) => fromBook(b, { source: "私有", absPath: b.file }));
+
+/* ---------------- ③ 按稳定 id merge：私有覆盖共享 ---------------- */
+const byId = new Map();
+for (const d of sharedLoad.docs) if (d.id) byId.set(d.id.toLowerCase(), { ...d, overrodeShared: false });
+let privOverrides = 0;
+for (const d of privDocs) {
+  if (!d.id) continue;
+  const key = d.id.toLowerCase();
+  const prior = byId.get(key);
+  // 私有覆盖共享：path 指向私有那份（final 生效）
+  byId.set(key, { ...d, overrodeShared: !!(prior && prior.source === "共享") });
+  if (prior && prior.source === "共享") privOverrides++;
+}
+const all = [...byId.values()];
+
+const isExp = (d) => String(d.kind || "").toLowerCase() === "experience";
+const docs = all.filter((d) => !isExp(d));
 const exps = all.filter(isExp);
-// 目录计数只算作业手册（docs），经验手册单列
-const nPriv = docs.filter((b) => b.source === "私有").length;
-const nShared = docs.filter((b) => b.source === "共享").length;
+const nPriv = docs.filter((d) => d.source === "私有").length;
+const nShared = docs.filter((d) => d.source === "共享").length;
 
-const fieldText = (b) => ({
-  name: b.name || "",
-  title: b.title || "",
-  keywords: Array.isArray(b.keywords) ? b.keywords.join(" ") : b.keywords || "",
-  when: b.when || "",
-  description: b.description || "",
-  category: b.category || "",
-  body: b.body || "",
-});
-
-for (const b of docs) {
-  const ft = fieldText(b);
-  b.norm = {};
-  b.fields = {};
+/* ---------------- 建小型内存索引（BM25） ---------------- */
+for (const d of docs) {
+  const ft = manualFieldText(d);
+  d.norm = {};
+  d.fields = {};
   for (const f of Object.keys(FIELD_WEIGHTS)) {
     const toks = tokenize(ft[f]);
     const tf = new Map();
     for (const { term } of toks) tf.set(term, (tf.get(term) || 0) + 1);
-    b.fields[f] = { tf, len: toks.length };
-    b.norm[f] = norm(ft[f]).replace(/\s+/g, " ");
+    d.fields[f] = { tf, len: toks.length };
+    d.norm[f] = norm(ft[f]).replace(/\s+/g, " ");
   }
-  b.dispPath = b.source === "共享" && libDir ? `${toPosix(libDir)}/${b.rel}` : toPosix(path.relative(root, b.file));
 }
-// 经验手册不参与打分，只补路径，供 --kind / --parent / --all 用
-for (const b of exps) {
-  b.dispPath = b.source === "共享" && libDir ? `${toPosix(libDir)}/${b.rel}` : toPosix(path.relative(root, b.file));
-}
-
 const N = docs.length;
 const df = new Map();
-for (const b of docs) {
+for (const d of docs) {
   const seen = new Set();
-  for (const f of Object.keys(FIELD_WEIGHTS)) for (const term of b.fields[f].tf.keys()) seen.add(term);
+  for (const f of Object.keys(FIELD_WEIGHTS)) for (const term of d.fields[f].tf.keys()) seen.add(term);
   for (const term of seen) df.set(term, (df.get(term) || 0) + 1);
 }
 const idfOf = (term) => {
-  const d = df.get(term) || 0;
-  return Math.log(1 + (N - d + 0.5) / (d + 0.5));
+  const dfv = df.get(term) || 0;
+  return Math.log(1 + (N - dfv + 0.5) / (dfv + 0.5));
 };
-// 每个字段的平均长度（用于长度归一）
 const avgLen = {};
 for (const f of Object.keys(FIELD_WEIGHTS)) {
-  const total = docs.reduce((s, b) => s + b.fields[f].len, 0);
+  const total = docs.reduce((s, d) => s + d.fields[f].len, 0);
   avgLen[f] = total / Math.max(1, N);
 }
 
-/* ---------------- 检索 ---------------- */
+/* ======================= 参数解析 ======================= */
 function parseArgs(argv) {
-  const opts = { json: false, all: false, top: DEFAULT_TOP, words: [], kind: "", parent: "" };
+  const opts = { json: false, all: false, catalog: false, top: DEFAULT_TOP, words: [], kind: "", parent: "" };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === "--json") opts.json = true;
     else if (a === "--all") opts.all = true;
+    else if (a === "--catalog") opts.catalog = true;
     else if (a === "--top") { const n = parseInt(argv[++i], 10); if (Number.isFinite(n) && n > 0) opts.top = n; }
     else if (/^--top=/.test(a)) { const n = parseInt(a.slice(6), 10); if (Number.isFinite(n) && n > 0) opts.top = n; }
     else if (a === "--kind") opts.kind = String(argv[++i] || "").trim().toLowerCase();
@@ -196,24 +231,28 @@ const opts = parseArgs(process.argv.slice(2));
 const kwRaw = opts.words.join(" ").trim();
 const normQ = norm(kwRaw).replace(/\s+/g, " ");
 
+const fieldName = (f) => ({ name: "id", title: "标题", keywords: "关键词", when: "何时用", description: "说明", category: "分类", body: "正文" }[f] || f);
+
 function printUsage() {
-  console.log("用法：node scripts/list.mjs <任务描述或关键词>        （按相关度返回 top-K 候选）");
+  console.log("用法：node scripts/list.mjs <任务描述或关键词>        （返回 top-20 候选卡片，带词法状态 / coverage / margin）");
   console.log("      node scripts/list.mjs --all                     （列全部，仅精简目录）");
+  console.log("      node scripts/list.mjs --catalog                 （列全量压缩目录，低置信度兜底用）");
   console.log("      node scripts/list.mjs <关键词> --top 5 --json    （机器可读）");
   console.log("      node scripts/list.mjs --kind experience         （列经验手册，按需读）");
   console.log("      node scripts/list.mjs --parent <作业手册id>      （列某本作业手册的附属经验）");
-  console.log(`现有手册：私有 ${nPriv} 本 · 共享 ${nShared} 本` + (exps.length ? `（其中经验手册 ${exps.length} 本，默认不进检索）` : ""));
+  const catState = { fresh: "共享快照", absent: "共享实时扫描", stale: "共享实时扫描", invalid: "共享实时扫描", scan: "外部共享库", none: "无共享库" }[sharedLoad.state] || sharedLoad.state;
+  console.log(`现有手册：私有 ${nPriv} 本 · 共享 ${nShared} 本（${catState}）` + (exps.length ? `（另经验手册 ${exps.length} 本，默认不进检索）` : ""));
 }
 
-// --kind experience / --parent <id>：显式取经验手册（默认检索不返回它们）
+/* ======================= 经验手册：显式取 ======================= */
 const wantExp = opts.kind === "experience" || !!opts.parent;
 if (wantExp) {
   const list = exps
-    .filter((b) => (opts.parent ? String(b.parent || "").toLowerCase() === opts.parent.toLowerCase() : true))
-    .filter((b) => (kwRaw ? norm(b.title + " " + b.description + " " + b.body).includes(normQ) : true));
+    .filter((d) => (opts.parent ? String(d.parent || "").toLowerCase() === opts.parent.toLowerCase() : true))
+    .filter((d) => (kwRaw ? norm(d.title + " " + d.description + " " + d.body).includes(normQ) : true));
   if (opts.json) {
-    console.log(JSON.stringify({ retriever_version: RETRIEVER_VERSION, schema_version: SCHEMA_VERSION, mode: "experience",
-      count: list.length, candidates: list.map((b) => ({ id: b.name, title: b.title, parent: b.parent, source: b.source, path: b.dispPath })) }, null, 2));
+    console.log(JSON.stringify({ retriever_version: RETRIEVER_VERSION, schema_version: SCHEMA_VERSION, mode: "experience", catalog_state: sharedLoad.state,
+      count: list.length, candidates: list.map((d) => ({ id: d.id, title: d.title, parent: d.parent, source: d.source, path: d.dispPath })) }, null, 2));
     process.exit(0);
   }
   if (!list.length) {
@@ -221,23 +260,47 @@ if (wantExp) {
     process.exit(0);
   }
   console.log("（经验手册：可复用的结构 / 样例，不是做法与验收；按需读）");
-  for (const b of list) console.log(`- ${b.title}  [${b.name}]（${b.source}${b.parent ? ` · 附属 ${b.parent}` : ""}）\n  ${b.description}\n  ${b.dispPath}`);
+  for (const d of list) console.log(`- ${d.title}  [${d.id}]（${d.source}${d.parent ? ` · 附属 ${d.parent}` : ""}）\n  ${d.description}\n  ${d.dispPath}`);
   process.exit(0);
 }
 
-// --all：精简目录（只有标题 + id + 来源，不 dump 正文）
+/* ======================= --catalog：全量压缩目录（低置信度兜底） ======================= */
+const oneLine = (s, n = 60) => {
+  const t = String(s || "").replace(/\s+/g, " ").trim();
+  return t.length > n ? t.slice(0, n - 1) + "…" : t;
+};
+if (opts.catalog) {
+  if (opts.json) {
+    console.log(JSON.stringify({ retriever_version: RETRIEVER_VERSION, schema_version: SCHEMA_VERSION, mode: "catalog", catalog_state: sharedLoad.state,
+      count: docs.length,
+      candidates: docs.map((d) => ({ id: d.id, when: oneLine(d.when, 80), category: d.category, source: d.source, path: d.dispPath })),
+      experience: exps.map((d) => ({ id: d.id, when: oneLine(d.when, 80), parent: d.parent, source: d.source })) }, null, 2));
+    process.exit(0);
+  }
+  console.log("（--catalog：全量压缩目录，帮你低置信度时看全貌；挑中某本再读全文）");
+  for (const d of docs) console.log(`- ${d.id}｜${oneLine(d.when || d.description, 60)}｜${d.category || "-"}｜${d.source}`);
+  if (exps.length) {
+    console.log("\n（经验手册：附属资源，不进常规检索）");
+    for (const d of exps) console.log(`- ${d.id}｜${oneLine(d.when || d.description, 60)}｜附属 ${d.parent || "-"}｜${d.source}`);
+  }
+  console.log(`\n共 ${docs.length} 本（私有 ${nPriv} · 共享 ${nShared}）` + (exps.length ? ` · 经验手册另 ${exps.length} 本` : ""));
+  process.exit(0);
+}
+
+/* ======================= --all：精简目录 ======================= */
 if (opts.all && !kwRaw) {
   if (opts.json) {
-    console.log(JSON.stringify({ retriever_version: RETRIEVER_VERSION, schema_version: SCHEMA_VERSION, mode: "index", count: docs.length,
-      candidates: docs.map((b) => ({ id: b.name, title: b.title, source: b.source, path: b.dispPath })),
-      experience: exps.map((b) => ({ id: b.name, title: b.title, parent: b.parent, source: b.source, path: b.dispPath })) }, null, 2));
+    console.log(JSON.stringify({ retriever_version: RETRIEVER_VERSION, schema_version: SCHEMA_VERSION, mode: "index", catalog_state: sharedLoad.state,
+      count: docs.length,
+      candidates: docs.map((d) => ({ id: d.id, title: d.title, source: d.source, path: d.dispPath })),
+      experience: exps.map((d) => ({ id: d.id, title: d.title, parent: d.parent, source: d.source, path: d.dispPath })) }, null, 2));
     process.exit(0);
   }
   console.log("（--all：全部手册精简目录；挑中某本再看全文）");
-  for (const b of docs) console.log(`- ${b.title}  [${b.name}]（${b.source}）`);
+  for (const d of docs) console.log(`- ${d.title}  [${d.id}]（${d.source}）`);
   if (exps.length) {
     console.log("\n（经验手册：附属资源，不进常规检索；作业手册里会指路，也可 --kind experience 看）");
-    for (const b of exps) console.log(`- ${b.title}  [${b.name}]（${b.source}${b.parent ? ` · 附属 ${b.parent}` : ""}）`);
+    for (const d of exps) console.log(`- ${d.title}  [${d.id}]（${d.source}${d.parent ? ` · 附属 ${d.parent}` : ""}）`);
   }
   console.log(`\n共 ${docs.length} 本（私有 ${nPriv} · 共享 ${nShared}）` + (exps.length ? ` · 经验手册另 ${exps.length} 本` : ""));
   process.exit(0);
@@ -248,8 +311,9 @@ if (!kwRaw) {
   process.exit(0);
 }
 
+/* ======================= BM25 打分 ======================= */
 // 查询词项权重表：原始查询 token + 别名扩展 token（别名降权）
-const qmap = new Map(); // term -> weight
+const qmap = new Map();
 for (const { term, type } of tokenize(normQ)) qmap.set(term, (qmap.get(term) || 0) + (TYPE_WEIGHT[type] || 1));
 for (const group of matchAliasGroups(normQ)) {
   for (const alias of group) {
@@ -259,23 +323,23 @@ for (const group of matchAliasGroups(normQ)) {
     }
   }
 }
+const totalQWeight = [...qmap.values()].reduce((s, w) => s + w, 0) || 1;
 
-function scoreDoc(b) {
+function scoreDoc(d) {
   let total = 0;
   const reasons = [];
   const matchedFields = [];
-  // 字段加权 BM25
+  const hitTerms = new Set();
   for (const f of Object.keys(FIELD_WEIGHTS)) {
-    const { tf, len } = b.fields[f];
+    const { tf, len } = d.fields[f];
     let fs = 0;
-    const hits = [];
     for (const [term, qw] of qmap) {
       const tfv = tf.get(term) || 0;
       if (!tfv) continue;
       const idf = idfOf(term);
       if (idf <= 0) continue;
       fs += qw * idf * (tfv * (K1 + 1)) / (tfv + K1 * (1 - B + (B * len) / (avgLen[f] || 1)));
-      if (TYPE_WEIGHT.word || true) hits.push(term);
+      hitTerms.add(term);
     }
     if (fs > 0) {
       total += FIELD_WEIGHTS[f] * fs;
@@ -286,67 +350,98 @@ function scoreDoc(b) {
   const exact = [];
   let bonus = 0;
   if (normQ.length >= 2) {
-    if (b.norm.title && b.norm.title.includes(normQ)) { bonus += 10; exact.push("标题整串"); }
-    if (b.norm.keywords) {
-      for (const kw of (Array.isArray(b.keywords) ? b.keywords : String(b.keywords || "").split(/[,，、;；|]/))) {
+    if (d.norm.title && d.norm.title.includes(normQ)) { bonus += 10; exact.push("标题整串"); }
+    if (d.norm.keywords) {
+      for (const kw of (Array.isArray(d.keywords) ? d.keywords : String(d.keywords || "").split(/[,，、;；|]/))) {
         const nk = norm(kw).trim();
-        if (nk.length >= 2 && (b.norm.keywords.includes(nk) && (normQ.includes(nk) || nk.includes(normQ)))) { bonus += 9; exact.push(`关键词「${kw.trim()}」`); break; }
+        if (nk.length >= 2 && (d.norm.keywords.includes(nk) && (normQ.includes(nk) || nk.includes(normQ)))) { bonus += 9; exact.push(`关键词「${kw.trim()}」`); break; }
       }
     }
-    if (b.norm.when && b.norm.when.includes(normQ)) { bonus += 4; exact.push("场景整串"); }
-    if (b.norm.description && b.norm.description.includes(normQ)) { bonus += 2; exact.push("说明整串"); }
+    if (d.norm.when && d.norm.when.includes(normQ)) { bonus += 4; exact.push("场景整串"); }
+    if (d.norm.description && d.norm.description.includes(normQ)) { bonus += 2; exact.push("说明整串"); }
   }
   total += bonus;
-  // 命中原因（人类可读）
-  if (matchedFields.length) reasons.push("字段命中：" + matchedFields.map((f) => fieldName(f)).join("、"));
+  if (matchedFields.length) reasons.push("字段命中：" + matchedFields.map(fieldName).join("、"));
   if (exact.length) reasons.push("精确：" + [...new Set(exact)].join("、"));
-  return { score: total, reasons, strong: exact.length > 0, matchedFields };
+  // coverage：doc 覆盖了多少查询词权重（诊断，不作概率）
+  let covered = 0;
+  for (const t of hitTerms) covered += qmap.get(t) || 0;
+  const coverage = Math.min(1, covered / totalQWeight);
+  return { score: total, reasons, strong: exact.length > 0, matchedFields, coverage };
 }
-
-const fieldName = (f) => ({ name: "id", title: "标题", keywords: "关键词", when: "何时用", description: "说明", category: "分类", body: "正文" }[f] || f);
 
 const scored = docs
-  .map((b) => ({ b, ...scoreDoc(b) }))
-  .filter((x) => x.score > 0)
-  .sort((a, b) => b.score - a.score || String(a.b.title).localeCompare(String(b.b.title)));
+  .map((d) => ({ d, ...scoreDoc(d) }))
+  .filter((x) => x.score >= ABS_MIN) // 绝对噪声地板：丢掉纯属巧合的极小分，真命中通常是几十到几百
+  .sort((a, b) => b.score - a.score || String(a.d.title).localeCompare(String(b.d.title)));
 
-let top1 = scored.length ? scored[0].score : 0;
-let top2 = scored.length > 1 ? scored[1].score : 0;
-const floor = Math.max(ABS_MIN, top1 * REL_FLOOR);
-let kept = scored.filter((x) => x.score >= floor).slice(0, opts.top);
+const top1 = scored.length ? scored[0].score : 0;
+const top2 = scored.length > 1 ? scored[1].score : 0;
+const margin = top2 > 0 ? (top1 - top2) / top1 : (top1 > 0 ? 1 : 0);
+const topCoverage = scored.length ? scored[0].coverage : 0;
+// 不按 REL_FLOOR 硬切（保召回）；只截到 top-K（默认 20）
+const kept = scored.slice(0, opts.top);
 
-function classify() {
-  if (!kept.length) return "无";
-  const gap = top2 > 0 ? (top1 - top2) / top1 : 1;
-  const strong = kept[0].strong;
-  if (strong && top1 >= 6) return "高";
-  if (top1 >= 6 || (strong && gap > 0.2)) return "中";
-  return "低";
+/** 整体词法状态（只报证据，不替模型做语义判定）。 */
+function lexicalState() {
+  if (!kept.length) return "no_lexical_match";
+  if (top1 < ABS_MIN) return "no_lexical_match";
+  if (topCoverage < 0.34) return "lexical_weak";
+  if (margin < 0.12 && kept.length >= 2) return "ambiguous";
+  return "lexical_strong";
 }
-const CONF = classify();
-const CONF_LABEL = { "高": "高（很可能对口）", "中": "中（可能对口，读描述确认）", "低": "低（不太确定，读描述判断）", "无": "无" }[CONF];
+const LEX = lexicalState();
+const LEX_LABEL = {
+  lexical_strong: "词法强命中（候选很可能对口，读描述确认）",
+  lexical_weak: "词法弱命中（部分重合，务必读描述/看目录判断）",
+  no_lexical_match: "词法没命中（≠ 没有对口手册，看 --catalog 或换说法）",
+  ambiguous: "词法命中但候选接近（多本都像，读描述区分）",
+}[LEX];
+
+/** 单卡词法标签（相对 top1 的位置，诊断用）。 */
+const cardLexical = (x) => {
+  if (LEX === "no_lexical_match") return "no_lexical_match";
+  if (x.score >= top1 * 0.75) return "lexical_strong";
+  if (x.score >= top1 * 0.4) return "lexical_weak";
+  return "lexical_weak";
+};
 
 if (opts.json) {
   console.log(JSON.stringify({
     retriever_version: RETRIEVER_VERSION, schema_version: SCHEMA_VERSION,
-    query: kwRaw, mode: "search", confidence: CONF, count: kept.length,
-    candidates: kept.map((x) => ({ id: x.b.name, name: x.b.name, title: x.b.title, source: x.b.source, path: x.b.dispPath, score: Number(x.score.toFixed(2)), reasons: x.reasons })),
+    query: kwRaw, mode: "search", catalog_state: sharedLoad.state,
+    lexical: LEX, lexical_label: LEX_LABEL,
+    coverage: Number(topCoverage.toFixed(3)), margin: Number(margin.toFixed(3)),
+    count: kept.length,
+    candidates: kept.map((x) => ({
+      id: x.d.id, name: x.d.name, title: x.d.title, source: x.d.source, path: x.d.dispPath,
+      when: oneLine(x.d.when || x.d.description, 100),
+      score: Number(x.score.toFixed(2)),
+      lexical: cardLexical(x),
+      coverage: Number(x.coverage.toFixed(3)),
+      margin: Number(margin.toFixed(3)),
+      matchedFields: x.matchedFields.map(fieldName),
+      reasons: x.reasons,
+      overrodeShared: !!x.d.overrodeShared,
+    })),
   }, null, 2));
   process.exit(0);
 }
 
 if (!kept.length) {
-  console.log(`没有匹配「${kwRaw}」的手册。换个说法再试，或用 --all 看全部精简目录。`);
+  console.log(`检索「${kwRaw}」：${LEX_LABEL}`);
+  console.log("⚠️ 词法没命中 ≠ 没有对口手册：用 `--catalog` 看全量压缩目录、或 `--all` 看精简目录，换个说法再试。");
   console.log(`（共 ${docs.length} 本：私有 ${nPriv} · 共享 ${nShared}）`);
   process.exit(0);
 }
 
-console.log(`检索「${kwRaw}」→ top ${kept.length}｜置信度：${CONF_LABEL}`);
+console.log(`检索「${kwRaw}」→ 候选 ${kept.length} 条｜词法：${LEX_LABEL}｜coverage=${topCoverage.toFixed(2)} · margin=${margin.toFixed(2)}`);
 for (const x of kept) {
-  const legacy = x.b.format === "legacy" ? " · 旧格式 SKILL.md" : "";
-  console.log(`- ${x.b.title}  [${x.b.name}]（${x.b.source}${legacy}）  score=${x.score.toFixed(1)}`);
-  console.log(`  ${x.b.description}`);
-  if (x.reasons.length) console.log(`  命中原因：${x.reasons.join("；")}`);
-  console.log(`  ${x.b.dispPath}`);
+  const legacy = x.d.format === "legacy" ? " · 旧格式 SKILL.md" : "";
+  const ov = x.d.overrodeShared ? " · 私有覆盖共享同名" : "";
+  console.log(`- ${x.d.title}  [${x.d.id}]（${x.d.source}${legacy}${ov}）  score=${x.score.toFixed(1)}｜${cardLexical(x)}｜coverage=${x.coverage.toFixed(2)}`);
+  console.log(`  ${oneLine(x.d.when || x.d.description, 120)}`);
+  if (x.reasons.length) console.log(`  命中：${x.reasons.join("；")}`);
+  console.log(`  ${x.d.dispPath}`);
 }
-console.log(`\n共 ${docs.length} 本（私有 ${nPriv} · 共享 ${nShared}）· 按相关度排序` + (exps.length ? ` · 经验手册另 ${exps.length} 本（--kind experience 看）` : ""));
+console.log(`\n共 ${docs.length} 本（私有 ${nPriv} · 共享 ${nShared}）· 按相关度排序` + (exps.length ? ` · 经验手册另 ${exps.length} 本（--kind experience 看）` : "") + `｜共享快照：${sharedLoad.state}`);

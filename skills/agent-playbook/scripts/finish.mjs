@@ -26,6 +26,25 @@ try {
   process.exit(1);
 }
 
+// 收尾时重建「共享目录快照」（一个动作，不建服务）。
+// 只在共享库就是随技能包发的那份时做——外部指定库（AGENT_PLAYBOOK_LIBRARY）或没有共享库时不动。
+let catalogRan = false;
+{
+  const libDir = resolveLibraryDir(skillDir, root);
+  const packagedLib = path.join(skillDir, "library");
+  const libIsPackaged = !!libDir && path.resolve(libDir) === path.resolve(packagedLib);
+  if (libIsPackaged) {
+    catalogRan = true;
+    try {
+      run("build-catalog.mjs");
+    } catch (err) {
+      console.error(`共享目录快照重建失败：${String(err.message).split("\n")[0]}`);
+      // 不直接退出，交给 check.mjs 把问题报出来
+    }
+  }
+}
+void catalogRan;
+
 let failed = false;
 try {
   run("check.mjs");

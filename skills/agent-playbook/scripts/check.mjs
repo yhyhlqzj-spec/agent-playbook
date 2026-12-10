@@ -11,7 +11,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { NAME_RE, REF_RE, readManuals, readManualsFrom, resolveLibraryDir, resolveRoot, skillVersion, toPosix } from "./lib.mjs";
+import { NAME_RE, REF_RE, assessBilingual, findCatalogPath, readManuals, readManualsFrom, resolveLibraryDir, resolveRoot, skillVersion, toPosix } from "./lib.mjs";
+import { checkSnapshotConsistency } from "./build-catalog.mjs";
 
 const root = resolveRoot();
 const fix = process.argv.includes("--fix");
@@ -25,6 +26,8 @@ const isExp = (b) => String(b.kind || "").toLowerCase() === "experience";
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const skillDir = path.resolve(scriptDir, "..");
 const libDir = resolveLibraryDir(skillDir, root);
+const packagedLib = path.join(skillDir, "library");
+const libIsPackaged = !!libDir && path.resolve(libDir) === path.resolve(packagedLib);
 /** 共享手册库：只读、不校验内容（由 PR 审核把关），只用来统计和提示同名 */
 const shared = libDir ? readManualsFrom(libDir, libDir, { skipTopLevelFiles: true }).filter((b) => !b.error) : [];
 /** 打印一条能直接粘去跑的脚本命令（相对当前目录，带空格时加引号） */
@@ -66,6 +69,12 @@ for (const book of books) {
   else if (description.includes("【") || /TODO/.test(description))
     notes.push(`${rel}：description 还是占位文字，建议写清场景、用户会怎么说（不卡交付）`);
   else if (description.length < 10) notes.push(`${rel}：description 太短，机器可能匹配不上`);
+
+  // 双语 lint（决策 C）：私有手册只警告，不卡交付；经验手册豁免
+  if (!isExp(book)) {
+    const bi = assessBilingual(book);
+    if (!bi.ok) for (const p of bi.problems) notes.push(`${rel}：${p}（私有手册只警告；建议补中英双语 keywords + 任务情境 when）`);
+  }
 
   // 经验手册：附属资源，轻检查（parent 在、被附属的作业手册存在），不查做法/验收/体量
   if (isExp(book)) {
@@ -126,6 +135,24 @@ if (shared.length) {
       notes.push(`${book.rel}：与共享手册同名（${toPosix(path.join(libDir, hit.rel))}）——用私有这本，共享版作参考；需要时把共享的更新并进私有`);
     }
   }
+}
+
+// 双语 lint：只对「随技能包发的那份共享库」强制（决策 C）；外部指定的共享库（测试/自定义）不强制，避免误伤
+if (libIsPackaged) {
+  for (const s of shared) {
+    if (isExp(s)) continue;
+    const bi = assessBilingual(s);
+    if (!bi.ok) for (const p of bi.problems) problems.push(`共享手册 ${s.rel}：${p}（共享库强制中英双语 keywords + 任务情境 when）`);
+  }
+}
+
+// 共享目录快照一致性（fresh / stale / invalid）：只查不自动改；过期/损坏提示重建 build-catalog
+if (libIsPackaged) {
+  const catalogPath = findCatalogPath(skillDir);
+  const res = checkSnapshotConsistency({ skillDir, libDir, catalogPath });
+  if (res.state === "stale") problems.push(`共享目录快照已过期（${res.problems.slice(0, 3).join("；")}）——跑 ${cmd("build-catalog.mjs")} 重建`);
+  else if (res.state === "invalid") problems.push(`共享目录快照损坏/版本不符（${res.problems.slice(0, 3).join("；")}）——跑 ${cmd("build-catalog.mjs")} 重建`);
+  else if (res.state === "absent") notes.push(`没有共享目录快照，跑 ${cmd("build-catalog.mjs")} 生成（检索会回退实时扫描共享库）`);
 }
 
 // 看板是否过期（--fix 时重建；修好了就不再算问题）
