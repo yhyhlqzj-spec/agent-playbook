@@ -1,6 +1,6 @@
 {
   "name": "agent-playbook",
-  "version": "0.24.0",
+  "version": "0.24.1",
   "updated": "2026-12-10",
-  "notes": "检索直接 Tier 3：构建期生成共享目录快照 generated/catalog.shared.json（build-catalog.mjs），list.mjs 改为「读共享快照 + 运行时扫描私有 + 按稳定 id merge（私有覆盖共享，path 指向最终生效那份）→ 纯 JS BM25 → top-20 候选卡片」，每卡带词法状态/coverage/margin；分词抽到 tokenize.mjs 构建与查询共用。快照运行期最小校验 + fresh/stale/invalid 三态（stale/invalid 回退实时扫描并告警，不静默空库、不做运行时重 hash）。check.mjs 加中英双语 keywords+when lint（共享强制 error / 私有仅警告）与快照一致性检查；finish.mjs 收尾自动重建快照。6 本共享手册补英文 keywords（修英文查询零命中最便宜的杠杆）。纯 Node 零依赖离线不变。"
+  "notes": "v0.24.1：《工作计划》把「用《高级联网搜索》跟高级模型讨论」明确为 ①出初步方案 / ③汇合定稿 的必经信息收集环节——即使已有本机实测结果、或旧作业 / 旧经验 / 官方文档可参考，也要走一轮高级搜索补足、拓广信息；实测 / 旧资料只作补充与校验，不能替代搜索。《高级联网搜索》同步补一句同口径（有实测/旧资料也要搜，用于补足与拓广、不只填空）。检索机制同 v0.24.0（直接 Tier 3：共享目录快照 + 私有运行时合并 + top-20 候选卡片；纯 Node 零依赖离线）。"
 }
