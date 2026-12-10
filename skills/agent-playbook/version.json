@@ -1,6 +1,6 @@
 {
   "name": "agent-playbook",
-  "version": "0.26.1",
+  "version": "0.27.0",
   "updated": "2026-12-10",
-  "notes": "v0.26.1（仅修 CI 测试的跨平台 env）：冒烟测试里 magpie 安装那组用例只设了 USERPROFILE，而 lib.mjs 用 os.homedir() 定位家目录——POSIX 读 $HOME、Windows 读 USERPROFILE，所以 ubuntu × node 18/20/22 三组 CI 一直红。改为两个都设成同一个测试家目录，Windows 行为不变。产品逻辑与手册内容零改动。"
+  "notes": "v0.27.0（内容更新）：《AI剪辑》主手册重制为 8 节 HOW（基础合格定义、五条硬规矩、技术自检与创作终审分开、合规门禁），新增附属经验手册 ai-editing-exp（G01–G09 + 信息流广告短视频1/直播录屏粗剪/口播成片/混剪卡点四类预设）；补手册路由规则——AI剪辑显式调用《写作》，工作计划显式调用《高级联网搜索》，已有对口手册优先、不另起一套。smoke 册数同步 9/2→10/3，产品脚本逻辑零改动。"
 }
