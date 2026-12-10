@@ -1,6 +1,6 @@
 {
   "name": "agent-playbook",
-  "version": "0.26.0",
+  "version": "0.26.1",
   "updated": "2026-12-10",
-  "notes": "v0.26.0（新增《视频切分》手册组 + 按 v0.25.0 新设计对齐现有共享手册）：① 新增共享手册《视频切分》video-cut（HOW：ffmpeg 场景检测切点 / 帧精确重编码切割 / 机器校验段数与帧数全覆盖无串帧 / 原素材目录新建文件夹只放切片）＋附属经验手册 video-cut-exp（PATTERN·书本目录两层：G01 阈值判据 / G02 重编码 vs -c copy 取舍 / G03 机器校验口径；P01 软过渡补刀；类型预设按需沉淀）。判定为独立成册（素材准备阶段、ffmpeg 工具链、机器可判验收），在《AI剪辑》「何时不用」加指路。② 按 v0.25.0 内容定义（HOW/PATTERN/MEMORY/TOOL/ONE-OFF）逐本对齐现有共享手册：AI生成已试点不动、AI剪辑加指路、写作/工作计划/高级联网搜索纯流程不拆、收尾与回流经验手册回流口径改为「书本目录两层」、library/README 同步；写作的文学结构维持留记忆 writing-craft（不单独建 exp）。③ 主手册不写会变的具体参数（阈值 0.15 移入 exp G01），经验手册不留「待补」空壳。"
+  "notes": "v0.26.1（仅修 CI 测试的跨平台 env）：冒烟测试里 magpie 安装那组用例只设了 USERPROFILE，而 lib.mjs 用 os.homedir() 定位家目录——POSIX 读 $HOME、Windows 读 USERPROFILE，所以 ubuntu × node 18/20/22 三组 CI 一直红。改为两个都设成同一个测试家目录，Windows 行为不变。产品逻辑与手册内容零改动。"
 }
