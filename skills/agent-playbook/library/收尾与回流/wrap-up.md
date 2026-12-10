@@ -1,10 +1,10 @@
 ---
 name: wrap-up
 description: 把一段活收干净：方法 / 验收变了就改手册；坑、报错、参数、实测不进手册；工具写成可替换的参考；共享手册先复制到私有再改或反馈维护者。改完跑 finish 并说清改了哪几本。用户提了才做，别每轮跑。
-keywords: 固化, 收尾, 收个尾, 收收尾, 收拾一下, 整理手册, 回流, 沉淀, 沉淀一下, 归档, 总结这次, 总结一下, 收尾一下, 整理一下, 更新手册, 经验沉淀, 收干净
+keywords: 固化, 收尾, 收个尾, 收收尾, 收拾一下, 整理手册, 回流, 沉淀, 沉淀一下, 归档, 总结这次, 总结一下, 收尾一下, 整理一下, 更新手册, 经验沉淀, 收干净, wrap up, finalize, retrospective, consolidate, tidy manuals, update manuals, summary, knowledge capture, archive
 when: 一段活做完、想把可复用的方法沉淀下来时；用户说「固化 / 收尾 / 整理手册 / 回流 / 沉淀 / 总结这次」时。
 category: 工作方法
-updated: 2026-12-09
+updated: 2026-12-10
 ---
 
 # 收尾与回流 · 作业手册

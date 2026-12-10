@@ -1,10 +1,10 @@
 ---
 name: ai-gen
 description: 产出 AI 生成类成果：屏幕内容（文生图 / 图生图 / 文生视频 / 图生视频的提示词）和实体产品设计稿（冰箱贴 / 文创 / 包装 / 周边，交工厂）。能写提示词、改提示词、从参考图反推提示词，也能直接给产品设计稿。
-keywords: 生图, 生视频, 文生图, 图生图, 文生视频, 图生视频, 提示词, 反推, 出图, 冰箱贴, 文创, 包装, 周边, 产品设计, 设计稿
+keywords: 生图, 生视频, 文生图, 图生图, 文生视频, 图生视频, 提示词, 反推, 出图, 冰箱贴, 文创, 包装, 周边, 产品设计, 设计稿, image generation, text to image, image to image, text to video, image to video, prompt, product design, sticker, packaging
 when: 要写或改生图/生视频的提示词、从图片反推提示词，或做冰箱贴 / 文创 / 包装 / 周边这类实体产品设计稿时。
 category: AI生成
-updated: 2026-12-07
+updated: 2026-12-10
 ---
 
 # AI生成 · 作业手册

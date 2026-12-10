@@ -1,10 +1,10 @@
 ---
 name: ai-editing
 description: 把已有素材剪成一条能发布的片子，覆盖信息流广告、直播录屏粗剪、口播成片、混剪卡点等类型。流程：出文案 → 配音 → 剪辑（画面/字幕/音效/包装/BGM）→ 用户在 OpenFilm 里审核 → 按需导出。OpenFilm 是核心软件，优先用其官方能力与相关 skill。
-keywords: 剪辑, 剪片, 剪个片, 剪片子, 出片, 成片, 粗剪, 混剪, 卡点, 信息流广告, 直播录屏, 口播成片, 加字幕, 导出, 配音
+keywords: 剪辑, 剪片, 剪个片, 剪片子, 出片, 成片, 粗剪, 混剪, 卡点, 信息流广告, 直播录屏, 口播成片, 加字幕, 导出, 配音, video editing, video edit, edit video, montage, short video, subtitle, voiceover, export video, feed ad
 when: 用户手里有素材、要剪成一条能发布的视频时——信息流广告、直播录屏粗剪、口播成片、混剪卡点，或要加字幕、配音、包装、导出成片。
 category: 视频制作
-updated: 2026-12-07
+updated: 2026-12-10
 ---
 
 # AI剪辑 · 作业手册
