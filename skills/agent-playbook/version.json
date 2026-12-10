@@ -1,6 +1,6 @@
 {
   "name": "agent-playbook",
-  "version": "0.23.3",
+  "version": "0.24.0",
   "updated": "2026-12-10",
-  "notes": "手册发现规则改为「先看目录、再决定要不要检索」：手册少时先 `list.mjs --all --json` 拿全部路径、读 frontmatter 按任务意图判断，带词检索只用于手册多或缩范围；带词检索无命中不等于没有对口手册。6 本共享手册的 description/when 改写为「能做什么 / 什么任务情境用」，不再写主题；模板与 docs/手册格式同步。无脚本行为变化；冒烟 65、retrieval 23、check 正常；18 题对照实验：仅检索 16/18（英文 2 条零命中）、读全部元数据 18/18、两者组合 18/18 → 取更简单的读目录方案。"
+  "notes": "检索直接 Tier 3：构建期生成共享目录快照 generated/catalog.shared.json（build-catalog.mjs），list.mjs 改为「读共享快照 + 运行时扫描私有 + 按稳定 id merge（私有覆盖共享，path 指向最终生效那份）→ 纯 JS BM25 → top-20 候选卡片」，每卡带词法状态/coverage/margin；分词抽到 tokenize.mjs 构建与查询共用。快照运行期最小校验 + fresh/stale/invalid 三态（stale/invalid 回退实时扫描并告警，不静默空库、不做运行时重 hash）。check.mjs 加中英双语 keywords+when lint（共享强制 error / 私有仅警告）与快照一致性检查；finish.mjs 收尾自动重建快照。6 本共享手册补英文 keywords（修英文查询零命中最便宜的杠杆）。纯 Node 零依赖离线不变。"
 }

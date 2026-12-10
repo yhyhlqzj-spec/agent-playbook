@@ -1,0 +1,105 @@
+/**
+ * 分词与别名归一：构建期（build-catalog.mjs）和查询期（list.mjs）共用同一套，避免两处漂移。
+ *
+ * 纯 Node、零依赖、离线。只依赖 Node 内置能力。
+ *
+ * 设计（沿用 v2.0.0 检索的做法，抽出来防不一致）：
+ *   1) 中文 → 字符 bigram（主，区分度好）+ unigram（辅，压权），中英边界不切 n-gram。
+ *   2) 英文 / 数字 → 完整词项（不拆碎成字母）。
+ *   3) 别名 / 同义词组做输入归一（口语 → 手册），见 ALIAS_GROUPS。
+ *
+ * 「重估触发」注记（方案 §7 / 决策 A）：现在不做 embedding / 独立服务 / MCP。
+ * 只有真实评测证明存在「持续、明显、且元数据/词法补不齐」的召回缺口时才重议；
+ * 届时唯一真解是放宽离线（上查询侧编码器），而不是把 BM25 调狠。
+ */
+
+/** 全角/兼容字符归一 + 小写。 */
+export const norm = (s) => {
+  const str = String(s ?? "");
+  return (str.normalize ? str.normalize("NFKC") : str).toLowerCase();
+};
+
+export const CJK_RE = /[㐀-䶿一-鿿豈-﫿]/;
+export const WORD_RE = /[a-z0-9]/;
+
+// unigram 单字区分度弱，压权；bigram 与英文整词给满权
+export const TYPE_WEIGHT = { word: 1, bi: 1, uni: 0.35 };
+
+/**
+ * 把一段文本切成带类型的词项：[{term, type}]，type: 'bi'|'uni'|'word'
+ * - 中文：连续 CJK 段 → 其字符 unigram（低权）+ 相邻 bigram（主）
+ * - 英文/数字：连续 [a-z0-9] → 一个整词
+ * - 其它符号：作为分隔
+ */
+export function tokenize(s) {
+  const chars = [...norm(s)];
+  const out = [];
+  let cjk = "";
+  let word = "";
+  const flushCjk = () => {
+    if (!cjk) return;
+    const cs = [...cjk];
+    for (const c of cs) out.push({ term: c, type: "uni" });
+    for (let i = 0; i + 1 < cs.length; i++) out.push({ term: cs[i] + cs[i + 1], type: "bi" });
+    cjk = "";
+  };
+  const flushWord = () => {
+    if (!word) return;
+    out.push({ term: word, type: "word" });
+    word = "";
+  };
+  for (const c of chars) {
+    if (CJK_RE.test(c)) {
+      flushWord();
+      cjk += c;
+    } else if (WORD_RE.test(c)) {
+      flushCjk();
+      word += c;
+    } else {
+      flushCjk();
+      flushWord();
+    }
+  }
+  flushCjk();
+  flushWord();
+  return out;
+}
+
+// 两串共有的不同字符数（用于别名口语触发）
+export const charOverlap = (a, b) => {
+  const A = new Set([...a]);
+  const B = new Set([...b]);
+  let n = 0;
+  for (const c of A) if (B.has(c)) n++;
+  return n;
+};
+
+// 别名 / 同义词表：同一组里的词视为"同一类活"。可继续补。
+// 只放「中文口语 → 手册主题」的归一。**英文不在这里翻译**——英文双语靠各手册自己的
+// keywords 覆盖（把英文词塞进这里，charOverlap 模糊匹配会因拉丁字母大量重合而误命中/爆量）。
+export const ALIAS_GROUPS = [
+  ["剪辑", "剪片", "剪个片", "剪一条片子", "剪片子", "片子", "出片", "成片", "粗剪", "混剪", "卡点", "剪成"],
+  ["写作", "文案", "口播", "脚本", "短视频脚本", "旁白", "详情", "社媒", "文稿", "写稿", "改稿", "润色"],
+  ["生图", "生视频", "文生图", "图生图", "文生视频", "图生视频", "提示词", "反推", "出图", "冰箱贴", "文创", "包装", "设计稿", "产品设计"],
+  ["搜索", "搜一下", "搜一搜", "查找", "查一下", "查资料", "查询", "检索", "联网", "上网查", "核实", "查证", "求证", "验证", "调研", "打听"],
+  ["规划", "计划", "方案", "思路", "怎么做", "怎么干", "怎么安排", "拆解", "技术选型", "落地", "评估", "工作计划", "工作思路"],
+  ["你觉得呢", "你说呢", "你怎么看", "你的看法", "给个建议", "有什么建议"],
+];
+
+/** 对归一后的查询串，返回命中的别名组（每组只返回一次）。 */
+export function matchAliasGroups(normQ) {
+  const groups = [];
+  if (!normQ) return groups;
+  for (const group of ALIAS_GROUPS) {
+    const hit = group.some((t) => {
+      const tl = norm(t);
+      if (normQ.includes(tl) || tl.includes(normQ)) return true;
+      // 模糊匹配（charOverlap）只对纯中文词启用；含拉丁字母的词只认整串互含，避免字母重合误命中。
+      if (/[a-z0-9]/.test(tl) || /[a-z0-9]/.test(normQ)) return false;
+      const need = tl.length <= 2 ? tl.length : Math.max(3, Math.ceil(tl.length * 0.6));
+      return charOverlap(normQ, tl) >= need;
+    });
+    if (hit) groups.push(group);
+  }
+  return groups;
+}

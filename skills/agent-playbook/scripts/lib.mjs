@@ -5,6 +5,11 @@ import { fileURLToPath } from "node:url";
 
 export const NAME_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
+// 检索/快照版本号（构建期与查询期共用，防两边对不上）。改动检索或输出结构时 bump。
+export const RETRIEVER_VERSION = "2.1.0";
+export const SCHEMA_VERSION = "1.1.0";
+export const CATALOG_VERSION = "1.0.0";
+
 const HOME_DIR = os.homedir();
 /** 所有「全局安装」共用一个数据目录，换分发器/换 agent 都不会丢手册。 */
 export const CANONICAL_DATA_DIR = path.join(HOME_DIR, ".agents", "skills", "agent-playbook-data");
@@ -258,4 +263,71 @@ export function skillVersion(skillDir) {
   } catch {
     return "";
   }
+}
+
+/**
+ * 正确读技能包版本号：skillDir 指向技能包根、version.json 就在 skillDir 下。
+ * （旧 skillVersion 参数实际是 scripts/ 目录，这里给 build-catalog / list / check 一个不歧义的版本）
+ */
+export function readSkillVersion(skillDir) {
+  try {
+    return JSON.parse(fs.readFileSync(path.join(skillDir, "version.json"), "utf8")).version || "";
+  } catch {
+    return "";
+  }
+}
+
+/** 手册各检索字段的文本（构建期与查询期共用，保证字段定义一致）。 */
+export function manualFieldText(b) {
+  return {
+    name: b.name || "",
+    title: b.title || "",
+    keywords: Array.isArray(b.keywords) ? b.keywords.join(" ") : b.keywords || "",
+    when: b.when || "",
+    description: b.description || "",
+    category: b.category || "",
+    body: b.body || "",
+  };
+}
+
+const CJK_CHAR = /[㐀-䶿一-鿿豈-﫿]/;
+
+/**
+ * 双语 keywords + 任务情境 when 的启发式校验（决策 C）。
+ * 只用现有字段：有中文检索表达 + 有合理英文表达 + 非无意义重复 + when 写清了任务情境。
+ * 共享库 check 报错强制；私有库只警告。经验手册不适用（默认不进检索，豁免）。
+ * 返回 { ok, problems:[...] }。
+ */
+export function assessBilingual(book) {
+  const problems = [];
+  const kws = asList(book.keywords);
+  const when = String(book.when || "").trim();
+  if (!kws.length) problems.push("keywords 为空（要有中文表达 + 合理英文表达）");
+  if (!when) problems.push("when 缺失（要写清什么任务情境用）");
+  else if (when.replace(/\s/g, "").length < 6) problems.push("when 太短，没写清任务情境");
+
+  const kwText = kws.join(" ");
+  if (kws.length) {
+    if (!CJK_CHAR.test(kwText)) problems.push("keywords 缺中文检索表达");
+    const engWords = kwText.toLowerCase().match(/[a-z]{2,}/g) || [];
+    if (engWords.length === 0) problems.push("keywords 缺英文检索表达（中英双语才搜得到英文问法）");
+    else if (new Set(engWords).size < 2) problems.push("keywords 的英文表达太少（至少 2 个不同英文词，才搜得动英文任务）");
+    const uniq = new Set(kws.map((s) => String(s).toLowerCase().trim()));
+    if (kws.length >= 3 && uniq.size <= Math.floor(kws.length / 2)) problems.push("keywords 大量重复，像凑数");
+    const meaningful = kws.filter((k) => String(k).replace(/\s/g, "").length >= 2);
+    if (meaningful.length === 0) problems.push("keywords 太碎（都不到 2 个字）");
+  }
+  return { ok: problems.length === 0, problems };
+}
+
+/** 目录快照的候选存放位置（相对技能包根），按优先级排列。第一个是默认写入位置。 */
+export const CATALOG_LOCATIONS = ["generated/catalog.shared.json", "library/.catalog.json"];
+
+/** 在技能包里找现存的共享目录快照；找不到返回 ""。 */
+export function findCatalogPath(skillDir) {
+  for (const rel of CATALOG_LOCATIONS) {
+    const p = path.join(skillDir, ...rel.split("/"));
+    if (fs.existsSync(p)) return p;
+  }
+  return "";
 }
