@@ -111,7 +111,8 @@ function minimalValidate(cat) {
   if (cat.retriever_version !== RETRIEVER_VERSION) return `retriever_version 不兼容（${cat.retriever_version} ≠ ${RETRIEVER_VERSION}）`;
   if (cat.schema_version !== SCHEMA_VERSION) return `schema_version 不兼容（${cat.schema_version} ≠ ${SCHEMA_VERSION}）`;
   const ver = readSkillVersion(skillDir);
-  if (ver && cat.skill_version && cat.skill_version !== ver) return `skill_version 不兼容（${cat.skill_version} ≠ ${ver}）`;
+  // 快照缺 skill_version（缺字段/空串）也视为不兼容，与 build-catalog 的 checkSnapshotConsistency 判定一致，避免静默用未经校验的快照。
+  if (!ver || !cat.skill_version || cat.skill_version !== ver) return `skill_version 不兼容（${cat.skill_version || "缺失"} ≠ ${ver || "缺失"}）`;
   if (!Array.isArray(cat.documents)) return "documents 不是数组";
   for (const d of cat.documents) {
     if (!d || typeof d !== "object") return "documents 里有非对象条目";

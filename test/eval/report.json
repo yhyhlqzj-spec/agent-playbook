@@ -1,11 +1,10 @@
 {
-  "generated_at": "2026-12-10T03:24:03.518Z",
   "overall": {
-    "n": 34,
-    "recall3": 0.9705882352941176,
+    "n": 44,
+    "recall3": 0.9318181818181818,
     "recall8": 1,
-    "mrr": 0.9470588235294118,
-    "top1": 0.9117647058823529
+    "mrr": 0.8973484848484851,
+    "top1": 0.8409090909090909
   },
   "perLang": {
     "zh": {
@@ -35,12 +34,97 @@
       "recall8": 1,
       "mrr": 0.7833333333333333,
       "top1": 0.6666666666666666
+    },
+    "natural": {
+      "n": 8,
+      "recall3": 0.75,
+      "recall8": 1,
+      "mrr": 0.80625,
+      "top1": 0.75
+    },
+    "en_reg": {
+      "n": 2,
+      "recall3": 1,
+      "recall8": 1,
+      "mrr": 0.41666666666666663,
+      "top1": 0
     }
   },
+  "synthetic": {
+    "total": 220,
+    "max_returned": 20,
+    "n": 10,
+    "recall3": 1,
+    "recall8": 1,
+    "mrr": 1,
+    "top1": 1,
+    "rows": [
+      {
+        "q": "每年个税汇算清缴具体怎么操作",
+        "expect": "t-tax",
+        "rank": 0,
+        "count": 11
+      },
+      {
+        "q": "想用 Notion 搭一个项目管理数据库",
+        "expect": "t-notion",
+        "rank": 0,
+        "count": 12
+      },
+      {
+        "q": "手冲咖啡怎么控制萃取时间和水温",
+        "expect": "t-coffee",
+        "rank": 0,
+        "count": 20
+      },
+      {
+        "q": "买二手房过户要走哪些流程",
+        "expect": "t-house",
+        "rank": 0,
+        "count": 2
+      },
+      {
+        "q": "小狗打疫苗的时间表怎么安排",
+        "expect": "t-vaccine",
+        "rank": 0,
+        "count": 20
+      },
+      {
+        "q": "家里老是跳闸怎么一步步排查",
+        "expect": "t-circuit",
+        "rank": 0,
+        "count": 20
+      },
+      {
+        "q": "老照片发黄了怎么扫描修复",
+        "expect": "t-photo",
+        "rank": 0,
+        "count": 2
+      },
+      {
+        "q": "阳台上种小番茄要注意什么",
+        "expect": "t-balcony",
+        "rank": 0,
+        "count": 5
+      },
+      {
+        "q": "跑马拉松前几周怎么训练配速",
+        "expect": "t-marathon",
+        "rank": 0,
+        "count": 2
+      },
+      {
+        "q": "帮我优化简历、准备面试话术",
+        "expect": "t-resume",
+        "rank": 0,
+        "count": 5
+      }
+    ]
+  },
   "noMatch": {
-    "accuracy": 0.8333333333333334,
-    "false_suggestion_rate": 0.16666666666666666,
-    "n": 6,
+    "lexical_strong_rate": 0.1111111111111111,
+    "non_strong_rate": 0.8888888888888888,
+    "n": 9,
     "false_suggestions": [
       {
         "q": "Excel 数据透视表怎么用",
@@ -51,6 +135,7 @@
   "private": {
     "override_rate": 1,
     "new_rate": 1,
+    "invalid_skipped": true,
     "rows": [
       {
         "q": "口播带货实操版流程",
@@ -117,23 +202,6 @@
           "ai-gen",
           "work-plan",
           "advanced-web-research"
-        ]
-      },
-      {
-        "q": "帮我做账报税",
-        "id": "tax-report",
-        "source": "私有",
-        "override": false,
-        "note": "存在无效私有手册时仍正常",
-        "found": true,
-        "sourceOk": true,
-        "isPrivatePath": true,
-        "ids": [
-          "tax-report",
-          "advanced-web-research",
-          "wrap-up",
-          "work-plan",
-          "ai-editing"
         ]
       }
     ]
@@ -602,6 +670,149 @@
       ]
     },
     {
+      "q": "朋友婚礼拍的录像太长了，想弄短一点配点音乐发朋友圈",
+      "lang": "natural",
+      "expect": "ai-editing",
+      "rank": 0,
+      "lexical": "lexical_weak",
+      "top": [
+        "ai-editing",
+        "writing",
+        "advanced-web-research",
+        "ai-gen",
+        "wrap-up",
+        "work-plan"
+      ]
+    },
+    {
+      "q": "老板让我给新出的饮料写条吆喝的词儿，配着画面念",
+      "lang": "natural",
+      "expect": "writing",
+      "rank": 3,
+      "lexical": "lexical_weak",
+      "top": [
+        "ai-gen",
+        "ai-editing",
+        "advanced-web-research",
+        "writing",
+        "wrap-up",
+        "work-plan"
+      ]
+    },
+    {
+      "q": "想给我家小店做个卡通招牌的形象，先让电脑画一张看看",
+      "lang": "natural",
+      "expect": "ai-gen",
+      "rank": 4,
+      "lexical": "lexical_weak",
+      "top": [
+        "writing",
+        "ai-editing",
+        "work-plan",
+        "advanced-web-research",
+        "ai-gen",
+        "wrap-up"
+      ]
+    },
+    {
+      "q": "网上有个说法传得很广，我想搞清楚到底靠不靠谱",
+      "lang": "natural",
+      "expect": "advanced-web-research",
+      "rank": 0,
+      "lexical": "lexical_weak",
+      "top": [
+        "advanced-web-research",
+        "work-plan",
+        "writing",
+        "ai-editing",
+        "wrap-up",
+        "ai-gen"
+      ]
+    },
+    {
+      "q": "接了单私活不知道从哪开始，想先捋一捋整体怎么弄",
+      "lang": "natural",
+      "expect": "work-plan",
+      "rank": 0,
+      "lexical": "lexical_strong",
+      "top": [
+        "work-plan",
+        "wrap-up",
+        "ai-gen",
+        "advanced-web-research",
+        "ai-editing",
+        "writing"
+      ]
+    },
+    {
+      "q": "活儿干完了，想把这次学到的留个底，下回省事",
+      "lang": "natural",
+      "expect": "wrap-up",
+      "rank": 0,
+      "lexical": "lexical_strong",
+      "top": [
+        "wrap-up",
+        "writing",
+        "work-plan",
+        "advanced-web-research",
+        "ai-gen",
+        "ai-editing"
+      ]
+    },
+    {
+      "q": "公司要拍个介绍产品的短片，素材有了不知道咋整成一条",
+      "lang": "natural",
+      "expect": "ai-editing",
+      "rank": 0,
+      "lexical": "lexical_strong",
+      "top": [
+        "ai-editing",
+        "ai-gen",
+        "writing",
+        "work-plan",
+        "wrap-up",
+        "advanced-web-research"
+      ]
+    },
+    {
+      "q": "要发条推文推广活动，得憋段吸引人的文字",
+      "lang": "natural",
+      "expect": "writing",
+      "rank": 0,
+      "lexical": "lexical_weak",
+      "top": [
+        "writing",
+        "ai-gen",
+        "ai-editing",
+        "work-plan",
+        "wrap-up",
+        "advanced-web-research"
+      ]
+    },
+    {
+      "q": "how do I turn a long recording into a short clip",
+      "lang": "en_reg",
+      "expect": "ai-editing",
+      "rank": 1,
+      "lexical": "lexical_weak",
+      "top": [
+        "writing",
+        "ai-editing"
+      ]
+    },
+    {
+      "q": "can you draft the words someone says over a product video",
+      "lang": "en_reg",
+      "expect": "writing",
+      "rank": 2,
+      "lexical": "lexical_weak",
+      "top": [
+        "ai-gen",
+        "ai-editing",
+        "writing"
+      ]
+    },
+    {
       "q": "汽车怎么换机油",
       "lang": "noneg",
       "expect": null,
@@ -678,6 +889,47 @@
         "writing",
         "ai-editing",
         "wrap-up"
+      ]
+    },
+    {
+      "q": "给猫剪指甲的正确方法",
+      "lang": "noneg_distractor",
+      "expect": null,
+      "rank": -1,
+      "lexical": "lexical_weak",
+      "top": [
+        "ai-editing",
+        "wrap-up",
+        "work-plan",
+        "ai-gen",
+        "advanced-web-research"
+      ]
+    },
+    {
+      "q": "这段 Python 代码帮我改成异步",
+      "lang": "noneg_distractor",
+      "expect": null,
+      "rank": -1,
+      "lexical": "lexical_weak",
+      "top": [
+        "advanced-web-research",
+        "ai-gen",
+        "work-plan",
+        "writing",
+        "wrap-up",
+        "ai-editing"
+      ]
+    },
+    {
+      "q": "红烧排骨要炖多久才烂",
+      "lang": "noneg_distractor",
+      "expect": null,
+      "rank": -1,
+      "lexical": "lexical_weak",
+      "top": [
+        "work-plan",
+        "wrap-up",
+        "advanced-web-research"
       ]
     }
   ]

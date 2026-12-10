@@ -53,6 +53,8 @@ const canonical = (b) =>
     normNL(Array.isArray(b.keywords) ? b.keywords.join(",") : b.keywords),
     normNL(b.when),
     normNL(b.category),
+    normNL(b.kind),
+    normNL(b.parent),
     normNL(b.body),
   ].join("\u0000");
 
