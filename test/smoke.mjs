@@ -366,7 +366,8 @@ try {
           cwd: elsewhere,
           encoding: "utf8",
           stdio: ["ignore", "pipe", "pipe"],
-          env: { ...process.env, USERPROFILE: magHome, AGENT_PLAYBOOK_NO_OPEN: "1" },
+          // 家目录要同时给 USERPROFILE（Windows）和 HOME（POSIX）——lib.mjs 用 os.homedir()，两平台读的不一样。
+          env: { ...process.env, USERPROFILE: magHome, HOME: magHome, AGENT_PLAYBOOK_NO_OPEN: "1" },
         }),
       };
     } catch (err) {
