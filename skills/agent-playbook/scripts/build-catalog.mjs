@@ -13,8 +13,9 @@
  * 铁律（方案 §4/§5）：
  *   - 快照里只存「相对技能包根」的路径，绝不写开发机绝对路径。
  *   - 幂等：无变化不写（第二遍无 diff）；文档按 id 排序、字段顺序固定。
- *   - metadata_hash 是「内容哈希」（name/description/keywords/when/category/body），跨机器一致；
- *     size/mtime 只作参考，不参与哈希。
+ *   - metadata_hash 是「内容哈希」（name/description/keywords/when/category/body，换行归一），跨机器一致；
+ *     size 是「归一后字节数」（跨机稳定），一致性辅助。**不写 mtime / 磁盘字节数**——它们随 checkout/
+ *     操作系统变，会制造无意义 diff，破坏「幂等 + 换机可用」。内容一致性由 metadata_hash 保证。
  *   - 构建期做一次「快照 vs 共享手册内容」一致性校验，不一致就报错退出，不允许发布脏快照。
  *
  * 「重估触发」：见 tokenize.mjs 顶部注记。现在不引入 embedding / 独立服务 / MCP。
@@ -44,21 +45,25 @@ const stableId = (b) => String(b.name || "").trim();
 /** 换行归一（CRLF/CR → LF），让内容哈希与快照跨操作系统一致。 */
 const normNL = (s) => String(s ?? "").replace(/\r\n?/g, "\n");
 
-/** 内容哈希（跨机一致）：只取决于正文字段，不含 mtime/size；换行归一。 */
+/** 规范化正文字符串（换行归一、字段用 \0 分隔）；内容哈希与 size 都基于它，跨机稳定。 */
+const canonical = (b) =>
+  [
+    normNL(b.name),
+    normNL(b.description),
+    normNL(Array.isArray(b.keywords) ? b.keywords.join(",") : b.keywords),
+    normNL(b.when),
+    normNL(b.category),
+    normNL(b.body),
+  ].join("\u0000");
+
+/** 内容哈希（跨机一致）：只取决于正文字段（换行归一），不含 mtime/文件字节大小。 */
 export function contentHash(b) {
-  const h = crypto.createHash("sha256");
-  h.update(normNL(b.name));
-  h.update("\u0000");
-  h.update(normNL(b.description));
-  h.update("\u0000");
-  h.update(normNL(Array.isArray(b.keywords) ? b.keywords.join(",") : b.keywords));
-  h.update("\u0000");
-  h.update(normNL(b.when));
-  h.update("\u0000");
-  h.update(normNL(b.category));
-  h.update("\u0000");
-  h.update(normNL(b.body));
-  return h.digest("hex");
+  return crypto.createHash("sha256").update(canonical(b)).digest("hex");
+}
+
+/** 内容「尺寸」（归一后字节数，跨机稳定），一致性用；不是磁盘文件字节数（那会随 CRLF/LF 变）。 */
+export function canonicalSize(b) {
+  return Buffer.byteLength(canonical(b), "utf8");
 }
 
 const isExp = (b) => String(b.kind || "").toLowerCase() === "experience";
@@ -100,9 +105,6 @@ const BODY_EXCERPT = 8000;
 /** 把一本共享手册压成快照里的一条文档记录（路径相对技能包根）。 */
 function toDoc(b, skillDir) {
   const relSkill = toPosix(path.relative(skillDir, b.file));
-  let size = 0;
-  let mtime = "";
-  try { const st = fs.statSync(b.file); size = st.size; mtime = st.mtime.toISOString(); } catch { /* ignore */ }
   return {
     id: stableId(b),
     name: stableId(b),
@@ -115,8 +117,7 @@ function toDoc(b, skillDir) {
     parent: b.parent || "",
     body: normNL(b.body).slice(0, BODY_EXCERPT),
     path: relSkill,            // 相对技能包根，跨机可移植
-    size,
-    mtime,
+    size: canonicalSize(b),    // 归一后字节数（跨机稳定）；非磁盘字节数
     metadata_hash: contentHash(b),
   };
 }
