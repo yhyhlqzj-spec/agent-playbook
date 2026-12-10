@@ -179,6 +179,27 @@ const exps = all.filter(isExp);
 const nPriv = docs.filter((d) => d.source === "私有").length;
 const nShared = docs.filter((d) => d.source === "共享").length;
 
+// 附属经验归组：主手册候选卡片按 parent 带出 attachedExp（共享快照 + 私有运行时已合并进 exps；节标题运行时从正文 ### 提取）
+const expByParent = new Map();
+for (const e of exps) {
+  const k = String(e.parent || "").toLowerCase();
+  if (!k) continue;
+  if (!expByParent.has(k)) expByParent.set(k, []);
+  expByParent.get(k).push(e);
+}
+// 节标题运行时从正文提取。注意：共享快照里的 body 会被截断（≤8000 字符），长经验手册会漏掉靠后的节，
+// 所以优先读原文件整本正文；读不到再退回 body。
+const expHeadings = (e) => {
+  let body = String(e.body || "");
+  try {
+    if (e.absPath && fs.existsSync(e.absPath)) body = fs.readFileSync(e.absPath, "utf8");
+  } catch {
+    /* 读不到就用 body */
+  }
+  return body.split("\n").filter((l) => /^###\s+/.test(l)).map((l) => l.replace(/^###\s+/, "").trim());
+};
+const attachedExpOf = (d) => (expByParent.get(String(d.id || d.name || "").toLowerCase()) || []).map((e) => ({ id: e.id, title: e.title, source: e.source, sections: expHeadings(e) }));
+
 /* ---------------- 建小型内存索引（BM25） ---------------- */
 for (const d of docs) {
   const ft = manualFieldText(d);
@@ -248,9 +269,8 @@ function printUsage() {
 /* ======================= 经验手册：显式取 ======================= */
 const wantExp = opts.kind === "experience" || !!opts.parent;
 if (wantExp) {
-  const list = exps
-    .filter((d) => (opts.parent ? String(d.parent || "").toLowerCase() === opts.parent.toLowerCase() : true))
-    .filter((d) => (kwRaw ? norm(d.title + " " + d.description + " " + d.body).includes(normQ) : true));
+  // --parent <主手册id>：取该主手册的附属经验整本（不做节内检索，多余关键词忽略）；--kind experience：列全部
+  const list = exps.filter((d) => (opts.parent ? String(d.parent || "").toLowerCase() === opts.parent.toLowerCase() : true));
   if (opts.json) {
     console.log(JSON.stringify({ retriever_version: RETRIEVER_VERSION, schema_version: SCHEMA_VERSION, mode: "experience", catalog_state: sharedLoad.state,
       count: list.length, candidates: list.map((d) => ({ id: d.id, title: d.title, parent: d.parent, source: d.source, path: d.dispPath })) }, null, 2));
@@ -423,6 +443,7 @@ if (opts.json) {
       margin: Number(margin.toFixed(3)),
       matchedFields: x.matchedFields.map(fieldName),
       reasons: x.reasons,
+      attachedExp: attachedExpOf(x.d),
       overrodeShared: !!x.d.overrodeShared,
     })),
   }, null, 2));
@@ -443,6 +464,8 @@ for (const x of kept) {
   console.log(`- ${x.d.title}  [${x.d.id}]（${x.d.source}${legacy}${ov}）  score=${x.score.toFixed(1)}｜${cardLexical(x)}｜coverage=${x.coverage.toFixed(2)}`);
   console.log(`  ${oneLine(x.d.when || x.d.description, 120)}`);
   if (x.reasons.length) console.log(`  命中：${x.reasons.join("；")}`);
+  const att = attachedExpOf(x.d);
+  if (att.length) console.log(`  附属经验：${att.map((a) => `${a.title}[${a.id}]${a.sections.length ? `（${a.sections.length} 节：${a.sections.join(" · ")}）` : ""}`).join("；")}  ← 需要结构/预设时读它，自己翻到对应节`);
   console.log(`  ${x.d.dispPath}`);
 }
 console.log(`\n共 ${docs.length} 本（私有 ${nPriv} · 共享 ${nShared}）· 按相关度排序` + (exps.length ? ` · 经验手册另 ${exps.length} 本（--kind experience 看）` : "") + `｜共享快照：${sharedLoad.state}`);

@@ -63,3 +63,19 @@ try {
 }
 
 console.log(`已复制到私有：${toPosix(path.relative(root, destFile))}（name 仍是 ${book.name}，改不好删掉即可回到共享原版）`);
+
+// 连带复制附属经验手册（主手册 + 它的 exp 当一组走）
+const expSrc = path.join(path.dirname(book.file), `${book.name}-exp.md`);
+if (fs.existsSync(expSrc)) {
+  const expDest = path.join(destDir, `${book.name}-exp.md`);
+  if (!fs.existsSync(expDest)) {
+    try {
+      fs.copyFileSync(expSrc, expDest);
+      console.log(`已连带复制附属经验手册：${toPosix(path.relative(root, expDest))}`);
+    } catch (err) {
+      console.warn(`[!] 主手册已复制，但连带复制经验手册失败：${String(err.message).split("\n")[0]}`);
+    }
+  } else {
+    console.log(`附属经验手册已存在，未覆盖：${toPosix(path.relative(root, expDest))}`);
+  }
+}
