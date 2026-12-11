@@ -96,7 +96,7 @@ try {
   ok("--json 候选含 id/命中原因/score", !!j && j.candidates.every((c) => c.id && Array.isArray(c.reasons) && typeof c.score === "number"));
 
   const rAll = runList(["--all"], project);
-  ok("--all 列全部精简目录（含 6 本共享）", rAll.code === 0 && ["ai-editing", "writing", "ai-gen", "advanced-web-research", "work-plan", "wrap-up"].every((id) => rAll.out.includes(id)));
+  ok("--all 列全部精简目录（含 9 本共享）", rAll.code === 0 && ["ai-editing", "writing", "ai-gen", "advanced-web-research", "work-plan", "wrap-up", "video-cut", "prompt-splitting", "opencode-utf8"].every((id) => rAll.out.includes(id)));
 
   const rNone = runList([], project);
   ok("无查询给用法、不 dump 全部", rNone.code === 0 && rNone.out.includes("用法"), rNone.out.split("\n")[0]);
