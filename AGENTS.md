@@ -2,6 +2,12 @@
 
 这个仓库是 **Agent Playbook 系统本身**（一个 Skill + 几个脚本），你的手册是另一回事。手册文件是 `<英文id>.md`（如 `ai-editing.md`，也认旧 `MANUAL.md`），不是平台技能。
 
+## 先看仓库角色与多端协作
+
+- 本仓库（`origin` = 私有仓库 `yhyhlqzj-spec/agent-playbook-src`）是**唯一开发源**：代码、共享手册、私有手册、看板、`tools/` 都在这。日常提交只推这里。
+- `public`（公开仓库 `yhyhlqzj-spec/agent-playbook`）**只是发布渠道**，只有发版时才推，且不含 `manuals/`、`看板.html`、`_维护/`。
+- 新机器怎么装、日常一轮怎么走、冲突怎么合、怎么发版：**按 [`docs/多端协作.md`](docs/多端协作.md) 执行**，不要凭印象 push。
+
 ## 最重要的一条
 
 **动过 `manuals/` 里的任何一本，收尾必须跑：**
@@ -22,8 +28,10 @@ node skills/agent-playbook/scripts/finish.mjs
 | `skills/agent-playbook/library/` | 共享书库（技能内置，公共手册，只读发布） | 可以改，但每本都要过审核门：通用可复用、无内部信息、name 全局唯一、带 `updated` |
 | `skills/agent-playbook/scripts/*.mjs` | 七个零依赖脚本（含打开面板、复制） | 可以，改完必须跑通 `node scripts/check.mjs` |
 | `skills/agent-playbook/templates/MANUAL.template.md` | 新手册骨架 | 可以 |
-| `manuals/` | 开发者仓库自己的手册（脚本会优先用项目里这套） | 随便改，但**不要提交**（已 gitignore） |
-| `看板.html` | 生成物 | 不要手改，跑 `build.mjs` |
+| `manuals/` | 维护者自己的私有手册（脚本会优先用仓库里这套） | 可以改，改完跑 `finish.mjs`；**进私有仓库，不进公开仓库** |
+| `看板.html` | 生成物（含私有手册内容） | 不要手改，跑 `build.mjs` 或 `tools/install.mjs`；进私有仓库、不进公开仓库 |
+| `tools/install.mjs` `tools/sync-install.mjs` | 新机器安装 / 日常同步到本机四个安装位 + 重建看板 | 可以，改完在干净机器上验证一次 |
+| `_维护/` | 问题池、使用画像、方案草稿 | 随手改；进私有仓库、不进公开仓库 |
 | `legacy/` | 旧的 Python 版工具与文档 | 只读，别再往里加东西 |
 
 ## 写手册的规矩
@@ -39,8 +47,9 @@ node skills/agent-playbook/scripts/finish.mjs
 
 - ❌ 不装 Windows 计划任务、不起常驻进程、不挂 git hook。维护 = 人/agent 在收尾时跑一次。
 - ❌ 不打包 zip 发布。发布走 GitHub + `npx skills add`。
-- ❌ 不把用户手册提交到仓库。共享书库（`skills/agent-playbook/library/`）只收审核过的公共手册，不收任何人的私有手册。
+- ❌ 不把私有手册 / 看板 / `_维护/` 推到**公开仓库**（`public`）；共享书库（`skills/agent-playbook/library/`）只收审核过的公共手册，不收任何人的私有手册。私有手册只进私有仓库（`origin`）。
 - ❌ 不加 npm 依赖。脚本只用 `node:` 内置模块。
+- ❌ 不对共享分支 force push（规矩见 `docs/多端协作.md` 第四节）。
 
 ## 脚本改动后的最低验证
 

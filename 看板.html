@@ -1,0 +1,1040 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agent Playbook · 手册架</title>
+<style>
+:root{
+  --bg:#f5f5f7; --ink:#1d1d1f; --muted:#6e6e73; --hair:rgba(0,0,0,.08);
+  --pane:rgba(255,255,255,.86); --field:rgba(255,255,255,.9); --tint:rgba(0,0,0,.035);
+  --accent:#0071e3; --dup-bg:rgba(255,149,0,.14); --dup-ink:#8a4a00;
+  --shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.06);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;color:var(--ink);
+  font:14px/1.55 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  background:
+    radial-gradient(1000px 560px at 6% -10%, rgba(0,113,227,.07), transparent 62%),
+    radial-gradient(860px 480px at 106% -6%, rgba(255,149,0,.06), transparent 58%),
+    var(--bg);
+  background-attachment:fixed}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px 88px}
+.masthead{padding:44px 4px 16px}
+.crumb{font-size:11.5px;letter-spacing:.04em;color:var(--muted)}
+h1{font-size:34px;line-height:1.06;letter-spacing:-.03em;font-weight:700;margin:6px 0 10px}
+.lede{color:var(--muted);font-size:12.5px;margin:0 0 14px}
+.searchbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:2px}
+.searchbar input{width:min(340px,100%);padding:9px 14px;border:1px solid var(--hair);border-radius:999px;
+  background:var(--field);color:var(--ink);font:inherit;font-size:13px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.searchbar input::placeholder{color:var(--muted)}
+.searchbar input:focus-visible,.sheet summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.count{font-size:11.5px;color:var(--muted)}
+.mono{font-family:ui-monospace,"SF Mono",SFMono-Regular,Consolas,monospace;font-size:11px}
+.panes{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start;margin-top:22px}
+.pane{background:var(--pane);border:1px solid var(--hair);border-radius:20px;box-shadow:var(--shadow);
+  backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);
+  padding:6px 0 4px;overflow:hidden}
+.pane-head{display:flex;align-items:baseline;gap:10px;padding:14px 20px 2px}
+.pane-head h2{font-size:17px;font-weight:650;letter-spacing:-.01em;margin:0}
+.pane-note{color:var(--muted);font-size:12px;margin:0;padding:0 20px 10px}
+.list{border-top:1px solid var(--hair)}
+.sheet{padding:13px 20px 12px;border-bottom:1px solid var(--hair)}
+.sheet:last-child{border-bottom:0}
+.sheet:hover{background:var(--tint)}
+.sheet[hidden]{display:none}
+.row-top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.row-title{font-size:15px;font-weight:620;letter-spacing:-.01em;margin:0}
+.row-meta{color:var(--muted);white-space:nowrap}
+.desc{margin:3px 0 0;color:var(--ink);opacity:.78;font-size:12.5px;
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.row-foot{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:7px}
+.path{color:var(--muted)}
+.dup{background:var(--dup-bg);color:var(--dup-ink);border-radius:999px;padding:1px 8px;font-size:10.5px}
+.legacy{background:rgba(0,0,0,.06);color:var(--muted);border-radius:999px;padding:1px 8px;font-size:10.5px}
+.exp-attach{flex:1 1 100%;margin-top:8px;border-top:1px dashed var(--hair);padding-top:8px}
+.exp-book{border:1px solid var(--hair);border-radius:12px;background:var(--field);margin-top:4px;overflow:hidden}
+.exp-book>summary{list-style:none;cursor:pointer;padding:9px 12px;font-size:12.5px;font-weight:650;color:#0b57b7;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.exp-book>summary::-webkit-details-marker{display:none}
+.exp-book>summary::before{content:"\25B8";font-size:10px;transition:transform .15s}
+.exp-book[open]>summary::before{transform:rotate(90deg)}
+.exp-book-body{padding:4px 12px 12px}
+.exp-book-lede{margin:0 0 10px;font-size:12px;color:var(--muted);line-height:1.6}
+.exp-group{margin:10px 0 0}
+.exp-group-label{font-size:11px;letter-spacing:.04em;color:var(--muted);margin:10px 0 4px;padding-bottom:3px;border-bottom:1px solid var(--hair)}
+.exp-node{border:1px solid var(--hair);border-radius:10px;background:var(--pane);margin:6px 0}
+.exp-node>summary{list-style:none;cursor:pointer;padding:8px 11px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.exp-node>summary::-webkit-details-marker{display:none}
+.exp-node>summary::before{content:"\25B8";font-size:9px;color:var(--muted);transition:transform .15s}
+.exp-node[open]>summary::before{transform:rotate(90deg)}
+.exp-title{font-size:12.5px;font-weight:600}
+.exp-preview{flex:1 1 150px;min-width:0;color:var(--muted);font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.exp-detail{flex:0 0 auto;border:1px solid var(--hair);background:var(--tint);color:#0b57b7;border-radius:999px;font:inherit;font-size:10.5px;font-weight:600;padding:1px 9px;cursor:pointer}
+.exp-detail:hover{background:rgba(0,113,227,.1)}
+.exp-node-body{padding:2px 12px 10px;font-size:12.5px;line-height:1.62;color:var(--ink)}
+.exp-node-body ul,.exp-node-body ol{margin:4px 0;padding-left:18px}
+.exp-node-body li{margin:2px 0}
+.exp-node-body p{margin:4px 0}
+.exp-node-body blockquote{margin:6px 0;padding:2px 10px;border-left:3px solid var(--hair);color:var(--muted);font-size:12px}
+.exp-node-body strong{font-weight:650}
+.exp-node-body .exp-sub{margin:8px 0 2px;font-weight:650;font-size:12.5px}
+.exp-detail-src,.doc-src{position:relative}
+.doc-src:not([hidden]),.exp-detail-src:not([hidden]){padding:2px 12px 10px;font-size:12.5px;line-height:1.62;color:var(--ink)}
+.row-when,.row-steps{margin:4px 0 0;font-size:12.5px;line-height:1.55;color:var(--ink);opacity:.8}
+.row-when{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.row-steps{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.lbl{display:inline-block;margin-right:7px;font-size:10.5px;letter-spacing:.02em;color:var(--muted);opacity:.95}
+.row-steps .arrow{margin:0 5px;color:var(--muted)}
+.doc-h{margin:12px 0 4px;font-size:13px;font-weight:650;letter-spacing:-.01em}
+.drawer-body h3.doc-h:first-child{margin-top:0}
+.doc-table{overflow-x:auto;margin:8px 0}
+.doc-table table{border-collapse:collapse;width:100%;font-size:12px}
+.doc-table th,.doc-table td{border:1px solid var(--hair);padding:5px 8px;text-align:left;vertical-align:top}
+.doc-table th{background:var(--tint);font-weight:650;white-space:nowrap}
+.drawer-body hr{border:0;border-top:1px solid var(--hair);margin:14px 0}
+.drawer-body code{font-family:ui-monospace,"SF Mono",SFMono-Regular,Consolas,monospace;font-size:11.5px;background:var(--tint);border-radius:4px;padding:1px 4px}
+.drawer-body a{color:var(--accent)}
+.exp-skel{margin:6px 0 2px;padding-left:18px}
+.exp-skel li{margin:1px 0;font-size:12px;color:var(--ink);opacity:.82}
+.exp-pre-row{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;padding:6px 0;border-top:1px dashed var(--hair)}
+.exp-pre-row:first-child{border-top:0}
+.exp-pre-row .exp-title{font-weight:600}
+.tb{display:flex;gap:6px;margin-left:auto}
+#expandAll,#collapseAll{border:1px solid var(--hair);background:var(--field);color:var(--accent);border-radius:999px;padding:5px 12px;font:inherit;font-size:11.5px;font-weight:600;cursor:pointer}
+#expandAll:hover,#collapseAll:hover{background:rgba(0,113,227,.08)}
+.drawer{position:fixed;inset:0;z-index:90;pointer-events:none}
+.drawer-scrim{position:absolute;inset:0;background:rgba(0,0,0,.28);opacity:0;transition:opacity .2s;pointer-events:none}
+.drawer-panel{position:absolute;top:0;right:0;height:100%;width:min(470px,92vw);background:var(--bg);box-shadow:-8px 0 30px rgba(0,0,0,.16);transform:translateX(100%);transition:transform .24s ease;display:flex;flex-direction:column;pointer-events:auto}
+.drawer.open{pointer-events:auto}
+.drawer.open .drawer-scrim{opacity:1;pointer-events:auto}
+.drawer.open .drawer-panel{transform:translateX(0)}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 18px;border-bottom:1px solid var(--hair)}
+.drawer-head h2{font-size:15px;font-weight:650;margin:0}
+.drawer-close{border:0;background:var(--tint);color:var(--ink);width:30px;height:30px;border-radius:50%;font-size:18px;line-height:1;cursor:pointer;flex:0 0 auto}
+.drawer-body{overflow:auto;padding:16px 18px 40px;font-size:13px;line-height:1.65}
+.drawer-body ul,.drawer-body ol{padding-left:20px}
+.drawer-body p{margin:6px 0}
+.drawer-body blockquote{border-left:3px solid var(--hair);padding:2px 10px;color:var(--muted);margin:8px 0}
+.drawer-body .exp-sub,.drawer-body strong{font-weight:650}
+.drawer-body ul,.drawer-body ol{padding-left:20px}
+body.drawer-lock{overflow:hidden}
+.runtime{margin-top:22px;padding:16px 18px 14px;background:var(--pane);border:1px solid var(--hair);
+  border-radius:20px;box-shadow:var(--shadow);backdrop-filter:saturate(180%) blur(20px);
+  -webkit-backdrop-filter:saturate(180%) blur(20px)}
+.runtime h2{font-size:16px;font-weight:650;letter-spacing:-.01em;margin:0 0 10px}
+.runtime-flow{display:flex;gap:10px;flex-wrap:wrap;margin:0;padding:0;list-style:none}
+.runtime-flow li{flex:1 1 190px;min-width:0;display:flex;gap:9px;align-items:flex-start;
+  background:var(--field);border:1px solid var(--hair);border-radius:12px;padding:10px 12px}
+.runtime-flow .n{flex:0 0 22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:11.5px;font-weight:700;background:#eaf2fe;color:#0b57b7}
+.runtime-flow b{display:block;font-size:12.5px;font-weight:650;margin:0 0 2px}
+.runtime-flow em{font-style:normal;display:block;font-size:11.5px;line-height:1.5;color:var(--muted)}
+.runtime-note{margin:10px 0 0;font-size:11.5px;line-height:1.55;color:var(--muted)}
+details{flex:1 1 100%}
+summary{cursor:pointer;color:var(--accent);font-size:12px;font-weight:600}
+pre{white-space:pre-wrap;word-break:break-word;background:#f5f5f7;border:1px solid var(--hair);
+  border-radius:12px;padding:12px;font:11.5px/1.6 ui-monospace,"SF Mono",Consolas,monospace;
+  margin:8px 0 2px;max-height:320px;overflow:auto}
+code{font-family:ui-monospace,"SF Mono",Consolas,monospace;font-size:11.5px;background:#f5f5f7;
+  border-radius:6px;padding:1px 5px}
+.hint{color:var(--muted);font-size:12.5px;padding:14px 20px 16px;margin:0}
+.empty{border:1px solid var(--hair);border-radius:20px;background:var(--pane);box-shadow:var(--shadow);
+  padding:34px;text-align:center;color:var(--muted);margin-top:22px}
+.empty h2{margin:0 0 6px;color:var(--ink);font-size:17px}
+@media(max-width:860px){.panes{grid-template-columns:1fr}}
+@media(max-width:600px){.masthead{padding-top:30px}h1{font-size:28px}.sheet{padding:12px 16px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body><div class="wrap">
+<header class="masthead">
+<div class="crumb">Agent Playbook / 手册架</div>
+<h1>手册架</h1>
+<p class="lede">共享 9 本 · 私有 1 本 · 经验手册 3 本（已并入主手册卡片）（共享库：D:/AAAAAIIIII/Agent Playbook/skills/agent-playbook/library） ｜ 生成于 2026-12-11 23:12 ｜ 改完手册跑 <code>finish.mjs</code> 即更新</p>
+<div class="searchbar"><input id="q" type="search" placeholder="搜手册：名称、说明、正文（按 / 聚焦）" aria-label="搜索手册"><span class="count" id="count"></span><span class="tb"><button id="expandAll" type="button">全部展开</button><button id="collapseAll" type="button">全部收起</button></span></div>
+</header>
+<main>
+<section class="runtime">
+<h2>怎么用（对 AI 说这几句就行）</h2>
+<ol class="runtime-flow">
+<li><span class="n">1</span><div><b>照现成手册干活</b><em>「用 agent-playbook SKILL，按〈某某〉手册做。」</em></div></li>
+<li><span class="n">2</span><div><b>用共享书库</b><em>「用 agent-playbook SKILL 共享书库里的〈某某〉。」</em></div></li>
+<li><span class="n">3</span><div><b>改成自己的 + 整理进来</b><em>「把共享书库的〈某某〉复制到私有手册，再把最近工作回流整理进去。」</em></div></li>
+<li><span class="n">4</span><div><b>把这次的活记成手册</b><em>「用 agent-playbook SKILL，把这阵子做的事记成手册（场景：___）。」</em></div></li>
+<li><span class="n">5</span><div><b>不要某本了</b><em>「帮我删掉〈某某〉私有手册。」</em></div></li>
+<li><span class="n">6</span><div><b>活干完、有新方法/经验</b><em>说「固化」或「收尾」——AI 整理回流、自检、更新看板。</em></div></li>
+</ol>
+<p class="runtime-note">它不替你干活、也不装工具：只把「这类活怎么做、怎么算做完」写成手册，让 AI 下次照着做、按验收判。共享只读，想改就复制到私有（同名用私有）；私有手册本机保存、不上传。</p>
+</section>
+<div class="panes">
+<section class="pane pane-shared">
+<header class="pane-head"><h2>共享书库</h2><span class="count">9 本</span></header>
+<p class="pane-note">随技能一起装，本地只读；想改就复制到私有手册再改。</p>
+<div class="list"><article class="sheet" data-hay="advanced-web-research 高级搜索 · 作业手册 用网页版高级模型做联网检索、多轮讨论和多方交叉验证：查资料、取最新或站外信息、核实事实、验证猜想，或把一件事/一个方案和模型讨论清楚后定下交付。结果分「已核实 / 存疑 / 查不到」三档。用户说「帮我查一下 / 搜一下 / 查一查 / 核实一下 / 求证 / 真的假的 / 最新消息 / 调研 / 打听 / 找模型讨论」，或问「你觉得呢 / 你怎么看」要带依据的意见时用。 
+# 高级搜索 · 作业手册
+
+&gt; 目的：把「上网查 / 核实 / 找人商量」做成有方法、有验收的活——用一个网页版高级模型**多轮讨论**，而不是丢一句话等答案。网页版模型本身会联网检索，不必再叮嘱它&quot;记得去搜&quot;；重点是把讨论问到位、再把关键结论交叉核实。
+&gt; **顺序只是建议**：下面的流程可以按情况调整、跳着做、并行做；**验收必须过**。
+&gt; **有实测 / 旧资料也要搜**：这一轮搜索不是「填空」（只补不知道的空），而是**补足与拓广信息**——即使手头已有本机实测结果、或能参考旧作业 / 旧经验 / 官方文档，也要走一轮高级搜索获取更多信息；实测 / 旧资料只作补充与校验，**不能替代**搜索。
+
+## 何时用
+
+- 需要联网查资料、拿最新或站外信息（超出自身知识、或要实时数据）。
+- 要核实一个事实、验证一个猜想/方案，需要多方来源交叉印证。
+- 需要「找人商量」：拿一个设计、判断或方案去跟高级模型多轮讨论、让它挑刺，帮你把交付内容想清楚、定下来。
+- 用户问「**你觉得呢 / 你怎么看 / 给个建议**」：要的是**有依据的判断**，不是凭印象拍——先按这本跟高级模型讨论、核实，再给带依据的意见。
+
+## 何时不用
+
+- 答案已在手头文件或记忆里，或纯离线任务 → 直接做，不必联网。
+- 只是普通网页打开/操作、不是为取信息或讨论 → 用浏览器能力即可，不走这本。
+
+## 前置条件
+
+- **网络环境**：先判断能否访问境外服务（有无 vpn/代理）——它决定选哪些模型（见步骤 1）。
+- **浏览器：用你所在环境自带的那个**——在 orca 里就用 orca 内置浏览器（`orca tab` / `orca eval`），在别的 agent 里就用它自带的浏览器；**先看有没有已经开着的窗口/标签，有就复用、切过去用，不要再新开**。不要另起外挂浏览器（如独立的 playwright / agent-browser 实例），除非内置的确实做不了，并跟用户说明。系统默认浏览器通常不能被程序驱动——只有内置不可用、且用户愿意手动操作时，才引导用户自己点，按其反馈判定，结果标「未验证（人工操作）」。
+- **账号**：所选模型的网页能正常打开；需要登录先登录。
+- **用户确认**：用哪个模型必须先跟用户确认后再用（见步骤 1）。
+
+## 步骤
+
+1. **看网络环境，选定并跟用户确认模型**
+   - 做：先探测当前能否访问境外服务，据此给候选并让用户确认——能访问境外：优先 gpt（chatgpt），其次 gemini 等；不能访问境外：优先 deepseek，其次豆包；拿不准或用户另有偏好 → 直接问用户，别自己定。
+   - 需要的能力：网络连通性判断。
+   - 验收：说清「能 / 不能访问境外」及依据；用户已明确同意用哪个模型。
+
+2. **进入所选模型的网页版对话（优先复用已开着的）**
+   - 做：**先列一下已经开着的窗口/标签**（orca 里用 `orca tab list`），有目标模型的页面就切过去复用；确实没有才新开（orca 里用 `orca tab create --url &lt;模型网址&gt;`）。进入对话、需要登录先登录，确保能输入。在 orca 里用 `orca eval --page &lt;id&gt; --expression '&lt;js&gt;'` 在页面里填字、点发送、读回复；页面元素会随版本变，先探测输入框再操作。
+   - 需要的能力：内置浏览器驱动（列出/复用/新建标签、填字、发送、读取回复）。
+   - 验收：对话页已就绪、能发送；没有另起多余的浏览器实例；人工操作的路径，结果标「未验证（人工操作）」。
+
+3. **多轮讨论，并交叉验证**
+   - 做：**别只问一句**。把目标/问题拆清楚发过去，接着**追问、让它挑刺、自我核查、给取舍理由**——像和一位专家来回讨论，直到把要查的事实、要定的方案讨论清楚（这正是它比&quot;问一句搜一下&quot;更有用的地方）。涉及事实、数据、关键结论时，再用**第二种独立来源**核对（不同模型、不同站点，或「模型结论 + 可点开核对的原始来源链接」两两搭配）。结果分「已核实 / 存疑 / 查不到」三档，不把单个模型的断言直接当事实。
+   - 需要的能力：浏览器自动化（填输入框、发送、读回复）；可选网页抓取/搜索辅助核对来源。
+   - 验收：拿到针对问题的明确结论；关键事实满足「两条相互独立、来源不同」的佐证，否则明确标「存疑 / 查不到」；能用一句话说清结论是什么、依据来自哪里、还有哪些存疑。人工操作的路径，结果标「未验证（人工操作）」。
+">
+<div class="row-top"><h3 class="row-title">高级搜索 · 作业手册</h3><span class="row-meta mono">advanced-web-research · 更新于 2026-12-10</span></div>
+<p class="desc">用网页版高级模型做联网检索、多轮讨论和多方交叉验证：查资料、取最新或站外信息、核实事实、验证猜想，或把一件事/一个方案和模型讨论清楚后定下交付。结果分「已核实 / 存疑 / 查不到」三档。用户说「帮我查一下 / 搜一下 / 查一查 / 核实一下 / 求证 / 真的假的 / 最新消息 / 调研 / 打听 / 找模型讨论」，或问「你觉得呢 / 你怎么看」要带依据的意见时用。</p>
+<p class="row-when"><span class="lbl">何时用</span>需要联网查资料、核实事实、验证猜想，或要跟网页版高级模型多轮讨论敲定方案时；用户问「你觉得呢 / 你怎么看」要带依据的判断时也走这本。</p>
+<p class="row-steps"><span class="lbl">大致步骤</span>看网络环境，选定并跟用户确认模型<span class="arrow">→</span>进入所选模型的网页版对话<span class="arrow">→</span>多轮讨论，并交叉验证</p>
+<div class="row-foot"><span class="mono path">高级搜索/advanced-web-research.md</span><button type="button" class="exp-detail doc-detail" data-title="高级搜索 · 作业手册" data-target="doc-0-src">详情</button></div><div class="doc-src" id="doc-0-src" hidden="until-found"><h3 class="doc-h">高级搜索 · 作业手册</h3><blockquote>目的：把「上网查 / 核实 / 找人商量」做成有方法、有验收的活——用一个网页版高级模型<strong>多轮讨论</strong>，而不是丢一句话等答案。网页版模型本身会联网检索，不必再叮嘱它&quot;记得去搜&quot;；重点是把讨论问到位、再把关键结论交叉核实。</blockquote><blockquote><strong>顺序只是建议</strong>：下面的流程可以按情况调整、跳着做、并行做；<strong>验收必须过</strong>。</blockquote><blockquote><strong>有实测 / 旧资料也要搜</strong>：这一轮搜索不是「填空」（只补不知道的空），而是<strong>补足与拓广信息</strong>——即使手头已有本机实测结果、或能参考旧作业 / 旧经验 / 官方文档，也要走一轮高级搜索获取更多信息；实测 / 旧资料只作补充与校验，<strong>不能替代</strong>搜索。</blockquote><h3 class="doc-h">何时用</h3><ul><li>需要联网查资料、拿最新或站外信息（超出自身知识、或要实时数据）。</li><li>要核实一个事实、验证一个猜想/方案，需要多方来源交叉印证。</li><li>需要「找人商量」：拿一个设计、判断或方案去跟高级模型多轮讨论、让它挑刺，帮你把交付内容想清楚、定下来。</li><li>用户问「<strong>你觉得呢 / 你怎么看 / 给个建议</strong>」：要的是<strong>有依据的判断</strong>，不是凭印象拍——先按这本跟高级模型讨论、核实，再给带依据的意见。</li></ul><h3 class="doc-h">何时不用</h3><ul><li>答案已在手头文件或记忆里，或纯离线任务 → 直接做，不必联网。</li><li>只是普通网页打开/操作、不是为取信息或讨论 → 用浏览器能力即可，不走这本。</li></ul><h3 class="doc-h">前置条件</h3><ul><li><strong>网络环境</strong>：先判断能否访问境外服务（有无 VPN/代理）——它决定选哪些模型（见步骤 1）。</li><li><strong>浏览器：用你所在环境自带的那个</strong>——在 Orca 里就用 Orca 内置浏览器（<code>orca tab</code> / <code>orca eval</code>），在别的 agent 里就用它自带的浏览器；<strong>先看有没有已经开着的窗口/标签，有就复用、切过去用，不要再新开</strong>。不要另起外挂浏览器（如独立的 playwright / agent-browser 实例），除非内置的确实做不了，并跟用户说明。系统默认浏览器通常不能被程序驱动——只有内置不可用、且用户愿意手动操作时，才引导用户自己点，按其反馈判定，结果标「未验证（人工操作）」。</li><li><strong>账号</strong>：所选模型的网页能正常打开；需要登录先登录。</li><li><strong>用户确认</strong>：用哪个模型必须先跟用户确认后再用（见步骤 1）。</li></ul><h3 class="doc-h">步骤</h3><ol><li><strong>看网络环境，选定并跟用户确认模型</strong></li></ol><p>- 做：先探测当前能否访问境外服务，据此给候选并让用户确认——能访问境外：优先 GPT（ChatGPT），其次 Gemini 等；不能访问境外：优先 DeepSeek，其次豆包；拿不准或用户另有偏好 → 直接问用户，别自己定。 - 需要的能力：网络连通性判断。 - 验收：说清「能 / 不能访问境外」及依据；用户已明确同意用哪个模型。</p><ol><li><strong>进入所选模型的网页版对话（优先复用已开着的）</strong></li></ol><p>- 做：<strong>先列一下已经开着的窗口/标签</strong>（Orca 里用 <code>orca tab list</code>），有目标模型的页面就切过去复用；确实没有才新开（Orca 里用 <code>orca tab create --url &lt;模型网址&gt;</code>）。进入对话、需要登录先登录，确保能输入。在 Orca 里用 <code>orca eval --page &lt;id&gt; --expression '&lt;js&gt;'</code> 在页面里填字、点发送、读回复；页面元素会随版本变，先探测输入框再操作。 - 需要的能力：内置浏览器驱动（列出/复用/新建标签、填字、发送、读取回复）。 - 验收：对话页已就绪、能发送；没有另起多余的浏览器实例；人工操作的路径，结果标「未验证（人工操作）」。</p><ol><li><strong>多轮讨论，并交叉验证</strong></li></ol><p>- 做：<strong>别只问一句</strong>。把目标/问题拆清楚发过去，接着<strong>追问、让它挑刺、自我核查、给取舍理由</strong>——像和一位专家来回讨论，直到把要查的事实、要定的方案讨论清楚（这正是它比&quot;问一句搜一下&quot;更有用的地方）。涉及事实、数据、关键结论时，再用<strong>第二种独立来源</strong>核对（不同模型、不同站点，或「模型结论 + 可点开核对的原始来源链接」两两搭配）。结果分「已核实 / 存疑 / 查不到」三档，不把单个模型的断言直接当事实。 - 需要的能力：浏览器自动化（填输入框、发送、读回复）；可选网页抓取/搜索辅助核对来源。 - 验收：拿到针对问题的明确结论；关键事实满足「两条相互独立、来源不同」的佐证，否则明确标「存疑 / 查不到」；能用一句话说清结论是什么、依据来自哪里、还有哪些存疑。人工操作的路径，结果标「未验证（人工操作）」。</p></div>
+</article>
+<article class="sheet" data-hay="work-plan 工作计划 · 作业手册 接到没有现成对口手册、要先想「这活怎么干」的任务时用——分三段：① 跟网页版高级模型轻问一轮出初步方案（思路 + 待确认问题 + 需要的能力清单，标「初步、待推翻」）；② 拉资源清单（本机已装技能、github 成熟项目）；③ 汇合后深辩一轮定最终方案并汇报。 
+# 工作计划 · 作业手册
+
+&gt; 目的：别一上来就闷头干，也别重复造轮子。分三段——**先出一版初步方案给自己找靶子，再拉一张资源清单看手上有什么，最后汇合定稿**。中间那张清单不是步骤：可跳、可并行、哪项不适用就不做。这是「怎么开始」这层的地基，先简单起步，日后慢慢回流加。
+&gt; **手册路由**：需要的能力若已有对口作业手册 / 附属经验手册，先按那本手册做、写明确的调用点，不另起一套；只有没有对口手册时才落到工具 skill / mcp / cli 与现场兜底。本手册的显式调用点是《高级搜索》——① 轻问一轮、③ 深辩一轮都按它做。
+
+## 何时用
+
+- 任务不小、没有现成对口手册，需要先想清楚「怎么做 / 用什么 / 怎么拆」。
+- 要定方案、做技术选型、评估可行性，或用户让你「先规划一下 / 想个思路」。
+
+## 何时不用
+
+- 任务琐碎、一眼能做完 → 直接做。
+- 已经有对口手册 → 按那本手册做（那是「用已有手册」，不是规划）。
+- 方案已经定死、只是执行 → 照做，不必再规划。
+
+## 前置条件
+
+- 这活值得先花点时间规划（不是一两步就完的）。
+- 能访问网页版高级模型、能检索本机技能、能上 github；缺哪样就跳过对应那段并在汇报里标「未做（缺能力）」，别硬编。
+
+## 做法：三段，中间一张清单
+
+整本手册不是一串必须按顺序走的步骤，而是「① 出初步方案 → ② 拉资源清单 → ③ 汇合定稿」三段；第②段可跳、可并行，顺序你自己排。但 **① 和 ③ 里用《高级搜索》跟高级模型讨论是必经的信息收集环节**——即使手头已有本机实测结果、或能参考旧作业 / 旧经验 / 官方文档，也要走一轮补足、拓广信息，不能跳过；实测 / 旧资料只作补充与校验，不能替代这两轮搜索。
+
+### ① 出初步方案（轻问一轮，不是结论）
+
+- 用《高级搜索》跟网页版高级模型**轻问一轮**：把任务目标、要交什么、约束说清楚，让它帮你把活拆开、指出哪里容易错。
+- 产出三样，缺一样不算完：**初步思路**（大致怎么干）、**待确认的问题**（哪些猜想 / 选型没底）、**需要的能力清单**（这活得用到什么本事）。
+- 这份方案**必须标「初步、待推翻」**——它是后面两段的靶子，不是结论；不许拿它直接开工。
+
+### ② 拉资源清单（清单，不是步骤）
+
+按需要一项项过，**可跳、可并行、哪项不适用就不做**；目的不是集齐，是知道手上有什么：
+
+- **本机技能**：先看平台注入了哪些已装 skill，有没有现成能用的。
+- **find-skills**：查有没有可装或可借鉴的技能。
+- **github**：搜同类问题的成熟项目 / 库 / 模板，看维护活跃度、star、许可证、适配度，优先复用、别重复造轮子。
+- **记忆**（可选）：翻一眼有没有做过类似的，有就当线索、不当事实。
+
+每项落一句结论：「有用（是什么、怎么接）」「沾边（能借鉴哪块）」「没有」。**没找到就如实标「没找到 / 需自建」，不算卡住，继续走**——不许假装找到，也不许因为空手就停。
+
+### ③ 汇合定稿（深辩一轮，再汇报）
+
+- 把①留下的问题 + ②找到的资源一起，用《高级搜索》跟高级模型**深辩一轮**：拿资源清单去证伪、补漏、砍掉不现实的，定下最终方案。
+- **汇报交四样**：最终方案（怎么做、先做哪步、遇到什么就停）；每条关键选型的依据与取舍；②里手上有什么、缺什么怎么补；剩下的风险与存疑点。
+
+## 验收
+
+- 最终方案能回答①留下的每一个问题；回答不了的明确标「存疑」，并说清卡在哪。
+- 关键步骤说得出用什么技能 / 项目——不是「到时候再找」。
+- ②里没找到的、缺的能力，在汇报里如实出现。
+
+## 收尾
+
+- 方案真正落地后，若发现「这活值得有本手册」，按需回流成手册；工具 / 参数 / 踩坑进记忆，不进本手册。">
+<div class="row-top"><h3 class="row-title">工作计划 · 作业手册</h3><span class="row-meta mono">work-plan · 更新于 2026-12-11</span></div>
+<p class="desc">接到没有现成对口手册、要先想「这活怎么干」的任务时用——分三段：① 跟网页版高级模型轻问一轮出初步方案（思路 + 待确认问题 + 需要的能力清单，标「初步、待推翻」）；② 拉资源清单（本机已装技能、GitHub 成熟项目）；③ 汇合后深辩一轮定最终方案并汇报。</p>
+<p class="row-when"><span class="lbl">何时用</span>接到一个没有现成对口手册、需要先定整体方案 / 技术路线 / 排期的任务时；用户说「这项目怎么落地 / 先想个思路 / 规划一下 / 怎么安排」时。</p>
+<p class="row-steps"><span class="lbl">大致步骤</span>出初步方案<span class="arrow">→</span>拉资源清单<span class="arrow">→</span>汇合定稿</p>
+<div class="row-foot"><span class="mono path">工作计划/work-plan.md</span><button type="button" class="exp-detail doc-detail" data-title="工作计划 · 作业手册" data-target="doc-1-src">详情</button></div><div class="doc-src" id="doc-1-src" hidden="until-found"><h3 class="doc-h">工作计划 · 作业手册</h3><blockquote>目的：别一上来就闷头干，也别重复造轮子。分三段——<strong>先出一版初步方案给自己找靶子，再拉一张资源清单看手上有什么，最后汇合定稿</strong>。中间那张清单不是步骤：可跳、可并行、哪项不适用就不做。这是「怎么开始」这层的地基，先简单起步，日后慢慢回流加。</blockquote><blockquote><strong>手册路由</strong>：需要的能力若已有对口作业手册 / 附属经验手册，先按那本手册做、写明确的调用点，不另起一套；只有没有对口手册时才落到工具 skill / MCP / CLI 与现场兜底。本手册的显式调用点是《高级搜索》——① 轻问一轮、③ 深辩一轮都按它做。</blockquote><h3 class="doc-h">何时用</h3><ul><li>任务不小、没有现成对口手册，需要先想清楚「怎么做 / 用什么 / 怎么拆」。</li><li>要定方案、做技术选型、评估可行性，或用户让你「先规划一下 / 想个思路」。</li></ul><h3 class="doc-h">何时不用</h3><ul><li>任务琐碎、一眼能做完 → 直接做。</li><li>已经有对口手册 → 按那本手册做（那是「用已有手册」，不是规划）。</li><li>方案已经定死、只是执行 → 照做，不必再规划。</li></ul><h3 class="doc-h">前置条件</h3><ul><li>这活值得先花点时间规划（不是一两步就完的）。</li><li>能访问网页版高级模型、能检索本机技能、能上 GitHub；缺哪样就跳过对应那段并在汇报里标「未做（缺能力）」，别硬编。</li></ul><h3 class="doc-h">做法：三段，中间一张清单</h3><p>整本手册不是一串必须按顺序走的步骤，而是「① 出初步方案 → ② 拉资源清单 → ③ 汇合定稿」三段；第②段可跳、可并行，顺序你自己排。但 <strong>① 和 ③ 里用《高级搜索》跟高级模型讨论是必经的信息收集环节</strong>——即使手头已有本机实测结果、或能参考旧作业 / 旧经验 / 官方文档，也要走一轮补足、拓广信息，不能跳过；实测 / 旧资料只作补充与校验，不能替代这两轮搜索。</p><h4 class="doc-h">① 出初步方案（轻问一轮，不是结论）</h4><ul><li>用《高级搜索》跟网页版高级模型<strong>轻问一轮</strong>：把任务目标、要交什么、约束说清楚，让它帮你把活拆开、指出哪里容易错。</li><li>产出三样，缺一样不算完：<strong>初步思路</strong>（大致怎么干）、<strong>待确认的问题</strong>（哪些猜想 / 选型没底）、<strong>需要的能力清单</strong>（这活得用到什么本事）。</li><li>这份方案<strong>必须标「初步、待推翻」</strong>——它是后面两段的靶子，不是结论；不许拿它直接开工。</li></ul><h4 class="doc-h">② 拉资源清单（清单，不是步骤）</h4><p>按需要一项项过，<strong>可跳、可并行、哪项不适用就不做</strong>；目的不是集齐，是知道手上有什么：</p><ul><li><strong>本机技能</strong>：先看平台注入了哪些已装 SKILL，有没有现成能用的。</li><li><strong>find-skills</strong>：查有没有可装或可借鉴的技能。</li><li><strong>GitHub</strong>：搜同类问题的成熟项目 / 库 / 模板，看维护活跃度、star、许可证、适配度，优先复用、别重复造轮子。</li><li><strong>记忆</strong>（可选）：翻一眼有没有做过类似的，有就当线索、不当事实。</li></ul><p>每项落一句结论：「有用（是什么、怎么接）」「沾边（能借鉴哪块）」「没有」。<strong>没找到就如实标「没找到 / 需自建」，不算卡住，继续走</strong>——不许假装找到，也不许因为空手就停。</p><h4 class="doc-h">③ 汇合定稿（深辩一轮，再汇报）</h4><ul><li>把①留下的问题 + ②找到的资源一起，用《高级搜索》跟高级模型<strong>深辩一轮</strong>：拿资源清单去证伪、补漏、砍掉不现实的，定下最终方案。</li><li><strong>汇报交四样</strong>：最终方案（怎么做、先做哪步、遇到什么就停）；每条关键选型的依据与取舍；②里手上有什么、缺什么怎么补；剩下的风险与存疑点。</li></ul><h3 class="doc-h">验收</h3><ul><li>最终方案能回答①留下的每一个问题；回答不了的明确标「存疑」，并说清卡在哪。</li><li>关键步骤说得出用什么技能 / 项目——不是「到时候再找」。</li><li>②里没找到的、缺的能力，在汇报里如实出现。</li></ul><h3 class="doc-h">收尾</h3><ul><li>方案真正落地后，若发现「这活值得有本手册」，按需回流成手册；工具 / 参数 / 踩坑进记忆，不进本手册。</li></ul></div>
+</article>
+<article class="sheet" data-hay="video-cut 视频切分 · 作业手册 按真实镜头边界把长视频 / 多镜素材切成单镜头片段——ffmpeg 场景检测切点、帧精确重编码切割、机器校验段数与帧数全覆盖无串帧，产出原素材目录下一个只放切片视频的文件夹。典型用于把 ai 生成的短片先拆成单镜头再往下用。 
+# 视频切分 · 作业手册
+
+&gt; 只写方法与验收。需要镜头级的**可复用判据 / 软过渡补刀 / 分类型预设**，读本手册的附属经验手册 `video-cut-exp`，按类型翻到对应节。
+&gt; 工具：用**本机 ffmpeg**（系统安装版；命令与参数走 ffmpeg 自己的文档 / skill，这里只写方法与验收）。
+&gt; **顺序只是建议**：可按素材调整；**验收必须过**。
+
+## 一、何时用
+
+- 把长视频 / 多镜素材按**真实镜头边界**切成单镜头片段。
+- 典型：ai 生成的短片（约 30s、24fps、每支约 8 个镜头），要先拆成单镜头再分别处理或往下用（再剪辑、再生成、逐镜替换等）。
+
+## 二、何时不用
+
+- 要把素材剪成一条**成片**（选镜头、节奏、字幕、包装、导出）→ 走《ai剪辑》。
+- 只需大致分段、不要求帧精确、也不必每段正好一个镜头 → 普通切割即可，不必走本流程。
+
+## 三、前置条件
+
+- 本机有 **ffmpeg**（系统安装版，非便携版），命令行能调用。
+- 明确输入素材与输出位置（默认见第五节「交付约定」）。
+
+## 四、步骤（每步都有验收）
+
+1. **检测镜头切点**
+   - 做：用 ffmpeg 场景检测——`select` 的 `gt(scene,阈值)` + `showinfo`，解析日志里的 `pts_time` 得到切点。阈值按素材选，**选法与判据见附属经验手册 `video-cut-exp` 的 g01**（具体数值不写死在主手册）。
+   - 验收：切点数与素材的镜头过渡数相符——不粘连（漏切）、不过分多切。
+
+2. **帧精确切割**
+   - 做：按切点**重编码切割**（视频 libx264 crf18、音频转 aac），**不要用 `-c copy`**（会 snap 到关键帧、留残帧、切点不准）。首段从 0 开始、末段到片尾。
+   - 验收：每段起止落在检出的切点上，首尾无黑场 / 无残帧。
+
+3. **机器校验**
+   - 做：① 段数 = 镜头数；② 逐段解码帧数 = 该段区间帧数；③ 每段帧数合计 = 源总帧（全覆盖、无空隙、无重叠）；④ 相邻段首尾不串帧——取每段首 / 末帧做 32×32 灰度对比，差异明显。
+   - 验收：四项全过。**软过渡**（渐隐 / 叠化）自动检测切不出时，不在本流程里硬解——交给附属经验手册 `video-cut-exp` 的「软过渡补刀」预设。
+
+## 五、交付约定（默认）
+
+- 在**原素材目录**里新建一个文件夹，**只放切好的视频文件**——不分子文件夹、不生成质检报告。
+- 仅在用户另有要求时才改这个约定。
+">
+<div class="row-top"><h3 class="row-title">视频切分 · 作业手册</h3><span class="row-meta mono">video-cut · 更新于 2026-12-11</span></div>
+<p class="desc">按真实镜头边界把长视频 / 多镜素材切成单镜头片段——ffmpeg 场景检测切点、帧精确重编码切割、机器校验段数与帧数全覆盖无串帧，产出原素材目录下一个只放切片视频的文件夹。典型用于把 AI 生成的短片先拆成单镜头再往下用。</p>
+<p class="row-when"><span class="lbl">何时用</span>手里有长视频或多镜素材、要按真实镜头边界切成一段段单镜头时（比如把一支约 30s、24fps、约 8 个镜头的 AI 生成短片拆成每个镜头一段，再分别处理或往下剪）。</p>
+<p class="row-steps"><span class="lbl">大致步骤</span>检测镜头切点<span class="arrow">→</span>帧精确切割<span class="arrow">→</span>机器校验</p>
+<div class="row-foot"><span class="mono path">视频切分/video-cut.md</span><button type="button" class="exp-detail doc-detail" data-title="视频切分 · 作业手册" data-target="doc-2-src">详情</button></div><div class="doc-src" id="doc-2-src" hidden="until-found"><h3 class="doc-h">视频切分 · 作业手册</h3><blockquote>只写方法与验收。需要镜头级的<strong>可复用判据 / 软过渡补刀 / 分类型预设</strong>，读本手册的附属经验手册 <code>video-cut-exp</code>，按类型翻到对应节。</blockquote><blockquote>工具：用<strong>本机 ffmpeg</strong>（系统安装版；命令与参数走 ffmpeg 自己的文档 / skill，这里只写方法与验收）。</blockquote><blockquote><strong>顺序只是建议</strong>：可按素材调整；<strong>验收必须过</strong>。</blockquote><h3 class="doc-h">一、何时用</h3><ul><li>把长视频 / 多镜素材按<strong>真实镜头边界</strong>切成单镜头片段。</li><li>典型：AI 生成的短片（约 30s、24fps、每支约 8 个镜头），要先拆成单镜头再分别处理或往下用（再剪辑、再生成、逐镜替换等）。</li></ul><h3 class="doc-h">二、何时不用</h3><ul><li>要把素材剪成一条<strong>成片</strong>（选镜头、节奏、字幕、包装、导出）→ 走《AI剪辑》。</li><li>只需大致分段、不要求帧精确、也不必每段正好一个镜头 → 普通切割即可，不必走本流程。</li></ul><h3 class="doc-h">三、前置条件</h3><ul><li>本机有 <strong>ffmpeg</strong>（系统安装版，非便携版），命令行能调用。</li><li>明确输入素材与输出位置（默认见第五节「交付约定」）。</li></ul><h3 class="doc-h">四、步骤（每步都有验收）</h3><ol><li><strong>检测镜头切点</strong></li></ol><p>- 做：用 ffmpeg 场景检测——<code>select</code> 的 <code>gt(scene,阈值)</code> + <code>showinfo</code>，解析日志里的 <code>pts_time</code> 得到切点。阈值按素材选，<strong>选法与判据见附属经验手册 <code>video-cut-exp</code> 的 G01</strong>（具体数值不写死在主手册）。 - 验收：切点数与素材的镜头过渡数相符——不粘连（漏切）、不过分多切。</p><ol><li><strong>帧精确切割</strong></li></ol><p>- 做：按切点<strong>重编码切割</strong>（视频 libx264 crf18、音频转 aac），<strong>不要用 <code>-c copy</code></strong>（会 snap 到关键帧、留残帧、切点不准）。首段从 0 开始、末段到片尾。 - 验收：每段起止落在检出的切点上，首尾无黑场 / 无残帧。</p><ol><li><strong>机器校验</strong></li></ol><p>- 做：① 段数 = 镜头数；② 逐段解码帧数 = 该段区间帧数；③ 每段帧数合计 = 源总帧（全覆盖、无空隙、无重叠）；④ 相邻段首尾不串帧——取每段首 / 末帧做 32×32 灰度对比，差异明显。 - 验收：四项全过。<strong>软过渡</strong>（渐隐 / 叠化）自动检测切不出时，不在本流程里硬解——交给附属经验手册 <code>video-cut-exp</code> 的「软过渡补刀」预设。</p><h3 class="doc-h">五、交付约定（默认）</h3><ul><li>在<strong>原素材目录</strong>里新建一个文件夹，<strong>只放切好的视频文件</strong>——不分子文件夹、不生成质检报告。</li><li>仅在用户另有要求时才改这个约定。</li></ul></div><div class="exp-attach">
+<details class="exp-book" open>
+  <summary class="exp-book-summary">附属经验手册：视频切分 · 经验手册 <span class="mono">video-cut-exp · 共享 · 4 个类型节</span></summary>
+  <div class="exp-book-body">
+    <p class="exp-book-lede">〈视频切分〉作业手册的附属经验手册：只放可复用的切分判据 / 软过渡补刀 / 分类型预设，不放做法与验收。随主手册一起复制 / 同步；检索到主手册级后由模型自己翻到对应节。</p>
+    <div class="exp-group"><div class="exp-group-label">一、通用经验</div><details class="exp-node exp-sec" data-key="exp-video-cut-exp-s0">
+  <summary class="exp-summary"><span class="exp-title">G01 阈值选择判据</span><span class="exp-preview"></span><button type="button" class="exp-detail" data-title="G01 阈值选择判据" data-target="exp-video-cut-exp-s0-src">详情</button></summary>
+  <div class="exp-node-body" id="exp-video-cut-exp-s0-body"><ul class="exp-skel"><li>核心结构 / 判据：阈值偏高 → 漏切（两镜粘连、某支 0 切点）；偏低 → 过分割。AI 生成类素材从 0.15 起，…</li><li>适配规则：阈值随素材类型不同；每换一批素材重新看检测结果再定，不照抄上一次。</li><li>适用边界：软过渡（渐隐 / 叠化）常低于阈值切不出，见「软过渡补刀」预设。</li></ul></div>
+  <div class="exp-detail-src" id="exp-video-cut-exp-s0-src" hidden="until-found"><ul><li><strong>核心结构 / 判据</strong>：阈值偏高 → 漏切（两镜粘连、某支 0 切点）；偏低 → 过分割。AI 生成类素材从 0.15 起，遇特殊素材按需调。调整目标只有一个：检出切点 ≈ 真实镜头过渡。</li><li><strong>适配规则</strong>：阈值随素材类型不同；每换一批素材重新看检测结果再定，不照抄上一次。</li><li><strong>适用边界</strong>：软过渡（渐隐 / 叠化）常低于阈值切不出，见「软过渡补刀」预设。</li></ul></div>
+</details><details class="exp-node exp-sec" data-key="exp-video-cut-exp-s1">
+  <summary class="exp-summary"><span class="exp-title">G02 帧精确重编码 vs `-c copy` 的取舍</span><span class="exp-preview"></span><button type="button" class="exp-detail" data-title="G02 帧精确重编码 vs `-c copy` 的取舍" data-target="exp-video-cut-exp-s1-src">详情</button></summary>
+  <div class="exp-node-body" id="exp-video-cut-exp-s1-body"><ul class="exp-skel"><li>核心结构 / 判据：切点要落准，必须重编码切割；-c copy 只能 snap 到关键帧、会带进残帧、切点不准。所以默认…</li><li>适配规则：对画质 / 速度另有要求时，编码参数按当前 ffmpeg 能力调，但「必须重编码、不能用 -c copy」这条…</li><li>适用边界：纯做长度裁剪、完全不管切点是否落在镜头边界时，才可用 -c copy——但那不属于本流程。</li></ul></div>
+  <div class="exp-detail-src" id="exp-video-cut-exp-s1-src" hidden="until-found"><ul><li><strong>核心结构 / 判据</strong>：切点要落准，必须<strong>重编码</strong>切割；<code>-c copy</code> 只能 snap 到关键帧、会带进残帧、切点不准。所以默认重编码（视频 libx264 crf18、音频 aac）。</li><li><strong>适配规则</strong>：对画质 / 速度另有要求时，编码参数按当前 ffmpeg 能力调，但「必须重编码、不能用 <code>-c copy</code>」这条判据不变。</li><li><strong>适用边界</strong>：纯做长度裁剪、完全不管切点是否落在镜头边界时，才可用 <code>-c copy</code>——但那不属于本流程。</li></ul></div>
+</details><details class="exp-node exp-sec" data-key="exp-video-cut-exp-s2">
+  <summary class="exp-summary"><span class="exp-title">G03 机器校验口径</span><span class="exp-preview"></span><button type="button" class="exp-detail" data-title="G03 机器校验口径" data-target="exp-video-cut-exp-s2-src">详情</button></summary>
+  <div class="exp-node-body" id="exp-video-cut-exp-s2-body"><ul class="exp-skel"><li>核心结构 / 判据：四项全过才算切对——① 段数 = 镜头数；② 逐段解码帧数 = 区间帧数；③ 各段帧数合计 = 源总…</li><li>适配规则：帧数以解码后实际帧数为准，不用时间估算（fps × 时长会累计误差）。</li><li>适用边界：极短镜头（帧数很少）时首尾对比参考意义下降，需结合目视。</li></ul></div>
+  <div class="exp-detail-src" id="exp-video-cut-exp-s2-src" hidden="until-found"><ul><li><strong>核心结构 / 判据</strong>：四项全过才算切对——① 段数 = 镜头数；② 逐段解码帧数 = 区间帧数；③ 各段帧数合计 = 源总帧（全覆盖、无空隙、无重叠）；④ 相邻段首 / 末帧做 32×32 灰度对比差异明显（不串帧）。</li><li><strong>适配规则</strong>：帧数以<strong>解码后实际帧数</strong>为准，不用时间估算（fps × 时长会累计误差）。</li><li><strong>适用边界</strong>：极短镜头（帧数很少）时首尾对比参考意义下降，需结合目视。</li></ul></div>
+</details></div><div class="exp-group"><div class="exp-group-label">二、分类型预设</div><details class="exp-node exp-sec" data-key="exp-video-cut-exp-s3">
+  <summary class="exp-summary"><span class="exp-title">软过渡补刀</span><span class="exp-preview"></span><button type="button" class="exp-detail" data-title="软过渡补刀" data-target="exp-video-cut-exp-s3-src">详情</button></summary>
+  <div class="exp-node-body" id="exp-video-cut-exp-s3-body"><ul class="exp-skel"><li>说明：自动场景检测切不出的渐隐 / 叠化等软过渡，用本预设补一刀。</li></ul><div class="exp-pre-row"><span class="exp-title">P01 软过渡补刀</span><span class="exp-preview">机器检测漏切、出现两镜粘连（尤其渐隐 / 叠化处）。</span><button type="button" class="exp-detail" data-title="P01 软过渡补刀" data-target="exp-video-cut-exp-p4-src">详情</button></div>
+  <div class="exp-detail-src" id="exp-video-cut-exp-p4-src" hidden="until-found"><ul><li><strong>适用场景</strong>：机器检测漏切、出现两镜粘连（尤其渐隐 / 叠化处）。</li><li><strong>核心结构</strong>：在问题段前后 <strong>±0.5s 内逐帧做 scene 分</strong>，取分值峰值帧作为真实过渡帧，在该帧补一个切点再切。</li><li><strong>适配规则</strong>：窗口 ±0.5s 可按素材调整；峰值要明显高于邻近帧才补，避免误切。</li><li><strong>参考样例</strong>（示范「峰值定位」法，不是固定值）：某置景陈列类素材过渡约在 4.0s 附近、某家庭场景类约在 6.17s 附近——具体时间随素材而变。</li><li><strong>排除条件</strong>：硬切（无过渡）不需要；峰值不明显时别硬补。</li></ul></div></div>
+  <div class="exp-detail-src" id="exp-video-cut-exp-s3-src" hidden="until-found"><ul><li>说明：自动场景检测切不出的渐隐 / 叠化等<strong>软过渡</strong>，用本预设补一刀。</li></ul></div>
+</details></div>
+  </div>
+</details>
+</div>
+</article>
+<article class="sheet" data-hay="wrap-up 收尾与回流 · 作业手册 把一段活收干净：方法 / 验收变了就改手册；坑、报错、参数、实测不进手册；工具写成可替换的参考；共享手册先复制到私有再改或反馈维护者。改完跑 finish 并说清改了哪几本。用户提了才做，别每轮跑。 
+# 收尾与回流 · 作业手册
+
+&gt; 目的：把这次的活收干净——该进手册的进手册，坑不进手册，其余交给各自该管的系统。**这不是每轮都要跑的流程**，用户提了才做。
+
+## 何时用
+
+- 用户说「固化 / 收尾 / 整理手册 / 回流 / 沉淀 / 总结这次」。
+- 一段活做完，手上确实攒下了「以后还能复用」的方法或验收，要落账。
+
+## 何时不用
+
+- 纯使用、没动过手册、也没攒下新方法 → 什么都不用做。
+- 用户没提、也没到段落收尾 → **别每轮跑**（费 token，用户会烦）。
+
+## 前置条件
+
+- 知道这次用了哪些手册、改了什么、踩到什么（当前对话一定看得到；其他对话能找到多少算多少，不勉强）。
+- 能改手册、能跑脚本。
+
+## 做法：按落点过一遍
+
+不用按顺序，按下面的落点对一遍就行：
+
+- **方法 / 验收变了 → 改手册**：私有手册直接改；**共享手册先复制到私有再改**，或把改进反馈维护者（共享库本地只读，别直接动）。
+- **有值得复用的结构 / 样例 → 归附属经验手册**：先问三条——能脱离这次任务再用吗？作业手册和已有经验没覆盖吗？说得清适用条件、别人拿来就能借鉴吗？三条全中才收。有对应经验手册就加一条（**书本目录两层**：① 通用经验 ② 分类型预设，节内 1/2/3；每个预设写清**核心结构 + 适配规则**，编号稳定不重排）；还没有就先问用户要不要建 `&lt;作业手册id&gt;-exp`（主手册 + 它当一组，一起复制 / 同步 / 看板展示）。**顺手把同类型重复的合并、被替代的删掉**（同条件重复→合并；同条件新的明确更好→新替旧保留旧号并标注；条件不同→并存写清适用；说不清→先不收）。经验手册**不设条数上限**，但每条都得有增量。
+- **坑 / 报错 / 参数 / 实测数字 → 不进手册**：手册只留下限（怎么做、怎么算对）；这些留给该管它们的系统，别写进手册正文，也别塞进经验手册。
+- **工具 → 可以写进手册，当参考**：用户点名的、或当前确实好用的工具可以写名字，标「参考 / 用户指定 / 当前可行」，**保持可替换**——发现更顺手的就换，收尾时把手册改掉。
+- **拿不准 → 问用户**：别把半成品硬写进手册。
+
+动笔时：
+
+- **删旧替旧、不叠新**：新做法覆盖旧做法；作废的删掉或标「已作废」，别让新旧并存。
+- **只改这次真的用到的**：没碰过的手册别顺手改。
+
+改完：
+
+- 跑 `node &lt;skill目录&gt;/scripts/finish.mjs`（重建看板 → 自检 → 列清单）；**退出码非 0 就修到 0**。
+- 跟用户说清：这次改了哪几本、哪几处；真没东西可回流也直说，别编。
+
+## 验收
+
+- 方法 / 验收的改动已落进对应手册；手册里没有「常见坑」这类内容，也没有硬塞进去的报错和参数。
+- 值得复用的结构 / 样例已归进经验手册（或问过用户要不要建）；经验手册里没有同条件的重复条目，被替代的旧条已删。
+- 工具写成参考、标了可替换，不是白名单。
+- `finish` 退出码 0，看板是新的。
+- 共享手册没有被直接改（改的是私有副本），或改进已反馈维护者。
+- 汇报里说得出改了哪几本、哪几处。">
+<div class="row-top"><h3 class="row-title">收尾与回流 · 作业手册</h3><span class="row-meta mono">wrap-up · 更新于 2026-12-10</span></div>
+<p class="desc">把一段活收干净：方法 / 验收变了就改手册；坑、报错、参数、实测不进手册；工具写成可替换的参考；共享手册先复制到私有再改或反馈维护者。改完跑 finish 并说清改了哪几本。用户提了才做，别每轮跑。</p>
+<p class="row-when"><span class="lbl">何时用</span>一段活做完、想把可复用的方法沉淀下来时；用户说「固化 / 收尾 / 整理手册 / 回流 / 沉淀 / 总结这次」时。</p>
+<p class="row-steps"><span class="lbl">大致步骤</span>做法：按落点过一遍</p>
+<div class="row-foot"><span class="mono path">收尾与回流/wrap-up.md</span><button type="button" class="exp-detail doc-detail" data-title="收尾与回流 · 作业手册" data-target="doc-3-src">详情</button></div><div class="doc-src" id="doc-3-src" hidden="until-found"><h3 class="doc-h">收尾与回流 · 作业手册</h3><blockquote>目的：把这次的活收干净——该进手册的进手册，坑不进手册，其余交给各自该管的系统。<strong>这不是每轮都要跑的流程</strong>，用户提了才做。</blockquote><h3 class="doc-h">何时用</h3><ul><li>用户说「固化 / 收尾 / 整理手册 / 回流 / 沉淀 / 总结这次」。</li><li>一段活做完，手上确实攒下了「以后还能复用」的方法或验收，要落账。</li></ul><h3 class="doc-h">何时不用</h3><ul><li>纯使用、没动过手册、也没攒下新方法 → 什么都不用做。</li><li>用户没提、也没到段落收尾 → <strong>别每轮跑</strong>（费 token，用户会烦）。</li></ul><h3 class="doc-h">前置条件</h3><ul><li>知道这次用了哪些手册、改了什么、踩到什么（当前对话一定看得到；其他对话能找到多少算多少，不勉强）。</li><li>能改手册、能跑脚本。</li></ul><h3 class="doc-h">做法：按落点过一遍</h3><p>不用按顺序，按下面的落点对一遍就行：</p><ul><li><strong>方法 / 验收变了 → 改手册</strong>：私有手册直接改；<strong>共享手册先复制到私有再改</strong>，或把改进反馈维护者（共享库本地只读，别直接动）。</li><li><strong>有值得复用的结构 / 样例 → 归附属经验手册</strong>：先问三条——能脱离这次任务再用吗？作业手册和已有经验没覆盖吗？说得清适用条件、别人拿来就能借鉴吗？三条全中才收。有对应经验手册就加一条（<strong>书本目录两层</strong>：① 通用经验 ② 分类型预设，节内 1/2/3；每个预设写清<strong>核心结构 + 适配规则</strong>，编号稳定不重排）；还没有就先问用户要不要建 <code>&lt;作业手册id&gt;-exp</code>（主手册 + 它当一组，一起复制 / 同步 / 看板展示）。<strong>顺手把同类型重复的合并、被替代的删掉</strong>（同条件重复→合并；同条件新的明确更好→新替旧保留旧号并标注；条件不同→并存写清适用；说不清→先不收）。经验手册<strong>不设条数上限</strong>，但每条都得有增量。</li><li><strong>坑 / 报错 / 参数 / 实测数字 → 不进手册</strong>：手册只留下限（怎么做、怎么算对）；这些留给该管它们的系统，别写进手册正文，也别塞进经验手册。</li><li><strong>工具 → 可以写进手册，当参考</strong>：用户点名的、或当前确实好用的工具可以写名字，标「参考 / 用户指定 / 当前可行」，<strong>保持可替换</strong>——发现更顺手的就换，收尾时把手册改掉。</li><li><strong>拿不准 → 问用户</strong>：别把半成品硬写进手册。</li></ul><p>动笔时：</p><ul><li><strong>删旧替旧、不叠新</strong>：新做法覆盖旧做法；作废的删掉或标「已作废」，别让新旧并存。</li><li><strong>只改这次真的用到的</strong>：没碰过的手册别顺手改。</li></ul><p>改完：</p><ul><li>跑 <code>node &lt;skill目录&gt;/scripts/finish.mjs</code>（重建看板 → 自检 → 列清单）；<strong>退出码非 0 就修到 0</strong>。</li><li>跟用户说清：这次改了哪几本、哪几处；真没东西可回流也直说，别编。</li></ul><h3 class="doc-h">验收</h3><ul><li>方法 / 验收的改动已落进对应手册；手册里没有「常见坑」这类内容，也没有硬塞进去的报错和参数。</li><li>值得复用的结构 / 样例已归进经验手册（或问过用户要不要建）；经验手册里没有同条件的重复条目，被替代的旧条已删。</li><li>工具写成参考、标了可替换，不是白名单。</li><li><code>finish</code> 退出码 0，看板是新的。</li><li>共享手册没有被直接改（改的是私有副本），或改进已反馈维护者。</li><li>汇报里说得出改了哪几本、哪几处。</li></ul></div>
+</article>
+<article class="sheet" data-hay="prompt-splitting 提示词拆分 · 作业手册 把要喂给另一个 ai 模型的提示词按「先结构、后维度、再内容」拆开的方法——任何写提示词（生图 / 生视频 / 写作指令 / 任意生成模型）都适用，产出结构清楚、不漏维度、不揉成散文的提示词。 
+# 提示词拆分 · 作业手册
+
+&gt; 只写方法与验收。**核心硬规矩：先结构，后维度，再内容**——结构没定不写内容；维度名和顺序没列全不填；交付按维度分行，不揉成散文。
+&gt; **顺序只是建议**：下面的步骤可以按情况调整、跳着做、并行做；**验收必须过**。
+&gt; 这本只讲**通用拆分方法**；具体可复用的结构样例（某类的维度清单 / 预设）放在各手册的经验手册里，不搬进这本。它与《ai生成》《写作》等是「方法 ↔ 应用」关系：**写提示词的拆分方法以这本为准**，各手册负责自己领域的落地（ai生成 的生图生视频、写作 的文案口播等）。
+
+## 一、何时用
+
+- 要写或改一条喂给另一个 ai 模型（生图、生视频、写作指令、任意生成模型）的提示词时。
+- 手里的提示词是一大段散文、漏维度、顺序乱，要整理成结构化交付物时。
+
+## 二、何时不用
+
+- 纯拿现成提示词跑图 / 跑视频、调模型参数 → 用对应工具 skill。
+- 写给人看的普通文案 / 文章成品本身 → 写作手册（写作的产出是文字；这本产出的是「喂模型的指令结构」，两者不同）。
+- 不涉及模型生成、只是一般结构梳理 → 不必套这本。
+
+## 三、前置条件（先确认再动笔）
+
+1. **目标与交付物**：喂给哪个模型、要它产出什么（图 / 视频 / 文字）、有没有格式要求。
+2. **硬事实**：必须出现的主体、动作、必须成立的关系、身份 / 产品一致性、必须出现的文字原文。
+3. **有没有贴得上的类型结构**（见第六节「结构从哪来」）。
+4. **风格 / 方向**：用户指定了没有；没有就先给 1–2 个候选让用户选。
+
+## 四、做法（步骤只是其中一种写法，每步落验收）
+
+1. **搭结构（不写内容）**
+   - 做：先判有没有贴得上的类型结构（经验手册 / 结构库 / 记忆里现成的），有就参考并按当次需求调整，没有就自写；只列「维度名（或段位名）+ 先后顺序」，这一步一个字的具体内容都不写。
+   - 验收：说清用哪个结构或自写；有维度 / 段位清单和顺序；不是把自然段当维度。
+
+2. **按结构填内容（不新增维度）**
+   - 做：只填第 1 步列出的维度；要增删维度先回第 1 步改结构，不在填充时临时加；按【维度】：内容一行一个，保留分行。
+   - 验收：先有清单、后有内容；保留分行；顺序对得上，没临时加维度。
+
+3. **交付给用户（按需，不代用户判质量）**
+   - 做：把结构化提示词直接交给用户；用户要改就按反馈回第 1 / 2 步重来；要不要真的拿去跑模型由用户决定。
+   - 验收：交付物按维度分行、结构清楚、用户能直接拿去用。
+
+## 五、贯穿判据
+
+- **结构是参考、不复刻**：有对口类型结构先参考，再按当次需求写维度；结构本身不照搬。
+- **给方向不代笔**：模型是艺术家——只给方向 / 氛围 / 身份 / 约束 + 必须成立的硬事实，别写死细节、别用一堆要求绑住它、影响它发挥。
+- **删掉形容词还剩几个能拍的画面？** 剩不到三个就是作文式提示词（要具体＝「看得见什么」，不是列一堆「不许怎样」）。
+- **必写的只有真硬事实**：必须出现的文字原文、主体、动作、必须成立的关系、身份 / 产品一致性；拿不到就标 need、不编。
+
+## 六、结构从哪来
+
+- **先查已有类型结构**：各手册经验手册里的预设（如《ai生成》的 h人像 / p人物资产图 / d商品 / a海报 / v视频 等），以及记忆里的类型结构库（现成 7 类：单品侧视样机 / 手办三视图 / 底板 / 一体浮雕 / 单款海报 / 成套海报 / 双面说明卡）。
+- **没有贴得上的就自写结构**：按「是谁 → 做什么 → 在哪 → 怎么拍 → 什么系统 → 表面 → 色 → 明暗 → …」自列维度与顺序。
+- 结构样例归各手册的经验手册，这本只给方法和判据。">
+<div class="row-top"><h3 class="row-title">提示词拆分 · 作业手册</h3><span class="row-meta mono">prompt-splitting · 更新于 2026-12-11</span></div>
+<p class="desc">把要喂给另一个 AI 模型的提示词按「先结构、后维度、再内容」拆开的方法——任何写提示词（生图 / 生视频 / 写作指令 / 任意生成模型）都适用，产出结构清楚、不漏维度、不揉成散文的提示词。</p>
+<p class="row-when"><span class="lbl">何时用</span>要写或改一条喂给另一个 AI 模型（生图 / 生视频 / 写作 / 任意生成模型）的提示词，要求结构清楚、维度不漏、按维度分行时。</p>
+<p class="row-steps"><span class="lbl">大致步骤</span>搭结构<span class="arrow">→</span>按结构填内容<span class="arrow">→</span>交付给用户</p>
+<div class="row-foot"><span class="mono path">提示词拆分/prompt-splitting.md</span><button type="button" class="exp-detail doc-detail" data-title="提示词拆分 · 作业手册" data-target="doc-4-src">详情</button></div><div class="doc-src" id="doc-4-src" hidden="until-found"><h3 class="doc-h">提示词拆分 · 作业手册</h3><blockquote>只写方法与验收。<strong>核心硬规矩：先结构，后维度，再内容</strong>——结构没定不写内容；维度名和顺序没列全不填；交付按维度分行，不揉成散文。</blockquote><blockquote><strong>顺序只是建议</strong>：下面的步骤可以按情况调整、跳着做、并行做；<strong>验收必须过</strong>。</blockquote><blockquote>这本只讲<strong>通用拆分方法</strong>；具体可复用的结构样例（某类的维度清单 / 预设）放在各手册的经验手册里，不搬进这本。它与《AI生成》《写作》等是「方法 ↔ 应用」关系：<strong>写提示词的拆分方法以这本为准</strong>，各手册负责自己领域的落地（AI生成 的生图生视频、写作 的文案口播等）。</blockquote><h3 class="doc-h">一、何时用</h3><ul><li>要写或改一条喂给另一个 AI 模型（生图、生视频、写作指令、任意生成模型）的提示词时。</li><li>手里的提示词是一大段散文、漏维度、顺序乱，要整理成结构化交付物时。</li></ul><h3 class="doc-h">二、何时不用</h3><ul><li>纯拿现成提示词跑图 / 跑视频、调模型参数 → 用对应工具 skill。</li><li>写给人看的普通文案 / 文章成品本身 → 写作手册（写作的产出是文字；这本产出的是「喂模型的指令结构」，两者不同）。</li><li>不涉及模型生成、只是一般结构梳理 → 不必套这本。</li></ul><h3 class="doc-h">三、前置条件（先确认再动笔）</h3><ol><li><strong>目标与交付物</strong>：喂给哪个模型、要它产出什么（图 / 视频 / 文字）、有没有格式要求。</li><li><strong>硬事实</strong>：必须出现的主体、动作、必须成立的关系、身份 / 产品一致性、必须出现的文字原文。</li><li><strong>有没有贴得上的类型结构</strong>（见第六节「结构从哪来」）。</li><li><strong>风格 / 方向</strong>：用户指定了没有；没有就先给 1–2 个候选让用户选。</li></ol><h3 class="doc-h">四、做法（步骤只是其中一种写法，每步落验收）</h3><ol><li><strong>搭结构（不写内容）</strong></li></ol><p>- 做：先判有没有贴得上的类型结构（经验手册 / 结构库 / 记忆里现成的），有就参考并按当次需求调整，没有就自写；只列「维度名（或段位名）+ 先后顺序」，这一步一个字的具体内容都不写。 - 验收：说清用哪个结构或自写；有维度 / 段位清单和顺序；不是把自然段当维度。</p><ol><li><strong>按结构填内容（不新增维度）</strong></li></ol><p>- 做：只填第 1 步列出的维度；要增删维度先回第 1 步改结构，不在填充时临时加；按【维度】：内容一行一个，保留分行。 - 验收：先有清单、后有内容；保留分行；顺序对得上，没临时加维度。</p><ol><li><strong>交付给用户（按需，不代用户判质量）</strong></li></ol><p>- 做：把结构化提示词直接交给用户；用户要改就按反馈回第 1 / 2 步重来；要不要真的拿去跑模型由用户决定。 - 验收：交付物按维度分行、结构清楚、用户能直接拿去用。</p><h3 class="doc-h">五、贯穿判据</h3><ul><li><strong>结构是参考、不复刻</strong>：有对口类型结构先参考，再按当次需求写维度；结构本身不照搬。</li><li><strong>给方向不代笔</strong>：模型是艺术家——只给方向 / 氛围 / 身份 / 约束 + 必须成立的硬事实，别写死细节、别用一堆要求绑住它、影响它发挥。</li><li><strong>删掉形容词还剩几个能拍的画面？</strong> 剩不到三个就是作文式提示词（要具体＝「看得见什么」，不是列一堆「不许怎样」）。</li><li><strong>必写的只有真硬事实</strong>：必须出现的文字原文、主体、动作、必须成立的关系、身份 / 产品一致性；拿不到就标 NEED、不编。</li></ul><h3 class="doc-h">六、结构从哪来</h3><ul><li><strong>先查已有类型结构</strong>：各手册经验手册里的预设（如《AI生成》的 H人像 / P人物资产图 / D商品 / A海报 / V视频 等），以及记忆里的类型结构库（现成 7 类：单品侧视样机 / 手办三视图 / 底板 / 一体浮雕 / 单款海报 / 成套海报 / 双面说明卡）。</li><li><strong>没有贴得上的就自写结构</strong>：按「是谁 → 做什么 → 在哪 → 怎么拍 → 什么系统 → 表面 → 色 → 明暗 → …」自列维度与顺序。</li><li>结构样例归各手册的经验手册，这本只给方法和判据。</li></ul></div>
+</article>
+<article class="sheet" data-hay="writing 写作 · 作业手册 产出一篇能直接用的文字稿：广告文案、口播/短视频脚本、tvc 旁白、电商详情、社媒帖、文学。按投放位置与受众写；默认给两版（自己一版 + 跟网页版高级模型讨论一版），交付时附取舍建议。 
+# 写作 · 作业手册
+
+&gt; 只写方法与验收。写法自己定；默认**自己写一版 + 走《高级搜索》写一版**，两版一起交给用户并给意见。更多写法变体与细节见记忆 writing-craft。
+&gt; **顺序只是建议**：下面的流程可以按情况调整、跳着做、并行做；**验收必须过**。
+
+## 一、前置条件（先确认再动笔）
+
+1. **拿齐**：用在哪、给谁看、必须成立的事实、硬约束（时长/字数/平台/禁用词）。缺的只问会改变写法的，其余按默认假设写并说明。
+2. **事实与场景分开**：事实（产地/规格/价格/认证/别人的原话）不能编；场景（谁在哪做什么、说什么）可以写。素材不够不等于不能写，标出需补拍的镜头。
+
+## 二、类型清单（看投在哪，可多选，按投放位置取用）
+
+| 类型 | 篇幅 | 开头 | 收尾 | 最常见错 |
+|---|---|---|---|---|
+| 信息流口播 | 15/30/60 秒 | 前 3 秒一个具体钩子 | 一个动作 | 铺垫太多、卖点堆三四个 |
+| tvc | 15/30/60 秒 | 让画面说话 | 品牌主张一句 | 文案替画面讲故事 |
+| 宣传片 | 60 秒–5 分 | 文体定气象 | 呼应开头 | 每句都在用力、四字无实物 |
+| 电商详情 | 按屏 | 可核对 | 行动或保障 | 一屏多主张、形容词代证据 |
+| 社媒帖 | 按平台 | 第一行决定是否展开 | 互动动作 | 第一行没信息、结尾没下一句 |
+| 文学 | 按体裁 | 人物/场景切入 | 收在变化 | 情绪靠旁白解释、段段金句 |
+
+一条片子/一篇稿**只留一个核心主张**。文学（散文/诗/小说）另有写法：欲望-障碍-代价-转变、场景、对白潜台词、起承转合——见记忆 writing-craft。
+
+## 三、做法：写两版，带着意见交付
+
+**贯穿约束·全程原生中文**：从理解需求、推理、草拟到成稿都用中文完成——不先写英文再翻，也不在脑子里用英文组织句子；语序、量词、语气按母语习惯来。两版都一样，跟网页版模型讨论也用中文提要求、用中文接它的回答。技术名词、产品英文名、必须保留的原文照用，不硬译。
+验收：两版通读一遍，没有翻译腔、没有病句（语序、搭配、指代都成立）。
+
+1. **自己写一版，再用《高级搜索》写一版**
+   - 做：第一版自己写——按前置条件拿到的信息直接落一版完整的，不套模板、不先查库。第二版走《高级搜索》——把同样的需求、约束、素材，连同你第一版里拿不准的点，交给网页版高级模型多轮讨论，让它写一版；也可以先把第一版给它挑刺，再按讨论结果让它重写。讨论时把它当合作者，不是代笔：让它指出问题、给不同方向，最后那一版要接得住这次的要求。
+   - 需要的能力：写作；内置浏览器里的网页版模型（按《高级搜索》）。
+   - 验收：两版都完整、都能直接拿去用；两版差异看得见（不是同一版改两个词）。
+   - **联网讨论当次做不成时（缺能力，不是省事）**——这是本步默认做法的例外，不是联网可以省。
+     - 做：按《高级搜索》把能试的试一遍（换哪个模型先跟用户确认；只用所在环境自带的浏览器，不另起外挂浏览器），仍不成再问用户——用户能解决（换账号 / 登录 / 开代理 / 稍后重试）就按用户的办；用户也解决不了或明确不解决，才降级：第二版改为自己写的第二个策略方向，在切入角度 / 结构 / 语气 / 受众侧重里至少一处与第一版不同，一句话能说清不同在哪。
+     - 标注随交付物给出，不只在对话里说：「联网讨论版未做（缺能力）」+ 缺哪类能力 + 试过哪几个、各自卡在哪 + 这版的局限与未验证处；不写「经高级模型讨论」。本次按降级版结案，用户要联网版时再重做，不自动补。
+     - 验收：交付物能指认缺的能力和试过的出口；第二版完整可用、与第一版实质不同（不是改词）、不明显弱于第一版（弱就明说，不拿它凑数）；第 2 步意见照给，并说明两版同源、缺一次外部挑刺。只因省时 / 不便 / 自认不需要而降级的，按漏做第二版算。
+
+2. **交付两版 + 建议意见**
+   - 做：两版原文都给用户，不藏着、不自行合并。写清：各自好在哪、弱在哪、哪版更适合这次的投放位置和受众，以及要不要互相取长（怎么合）。用户只要一版时，按你的建议给，但两版和意见要先摆出来。
+   - 验收：用户拿到两版原文 + 一段能直接做决定的意见；意见有依据（对着投放位置、受众、核心主张说），不是「都挺好」。
+">
+<div class="row-top"><h3 class="row-title">写作 · 作业手册</h3><span class="row-meta mono">writing · 更新于 2026-12-10</span></div>
+<p class="desc">产出一篇能直接用的文字稿：广告文案、口播/短视频脚本、TVC 旁白、电商详情、社媒帖、文学。按投放位置与受众写；默认给两版（自己一版 + 跟网页版高级模型讨论一版），交付时附取舍建议。</p>
+<p class="row-when"><span class="lbl">何时用</span>用户要写一段文字、或把手里的文字改好时——写广告文案、写口播/短视频脚本、写旁白、写电商详情、写社媒帖、润色改稿、写文学类文字。</p>
+<p class="row-steps"><span class="lbl">大致步骤</span>自己写一版，再用《高级搜索》写一版<span class="arrow">→</span>交付两版 + 建议意见</p>
+<div class="row-foot"><span class="mono path">写作/writing.md</span><button type="button" class="exp-detail doc-detail" data-title="写作 · 作业手册" data-target="doc-5-src">详情</button></div><div class="doc-src" id="doc-5-src" hidden="until-found"><h3 class="doc-h">写作 · 作业手册</h3><blockquote>只写方法与验收。写法自己定；默认<strong>自己写一版 + 走《高级搜索》写一版</strong>，两版一起交给用户并给意见。更多写法变体与细节见记忆 writing-craft。</blockquote><blockquote><strong>顺序只是建议</strong>：下面的流程可以按情况调整、跳着做、并行做；<strong>验收必须过</strong>。</blockquote><h3 class="doc-h">一、前置条件（先确认再动笔）</h3><ol><li><strong>拿齐</strong>：用在哪、给谁看、必须成立的事实、硬约束（时长/字数/平台/禁用词）。缺的只问会改变写法的，其余按默认假设写并说明。</li><li><strong>事实与场景分开</strong>：事实（产地/规格/价格/认证/别人的原话）不能编；场景（谁在哪做什么、说什么）可以写。素材不够不等于不能写，标出需补拍的镜头。</li></ol><h3 class="doc-h">二、类型清单（看投在哪，可多选，按投放位置取用）</h3><div class="doc-table"><table><thead><tr><th>类型</th><th>篇幅</th><th>开头</th><th>收尾</th><th>最常见错</th></tr></thead><tbody><tr><td>信息流口播</td><td>15/30/60 秒</td><td>前 3 秒一个具体钩子</td><td>一个动作</td><td>铺垫太多、卖点堆三四个</td></tr><tr><td>TVC</td><td>15/30/60 秒</td><td>让画面说话</td><td>品牌主张一句</td><td>文案替画面讲故事</td></tr><tr><td>宣传片</td><td>60 秒–5 分</td><td>文体定气象</td><td>呼应开头</td><td>每句都在用力、四字无实物</td></tr><tr><td>电商详情</td><td>按屏</td><td>可核对</td><td>行动或保障</td><td>一屏多主张、形容词代证据</td></tr><tr><td>社媒帖</td><td>按平台</td><td>第一行决定是否展开</td><td>互动动作</td><td>第一行没信息、结尾没下一句</td></tr><tr><td>文学</td><td>按体裁</td><td>人物/场景切入</td><td>收在变化</td><td>情绪靠旁白解释、段段金句</td></tr></tbody></table></div><p>一条片子/一篇稿<strong>只留一个核心主张</strong>。文学（散文/诗/小说）另有写法：欲望-障碍-代价-转变、场景、对白潜台词、起承转合——见记忆 writing-craft。</p><h3 class="doc-h">三、做法：写两版，带着意见交付</h3><p><strong>贯穿约束·全程原生中文</strong>：从理解需求、推理、草拟到成稿都用中文完成——不先写英文再翻，也不在脑子里用英文组织句子；语序、量词、语气按母语习惯来。两版都一样，跟网页版模型讨论也用中文提要求、用中文接它的回答。技术名词、产品英文名、必须保留的原文照用，不硬译。 验收：两版通读一遍，没有翻译腔、没有病句（语序、搭配、指代都成立）。</p><ol><li><strong>自己写一版，再用《高级搜索》写一版</strong></li></ol><p>- 做：第一版自己写——按前置条件拿到的信息直接落一版完整的，不套模板、不先查库。第二版走《高级搜索》——把同样的需求、约束、素材，连同你第一版里拿不准的点，交给网页版高级模型多轮讨论，让它写一版；也可以先把第一版给它挑刺，再按讨论结果让它重写。讨论时把它当合作者，不是代笔：让它指出问题、给不同方向，最后那一版要接得住这次的要求。 - 需要的能力：写作；内置浏览器里的网页版模型（按《高级搜索》）。 - 验收：两版都完整、都能直接拿去用；两版差异看得见（不是同一版改两个词）。 - <strong>联网讨论当次做不成时（缺能力，不是省事）</strong>——这是本步默认做法的例外，不是联网可以省。 - 做：按《高级搜索》把能试的试一遍（换哪个模型先跟用户确认；只用所在环境自带的浏览器，不另起外挂浏览器），仍不成再问用户——用户能解决（换账号 / 登录 / 开代理 / 稍后重试）就按用户的办；用户也解决不了或明确不解决，才降级：第二版改为自己写的第二个策略方向，在切入角度 / 结构 / 语气 / 受众侧重里至少一处与第一版不同，一句话能说清不同在哪。 - 标注随交付物给出，不只在对话里说：「联网讨论版未做（缺能力）」+ 缺哪类能力 + 试过哪几个、各自卡在哪 + 这版的局限与未验证处；不写「经高级模型讨论」。本次按降级版结案，用户要联网版时再重做，不自动补。 - 验收：交付物能指认缺的能力和试过的出口；第二版完整可用、与第一版实质不同（不是改词）、不明显弱于第一版（弱就明说，不拿它凑数）；第 2 步意见照给，并说明两版同源、缺一次外部挑刺。只因省时 / 不便 / 自认不需要而降级的，按漏做第二版算。</p><ol><li><strong>交付两版 + 建议意见</strong></li></ol><p>- 做：两版原文都给用户，不藏着、不自行合并。写清：各自好在哪、弱在哪、哪版更适合这次的投放位置和受众，以及要不要互相取长（怎么合）。用户只要一版时，按你的建议给，但两版和意见要先摆出来。 - 验收：用户拿到两版原文 + 一段能直接做决定的意见；意见有依据（对着投放位置、受众、核心主张说），不是「都挺好」。</p></div>
+</article>
+<article class="sheet" data-hay="ai-editing ai剪辑 · 作业手册 把已有素材剪成一条基础合格的成片——内容逻辑成立、素材使用合理、音画关系正确、技术文件符合要求。覆盖信息流广告短视频、直播录屏粗剪、口播成片、混剪卡点等；方法含脚本与配音、时间线基准、镜头取舍、字幕包装与声音层，不承诺转化率、审美高级或卡点极准。 
+# ai剪辑 · 作业手册
+
+&gt; 只写做法与验收，具体怎么干自己判断。类型差异只列在第三节；要结构预设 / 判据可读本手册的附属经验手册 `ai-editing-exp`，按类型翻对应节，它提质、不是完成基础片的依赖。
+&gt; **放开手脚剪**：根据片子的内容、情绪和方向，自己决定镜头取舍、节奏和表现手法。转场、画面合成（画中画 / 分屏 / 叠化）、字幕样式、包装（片头片尾 / 贴纸 / 版式 / 角标 / 标题动效）、音效、bgm、调色——能加分的尽量用足，不套模板、不堆砌；方向或风格拿不准就问用户。
+&gt; 当前主路径工具：**openfilm + ffmpeg**（用户指定 / 当前可行，可替换）。工具的安装、命令、参数走工具自己的文档 / skill；asr 词级字幕、静音初筛、节拍检测、批量后处理、模板化动效是可选能力开关，tts / asr 用前现场验证。长转短、ai b-roll、克隆音色只作实验项，不进交付主路径。
+&gt; **顺序只是建议**：调顺序、跳步、并行都行，验收必须过。冲突优先级：用户当次要求 &gt; 本次交付规格 &gt; 本手册验收。拿不准就暂停问用户。
+
+## 一、定位与何时用 / 何时不用
+
+**基础合格** = 内容逻辑成立、素材使用合理、音画关系正确、技术文件符合要求；不含转化率、审美高级、卡点极准。
+
+**何时用**
+
+- 用户给 / 指了一批素材（视频、图片、音乐、旁白、直播录屏等），要剪成一条成片。
+- 做信息流广告、直播录屏粗剪、口播、宣传片、混剪、卡点视频等，要加字幕、配乐、包装。
+- 已有片子需要重剪。
+
+**何时不用**
+
+- 只处理单个音频文件（响度 / 裁剪）→ 用音频工具，不走整条流程。
+- 纯平面设计、纯文案，不涉及时间线与出片 → 走对应手册。
+- 长素材按真实镜头边界切成单镜头（素材准备，不是剪成片）→ 走《视频切分》。
+- 要从零生成画面 / 素材 → 走《ai生成》。
+
+## 二、前置与开工门禁
+
+开工前逐项确认；缺项只问会改变做法的，其余按当次信息自行判断：
+
+1. **交付规格**：时长、画幅、分辨率、字幕、格式、是否导出、规格来源——逐项有值或确认「未指定」。无规格先问用户。
+2. **参考基准**：除用户指定外，默认不参考旧工作——不翻旧工程、旧成片、旧结构，从零按当次素材重做；用户点名要参考某条旧片 / 旧工程时，只参考他指定的那一条。
+3. **素材清点**：素材集中在片子文件夹，逐项登记来源与可用性、授权状态；对照文案检查事实 / 功能 / 效果 / 场景有没有真实依据，缺口按第四节 3 处理。
+4. **上游交接**：写作 / 切片等上游产物要能直接用——脚本按《写作》手册（`writing`，可用 `list.mjs` 检索名，按实时结果为准）产出并验收后再进入配音；切片带目录与顺序，能指出每镜内容；无旁白类型明说跳过写作与配音。若《写作》手册这次不适用，写明原因再跳过。
+5. **合规门禁**：广告类查绝对化用语、虚假宣传、引证出处、广告标识；医疗 / 药品 / 器械 / 保健食品 / 特医广告须事前审查，审查通过后原样投放、不再做剪辑拼接改动；可商用素材（音乐、字体、配乐、图片）确认授权。**门禁不过不进入剪辑**。
+6. **能力现查**：到用能力时现场看当下可用的 skill / mcp / cli（tts / asr / 字幕 / 渲染 / 文件转换等），同一能力本次查过就复用；缺工具按「装 / 接 / 问用户 / 凑合做完并标注局限」处理，不硬干。
+   - 验收：规格逐项有值或已确认；素材清单与证据缺口有处理决定；上游产物可直接用；合规门禁通过；关键能力有可用项或已明说降级。
+
+## 三、类型清单（可多选；只列与主干的差异）
+
+| 类型 | 重点差异 | 可跳步 | exp 指路 |
+|---|---|---|---|
+| 信息流广告短视频1 | 前 3 秒钩子、节奏快有卡点、一条一个卖点、明确转化；字幕 / 角标 / ai 标识按 exp 的「这类片应有的交付元素」 | 无 | 看 `ai-editing-exp`「信息流广告短视频1」节 |
+| 直播录屏粗剪 | 以原声和完整语义单元为基准；挑高光要有闭环判据 | 写作、配音 | 看「直播录屏粗剪」节 |
+| 口播成片 | 配音为时间基准，画面跟人走 | 无 | 看「口播成片」节 |
+| 混剪卡点 | 音乐节拍为时间基准，先定曲后剪 | 写作、配音（无旁白时） | 看「混剪卡点」节 |
+
+验收：选定类型的差异有对应做法；可跳步有明确依据；四类之外的内容（宣传片、情绪递进等）按主干做，不硬套类型节。
+
+## 四、做法（每步写「做 / 需要的能力 / 验收」）
+
+**1. 脚本与配音**〔无旁白类型跳过〕
+- 做：**这一步按《写作》手册（`writing`，可用 `list.mjs` 检索名，按实时结果为准）产出可直接配音的脚本 / 文案**（主题、结构、卖点 / 信息、口播时长按用户要求，按《写作》的验收判定）；写完再按文案配音：**整篇一段 text 一次出**（不一句一条出多个文件——整段出停顿自然、口语连贯），并留下这次配音返回的 transcript（带源秒的 cue）给字幕用；**要改语速只在参数侧定一次**（openfilm 音频 clip 的 `speed`），不手写 atempo、不对同一条音轨叠两次变速。逐句核对有无漏句错句。若《写作》手册这次不适用，写明为什么不适用，不能默默跳过或自己另起一套写法。
+- 需要的能力：《写作》手册（显式调用点）；语音合成（或用户提供的配音 / 带时间戳字幕）。
+- 验收：文案能直接配音、主题与结构对上需求；配音逐句对上文案，无漏句错句；拿到这次配音的 transcript 供字幕取用。自然度交用户听审。
+
+**2. 时间线基准与段落结构**
+- 做：按类型选时间基准——有配音跟配音，无旁白按画面节奏或音乐节拍。**每条成片都按当次文案与素材重新搭结构**，旧成片只当技术规格参考（画幅、分辨率、字幕样式、时长这类）；搭出段落骨架（开场 / 主体 / 收束，或钩子—卖点—转化等），再往里放镜头，节奏和情绪跟着内容走。字幕时间轴钉在语音和画面事件上，素材入点围着它放。
+- 需要的能力：多轨时间线、段落编排。
+- 验收：时间基准唯一且贯穿；段落骨架完整、能由当次文案与素材独立说明（不需要指旧片）；保留片段之间能接上，不含被迫改变原意的顺序调整。
+
+**3. 画面组织与镜头取舍**
+- 做：逐句核画面能否支撑文案：事实 / 功能 / 效果 / 具体场景要有真实依据（真实素材或资料），缺了口就改文案或删句；ai 生成的画面用来表达情绪、概念和氛围，事实性证据交给真实素材。删减 / 拼接 / 调序保持原意。照着这个来组织镜头、画中画 / 分屏 / 叠化等合成与转场，手法为内容服务。
+- 需要的能力：素材检索与预览、画面合成、转场。
+- 验收：不存在无依据的事实暗示；缺口有明确处理；保留片段能独立成立且不变意。
+
+**4. 字幕包装与声音层**
+- 做：字幕跟口播发声 / 画面事件对位，一句一条、断句不留孤字；**有配音的片直接取这条配音的 transcript**（cue 起止就是实际发声），只有剪过气口或改过速才按实际时长重算起止。**字幕样式按类型取**——信息流这类是「大字中文关键词 + 下方英文方括号翻译」，其他类型按既定字幕样式（无底框、加粗、重阴影），细节看 `ai-editing-exp` 对应节，具体数值以本机交付规格为准。包装用 openfilm 自带的版式与动效能力来做：片头片尾 / 贴纸 / 版式 / 角标 / 标题动效 / 图形运动，让画面有 vibe motion，层级清楚、和口播各说各的、别压住主体。声音层分清口播 / 音效 / bgm / 环境声的职责与让位关系；**ai 配音直出不修音**——不做 loudnorm / 修峰 / 重归一，整体响度交 openfilm render 的 `--loudness` 一次定；音效、bgm 各自只单过一遍音量，不叠限峰链；终版实测一次 ebur128 把数值记下来，不追着修。ai 配音 / ai 生成画面按合规要求在片里标出来。
+- 需要的能力：字幕时间轴、openfilm 的包装与动效能力、音效与混音。
+- 验收：字幕对位（起止与配音 transcript 数值对齐）、不叠字，样式合该类型的口径（信息流含英文对照）；包装靠动效撑起信息层级、画面不闷；角标 / ai 标识这类该有的元素在片里；各声部可辨、互不盖住关键信息，终版响度实测数值已记录。
+
+**5. 自检与导出**
+- 做：**自检换自动指标，不逐帧看图**——黑场 / 冻结帧 / 异常静音 / 响度四项指标一次跑完（具体滤镜与判据见 `ai-editing-exp` 的 g09）；出一张全片拼图（每秒一帧拼一张）一眼扫全片时间点，再挑 5–8 张关键帧（转场点、字幕变更点）人眼确认；字幕对位拿配音 transcript 的 cue 起止跟字幕文件起止做数值比对，不看图。导出按当次规格，响度交 openfilm render 的 `--loudness` 定，不做事后归一。
+- 需要的能力：ffmpeg 指标与拼图（对应滤镜现查）、openfilm 渲染导出。
+- 验收：四项指标有结果、异常项清掉并记下终版响度数值；拼图与关键帧抽查无黑场、无错位；字幕起止偏差在当次阈值内（阈值现查，不写死）。">
+<div class="row-top"><h3 class="row-title">AI剪辑 · 作业手册</h3><span class="row-meta mono">ai-editing · 更新于 2026-12-11</span></div>
+<p class="desc">把已有素材剪成一条基础合格的成片——内容逻辑成立、素材使用合理、音画关系正确、技术文件符合要求。覆盖信息流广告短视频、直播录屏粗剪、口播成片、混剪卡点等；方法含脚本与配音、时间线基准、镜头取舍、字幕包装与声音层，不承诺转化率、审美高级或卡点极准。</p>
+<p class="row-when"><span class="lbl">何时用</span>用户手里有素材、要剪成一条视频时——信息流广告、直播录屏粗剪、口播成片、混剪卡点，或要加字幕、配音、包装。</p>
+<p class="row-steps"><span class="lbl">大致步骤</span>脚本与配音<span class="arrow">→</span>时间线基准与段落结构<span class="arrow">→</span>画面组织与镜头取舍<span class="arrow">→</span>字幕包装与声音层<span class="arrow">→</span>自检与导出</p>
+<div class="row-foot"><span class="mono path">AI剪辑/ai-editing.md</span><button type="button" class="exp-detail doc-detail" data-title="AI剪辑 · 作业手册" data-target="doc-6-src">详情</button></div><div class="doc-src" id="doc-6-src" hidden="until-found"><h3 class="doc-h">AI剪辑 · 作业手册</h3><blockquote>只写做法与验收，具体怎么干自己判断。类型差异只列在第三节；要结构预设 / 判据可读本手册的附属经验手册 <code>ai-editing-exp</code>，按类型翻对应节，它提质、不是完成基础片的依赖。</blockquote><blockquote><strong>放开手脚剪</strong>：根据片子的内容、情绪和方向，自己决定镜头取舍、节奏和表现手法。转场、画面合成（画中画 / 分屏 / 叠化）、字幕样式、包装（片头片尾 / 贴纸 / 版式 / 角标 / 标题动效）、音效、BGM、调色——能加分的尽量用足，不套模板、不堆砌；方向或风格拿不准就问用户。</blockquote><blockquote>当前主路径工具：<strong>OpenFilm + ffmpeg</strong>（用户指定 / 当前可行，可替换）。工具的安装、命令、参数走工具自己的文档 / skill；ASR 词级字幕、静音初筛、节拍检测、批量后处理、模板化动效是可选能力开关，TTS / ASR 用前现场验证。长转短、AI B-Roll、克隆音色只作实验项，不进交付主路径。</blockquote><blockquote><strong>顺序只是建议</strong>：调顺序、跳步、并行都行，验收必须过。冲突优先级：用户当次要求 &gt; 本次交付规格 &gt; 本手册验收。拿不准就暂停问用户。</blockquote><h3 class="doc-h">一、定位与何时用 / 何时不用</h3><p><strong>基础合格</strong> = 内容逻辑成立、素材使用合理、音画关系正确、技术文件符合要求；不含转化率、审美高级、卡点极准。</p><p class="exp-sub"><strong>何时用</strong></p><ul><li>用户给 / 指了一批素材（视频、图片、音乐、旁白、直播录屏等），要剪成一条成片。</li><li>做信息流广告、直播录屏粗剪、口播、宣传片、混剪、卡点视频等，要加字幕、配乐、包装。</li><li>已有片子需要重剪。</li></ul><p class="exp-sub"><strong>何时不用</strong></p><ul><li>只处理单个音频文件（响度 / 裁剪）→ 用音频工具，不走整条流程。</li><li>纯平面设计、纯文案，不涉及时间线与出片 → 走对应手册。</li><li>长素材按真实镜头边界切成单镜头（素材准备，不是剪成片）→ 走《视频切分》。</li><li>要从零生成画面 / 素材 → 走《AI生成》。</li></ul><h3 class="doc-h">二、前置与开工门禁</h3><p>开工前逐项确认；缺项只问会改变做法的，其余按当次信息自行判断：</p><ol><li><strong>交付规格</strong>：时长、画幅、分辨率、字幕、格式、是否导出、规格来源——逐项有值或确认「未指定」。无规格先问用户。</li><li><strong>参考基准</strong>：除用户指定外，默认不参考旧工作——不翻旧工程、旧成片、旧结构，从零按当次素材重做；用户点名要参考某条旧片 / 旧工程时，只参考他指定的那一条。</li><li><strong>素材清点</strong>：素材集中在片子文件夹，逐项登记来源与可用性、授权状态；对照文案检查事实 / 功能 / 效果 / 场景有没有真实依据，缺口按第四节 3 处理。</li><li><strong>上游交接</strong>：写作 / 切片等上游产物要能直接用——脚本按《写作》手册（<code>writing</code>，可用 <code>list.mjs</code> 检索名，按实时结果为准）产出并验收后再进入配音；切片带目录与顺序，能指出每镜内容；无旁白类型明说跳过写作与配音。若《写作》手册这次不适用，写明原因再跳过。</li><li><strong>合规门禁</strong>：广告类查绝对化用语、虚假宣传、引证出处、广告标识；医疗 / 药品 / 器械 / 保健食品 / 特医广告须事前审查，审查通过后原样投放、不再做剪辑拼接改动；可商用素材（音乐、字体、配乐、图片）确认授权。<strong>门禁不过不进入剪辑</strong>。</li><li><strong>能力现查</strong>：到用能力时现场看当下可用的 skill / MCP / CLI（TTS / ASR / 字幕 / 渲染 / 文件转换等），同一能力本次查过就复用；缺工具按「装 / 接 / 问用户 / 凑合做完并标注局限」处理，不硬干。</li></ol><p>- 验收：规格逐项有值或已确认；素材清单与证据缺口有处理决定；上游产物可直接用；合规门禁通过；关键能力有可用项或已明说降级。</p><h3 class="doc-h">三、类型清单（可多选；只列与主干的差异）</h3><div class="doc-table"><table><thead><tr><th>类型</th><th>重点差异</th><th>可跳步</th><th>exp 指路</th></tr></thead><tbody><tr><td>信息流广告短视频1</td><td>前 3 秒钩子、节奏快有卡点、一条一个卖点、明确转化；字幕 / 角标 / AI 标识按 exp 的「这类片应有的交付元素」</td><td>无</td><td>看 <code>ai-editing-exp</code>「信息流广告短视频1」节</td></tr><tr><td>直播录屏粗剪</td><td>以原声和完整语义单元为基准；挑高光要有闭环判据</td><td>写作、配音</td><td>看「直播录屏粗剪」节</td></tr><tr><td>口播成片</td><td>配音为时间基准，画面跟人走</td><td>无</td><td>看「口播成片」节</td></tr><tr><td>混剪卡点</td><td>音乐节拍为时间基准，先定曲后剪</td><td>写作、配音（无旁白时）</td><td>看「混剪卡点」节</td></tr></tbody></table></div><p>验收：选定类型的差异有对应做法；可跳步有明确依据；四类之外的内容（宣传片、情绪递进等）按主干做，不硬套类型节。</p><h3 class="doc-h">四、做法（每步写「做 / 需要的能力 / 验收」）</h3><p><strong>1. 脚本与配音</strong>〔无旁白类型跳过〕</p><ul><li>做：<strong>这一步按《写作》手册（<code>writing</code>，可用 <code>list.mjs</code> 检索名，按实时结果为准）产出可直接配音的脚本 / 文案</strong>（主题、结构、卖点 / 信息、口播时长按用户要求，按《写作》的验收判定）；写完再按文案配音：<strong>整篇一段 text 一次出</strong>（不一句一条出多个文件——整段出停顿自然、口语连贯），并留下这次配音返回的 transcript（带源秒的 cue）给字幕用；<strong>要改语速只在参数侧定一次</strong>（OpenFilm 音频 clip 的 <code>speed</code>），不手写 atempo、不对同一条音轨叠两次变速。逐句核对有无漏句错句。若《写作》手册这次不适用，写明为什么不适用，不能默默跳过或自己另起一套写法。</li><li>需要的能力：《写作》手册（显式调用点）；语音合成（或用户提供的配音 / 带时间戳字幕）。</li><li>验收：文案能直接配音、主题与结构对上需求；配音逐句对上文案，无漏句错句；拿到这次配音的 transcript 供字幕取用。自然度交用户听审。</li></ul><p class="exp-sub"><strong>2. 时间线基准与段落结构</strong></p><ul><li>做：按类型选时间基准——有配音跟配音，无旁白按画面节奏或音乐节拍。<strong>每条成片都按当次文案与素材重新搭结构</strong>，旧成片只当技术规格参考（画幅、分辨率、字幕样式、时长这类）；搭出段落骨架（开场 / 主体 / 收束，或钩子—卖点—转化等），再往里放镜头，节奏和情绪跟着内容走。字幕时间轴钉在语音和画面事件上，素材入点围着它放。</li><li>需要的能力：多轨时间线、段落编排。</li><li>验收：时间基准唯一且贯穿；段落骨架完整、能由当次文案与素材独立说明（不需要指旧片）；保留片段之间能接上，不含被迫改变原意的顺序调整。</li></ul><p class="exp-sub"><strong>3. 画面组织与镜头取舍</strong></p><ul><li>做：逐句核画面能否支撑文案：事实 / 功能 / 效果 / 具体场景要有真实依据（真实素材或资料），缺了口就改文案或删句；AI 生成的画面用来表达情绪、概念和氛围，事实性证据交给真实素材。删减 / 拼接 / 调序保持原意。照着这个来组织镜头、画中画 / 分屏 / 叠化等合成与转场，手法为内容服务。</li><li>需要的能力：素材检索与预览、画面合成、转场。</li><li>验收：不存在无依据的事实暗示；缺口有明确处理；保留片段能独立成立且不变意。</li></ul><p class="exp-sub"><strong>4. 字幕包装与声音层</strong></p><ul><li>做：字幕跟口播发声 / 画面事件对位，一句一条、断句不留孤字；<strong>有配音的片直接取这条配音的 transcript</strong>（cue 起止就是实际发声），只有剪过气口或改过速才按实际时长重算起止。<strong>字幕样式按类型取</strong>——信息流这类是「大字中文关键词 + 下方英文方括号翻译」，其他类型按既定字幕样式（无底框、加粗、重阴影），细节看 <code>ai-editing-exp</code> 对应节，具体数值以本机交付规格为准。包装用 OpenFilm 自带的版式与动效能力来做：片头片尾 / 贴纸 / 版式 / 角标 / 标题动效 / 图形运动，让画面有 vibe motion，层级清楚、和口播各说各的、别压住主体。声音层分清口播 / 音效 / BGM / 环境声的职责与让位关系；<strong>AI 配音直出不修音</strong>——不做 loudnorm / 修峰 / 重归一，整体响度交 OpenFilm render 的 <code>--loudness</code> 一次定；音效、BGM 各自只单过一遍音量，不叠限峰链；终版实测一次 ebur128 把数值记下来，不追着修。AI 配音 / AI 生成画面按合规要求在片里标出来。</li><li>需要的能力：字幕时间轴、OpenFilm 的包装与动效能力、音效与混音。</li><li>验收：字幕对位（起止与配音 transcript 数值对齐）、不叠字，样式合该类型的口径（信息流含英文对照）；包装靠动效撑起信息层级、画面不闷；角标 / AI 标识这类该有的元素在片里；各声部可辨、互不盖住关键信息，终版响度实测数值已记录。</li></ul><p class="exp-sub"><strong>5. 自检与导出</strong></p><ul><li>做：<strong>自检换自动指标，不逐帧看图</strong>——黑场 / 冻结帧 / 异常静音 / 响度四项指标一次跑完（具体滤镜与判据见 <code>ai-editing-exp</code> 的 G09）；出一张全片拼图（每秒一帧拼一张）一眼扫全片时间点，再挑 5–8 张关键帧（转场点、字幕变更点）人眼确认；字幕对位拿配音 transcript 的 cue 起止跟字幕文件起止做数值比对，不看图。导出按当次规格，响度交 OpenFilm render 的 <code>--loudness</code> 定，不做事后归一。</li><li>需要的能力：ffmpeg 指标与拼图（对应滤镜现查）、OpenFilm 渲染导出。</li><li>验收：四项指标有结果、异常项清掉并记下终版响度数值；拼图与关键帧抽查无黑场、无错位；字幕起止偏差在当次阈值内（阈值现查，不写死）。</li></ul></div><div class="exp-attach">
+<details class="exp-book" open>
+  <summary class="exp-book-summary">附属经验手册：AI剪辑 · 经验手册 <span class="mono">ai-editing-exp · 共享 · 13 个类型节</span></summary>
+  <div class="exp-book-body">
+    <p class="exp-book-lede">〈AI剪辑〉这本作业手册的附属经验手册：只放可复用的结构预设、判据与分类型的交付要求（通用经验 + 分类型预设两层），做法与流程仍看主手册。随主手册一起复制 / 同步；检索到主手册级后由模型自己翻到对应节。</p>
+    <div class="exp-group"><div class="exp-group-label">一、通用经验</div><details class="exp-node exp-sec" data-key="exp-ai-editing-exp-s5">
+  <summary class="exp-summary"><span class="exp-title">G01 时间基准选择判据</span><span class="exp-preview">搭时间线前先定哪条轨当骨架（配音 / 画面节奏 / 音乐节拍），其余轨围着它对齐。</span><button type="button" class="exp-detail" data-title="G01 时间基准选择判据" data-target="exp-ai-editing-exp-s5-src">详情</button></summary>
+  <div class="exp-node-body" id="exp-ai-editing-exp-s5-body"><ul class="exp-skel"><li>适用条件：搭时间线前，要决定哪条轨当骨架。</li><li>核心结构：三选一——配音（有人声口播）／画面节奏（无旁白、素材自身有事件）／音乐节拍（混剪卡点）；其余轨围绕它对齐，不多…</li><li>适配与边界：同一条片中途换基准会破坏音画关系；拿不准按「有配音优先配音，无配音看内容是否靠事件驱动，纯卡点才用节拍」判；…</li></ul></div>
+  <div class="exp-detail-src" id="exp-ai-editing-exp-s5-src" hidden="until-found"><p>摘要：搭时间线前先定哪条轨当骨架（配音 / 画面节奏 / 音乐节拍），其余轨围着它对齐。</p><ul><li><strong>适用条件</strong>：搭时间线前，要决定哪条轨当骨架。</li><li><strong>核心结构</strong>：三选一——配音（有人声口播）／画面节奏（无旁白、素材自身有事件）／音乐节拍（混剪卡点）；其余轨围绕它对齐，不多头并行当基准。</li><li><strong>适配与边界</strong>：同一条片中途换基准会破坏音画关系；拿不准按「有配音优先配音，无配音看内容是否靠事件驱动，纯卡点才用节拍」判；音乐节拍基准下的“先定曲后剪”属混剪预设，见 M01。</li></ul></div>
+</details><details class="exp-node exp-sec" data-key="exp-ai-editing-exp-s6">
+  <summary class="exp-summary"><span class="exp-title">G02 字幕对位与断句结构</span><span class="exp-preview">字幕要跟语音或画面事件同步时，用时间锚点定起止、按语义断句。</span><button type="button" class="exp-detail" data-title="G02 字幕对位与断句结构" data-target="exp-ai-editing-exp-s6-src">详情</button></summary>
+  <div class="exp-node-body" id="exp-ai-editing-exp-s6-body"><ul class="exp-skel"><li>适用条件：字幕要跟语音 / 画面事件同步时。</li><li>核心结构：一句一条 → 用时间锚点定起止（锚点如何映射到字词随工具 / 模型变，用前核现状；配音工具能返回转写 cue …</li><li>适配与边界：无旁白类型按画面事件而非语音定锚；只补听不清处属于直播特定预设（L03），不是通用字幕口径；无障碍 / 公开…</li></ul></div>
+  <div class="exp-detail-src" id="exp-ai-editing-exp-s6-src" hidden="until-found"><p>摘要：字幕要跟语音或画面事件同步时，用时间锚点定起止、按语义断句。</p><ul><li><strong>适用条件</strong>：字幕要跟语音 / 画面事件同步时。</li><li><strong>核心结构</strong>：一句一条 → 用时间锚点定起止（锚点如何映射到字词随工具 / 模型变，用前核现状；<strong>配音工具能返回转写 cue 的，直接用它定起止</strong>，不另起一套对齐）→ 断句按语义完整、单条不拖到下一句 → 上屏时机按“与该句发声对齐”核，不靠估算。</li><li><strong>适配与边界</strong>：无旁白类型按画面事件而非语音定锚；只补听不清处属于直播特定预设（L03），不是通用字幕口径；无障碍 / 公开分发须全量准确字幕 + 人工逐字校对，该预设不适用。</li></ul></div>
+</details><details class="exp-node exp-sec" data-key="exp-ai-editing-exp-s7">
+  <summary class="exp-summary"><span class="exp-title">G03 证据关系三分法</span><span class="exp-preview">判断画面能否支撑一句文案时，分清直接证明 / 合理说明 / 抽象表达。</span><button type="button" class="exp-detail" data-title="G03 证据关系三分法" data-target="exp-ai-editing-exp-s7-src">详情</button></summary>
+  <div class="exp-node-body" id="exp-ai-editing-exp-s7-body"><ul class="exp-skel"><li>适用条件：判断画面能否支撑一句文案时。</li><li>核心结构：① 直接证明——画面就是文案所指的事实 / 功能 / 效果本身；② 合理说明——画面是同类场景或过程片段，能辅…</li><li>适配与边界：事实、功能、效果、具体场景交给 ① 或明确标注的 ②；③ 表达情绪与概念，别让人读成事实；AI 生成的画面适…</li></ul></div>
+  <div class="exp-detail-src" id="exp-ai-editing-exp-s7-src" hidden="until-found"><p>摘要：判断画面能否支撑一句文案时，分清直接证明 / 合理说明 / 抽象表达。</p><ul><li><strong>适用条件</strong>：判断画面能否支撑一句文案时。</li><li><strong>核心结构</strong>：① 直接证明——画面就是文案所指的事实 / 功能 / 效果本身；② 合理说明——画面是同类场景或过程片段，能辅助理解但不冒充原事实；③ 抽象表达——象征 / 氛围画面，只表达情绪或概念。三类要在文案里分得清。</li><li><strong>适配与边界</strong>：事实、功能、效果、具体场景交给 ① 或明确标注的 ②；③ 表达情绪与概念，别让人读成事实；AI 生成的画面适合放 ②③，硬证据用真实素材；手里没有 ① 时，换说法或换镜头。</li></ul></div>
+</details><details class="exp-node exp-sec" data-key="exp-ai-editing-exp-s8">
+  <summary class="exp-summary"><span class="exp-title">G04 镜头取舍与节奏骨架</span><span class="exp-preview">镜头多、要决定留删与先后时，先占证据镜头，再排连接与氛围镜头。</span><button type="button" class="exp-detail" data-title="G04 镜头取舍与节奏骨架" data-target="exp-ai-editing-exp-s8-src">详情</button></summary>
+  <div class="exp-node-body" id="exp-ai-editing-exp-s8-body"><ul class="exp-skel"><li>适用条件：手里镜头多、要决定留删与先后时。</li><li>核心结构：先按文案 / 事件列必留镜头（承担证据或关键动作）→ 再排连接镜头（保证上下文）→ 最后考虑氛围 / 转场镜头…</li><li>适配与边界：必留的证据镜头先占位，好看的镜头围着它排；软过渡与硬切按内容关系定，场面靠内容撑起来而不是靠密度；混剪卡点的…</li></ul></div>
+  <div class="exp-detail-src" id="exp-ai-editing-exp-s8-src" hidden="until-found"><p>摘要：镜头多、要决定留删与先后时，先占证据镜头，再排连接与氛围镜头。</p><ul><li><strong>适用条件</strong>：手里镜头多、要决定留删与先后时。</li><li><strong>核心结构</strong>：先按文案 / 事件列必留镜头（承担证据或关键动作）→ 再排连接镜头（保证上下文）→ 最后考虑氛围 / 转场镜头；节奏骨架跟着段落结构走，哪里该停、哪里该快由段落职责决定。</li><li><strong>适配与边界</strong>：必留的证据镜头先占位，好看的镜头围着它排；软过渡与硬切按内容关系定，场面靠内容撑起来而不是靠密度；混剪卡点的节拍落点见 M01。</li></ul></div>
+</details><details class="exp-node exp-sec" data-key="exp-ai-editing-exp-s9">
+  <summary class="exp-summary"><span class="exp-title">G05 时间轴适配算法</span><span class="exp-preview">字幕时间轴与可用画面区间对不上时，算适配比、决定挪字幕还是挪素材。</span><button type="button" class="exp-detail" data-title="G05 时间轴适配算法" data-target="exp-ai-editing-exp-s9-src">详情</button></summary>
+  <div class="exp-node-body" id="exp-ai-editing-exp-s9-body"><ul class="exp-skel"><li>适用条件：字幕时间轴与可用画面区间不一致，要决定是挪字幕还是挪素材时。</li><li>核心结构：字幕时间轴钉死 → 量出该句可用画面区间（span）和可用空间（room）→ 算适配比（可理解为 room /…</li><li>适配与边界：不挪字幕入点去迁就画面，也不为凑画面去做后期变速；时间戳映射与工具实现细节随工具 / 模型变，用前核现状（具…</li></ul></div>
+  <div class="exp-detail-src" id="exp-ai-editing-exp-s9-src" hidden="until-found"><p>摘要：字幕时间轴与可用画面区间对不上时，算适配比、决定挪字幕还是挪素材。</p><ul><li><strong>适用条件</strong>：字幕时间轴与可用画面区间不一致，要决定是挪字幕还是挪素材时。</li><li><strong>核心结构</strong>：字幕时间轴钉死 → 量出该句可用画面区间（span）和可用空间（room）→ 算适配比（可理解为 <code>room / span</code>）→ 区间过短则回退到整段使用，不硬塞；<strong>回退阈值（经验值 0.55）仅作直接参与决策的经验阈值，适用于字幕与画面区间不匹配的适配场景</strong>，换工具 / 素材要重新核。</li><li><strong>适配与边界</strong>：不挪字幕入点去迁就画面，也不为凑画面去做后期变速；时间戳映射与工具实现细节随工具 / 模型变，用前核现状（具体字级语义、偏移实测进记忆）。</li></ul></div>
+</details><details class="exp-node exp-sec" data-key="exp-ai-editing-exp-s10">
+  <summary class="exp-summary"><span class="exp-title">G06 长视频语义单元提取</span><span class="exp-preview">从长录屏 / 长素材里按完整语义单元圈候选、整体保留，不从半句切开。</span><button type="button" class="exp-detail" data-title="G06 长视频语义单元提取" data-target="exp-ai-editing-exp-s10-src">详情</button></summary>
+  <div class="exp-node-body" id="exp-ai-editing-exp-s10-body"><ul class="exp-skel"><li>适用条件：从长录屏 / 长素材里挑片段时。</li><li>核心结构：按“问题 → 回答 → 结论”或同等完整单元圈候选 → 单元整体保留，不从半句切开 → 检查切后是否仍能独立成…</li><li>适配与边界：无可靠文字稿 / ASR 时先做候选片段整理，不做激进语义删减，也别对外说「完成语义粗剪」；不确定就保留完整…</li></ul></div>
+  <div class="exp-detail-src" id="exp-ai-editing-exp-s10-src" hidden="until-found"><p>摘要：从长录屏 / 长素材里按完整语义单元圈候选、整体保留，不从半句切开。</p><ul><li><strong>适用条件</strong>：从长录屏 / 长素材里挑片段时。</li><li><strong>核心结构</strong>：按“问题 → 回答 → 结论”或同等完整单元圈候选 → 单元整体保留，不从半句切开 → 检查切后是否仍能独立成立、不变意 → 需要时补前后上下文而非补热点。</li><li><strong>适配与边界</strong>：无可靠文字稿 / ASR 时先做候选片段整理，不做激进语义删减，也别对外说「完成语义粗剪」；不确定就保留完整上下文或问用户。</li></ul></div>
+</details><details class="exp-node exp-sec" data-key="exp-ai-editing-exp-s11">
+  <summary class="exp-summary"><span class="exp-title">G07 声音层结构</span><span class="exp-preview">安排口播 / 音效 / BGM / 环境声时，先定主声部，其余声部让位。</span><button type="button" class="exp-detail" data-title="G07 声音层结构" data-target="exp-ai-editing-exp-s11-src">详情</button></summary>
+  <div class="exp-node-body" id="exp-ai-editing-exp-s11-body"><ul class="exp-skel"><li>适用条件：安排口播 / 音效 / BGM / 环境声时。</li><li>核心结构：先定主声部（口播或现场原声）→ 音效只点关键动作 / 转折 → BGM 垫情绪、不占信息频段 → 环境声补真实…</li><li>适配与边界：不靠堆声部制造“高级感”；声部职责冲突时优先保信息可听清；混剪的无旁白骨架见 L02。</li></ul></div>
+  <div class="exp-detail-src" id="exp-ai-editing-exp-s11-src" hidden="until-found"><p>摘要：安排口播 / 音效 / BGM / 环境声时，先定主声部，其余声部让位。</p><ul><li><strong>适用条件</strong>：安排口播 / 音效 / BGM / 环境声时。</li><li><strong>核心结构</strong>：先定主声部（口播或现场原声）→ 音效只点关键动作 / 转折 → BGM 垫情绪、不占信息频段 → 环境声补真实感；主声部说话时其余声部让位。</li><li><strong>适配与边界</strong>：不靠堆声部制造“高级感”；声部职责冲突时优先保信息可听清；混剪的无旁白骨架见 L02。</li></ul></div>
+</details><details class="exp-node exp-sec" data-key="exp-ai-editing-exp-s12">
+  <summary class="exp-summary"><span class="exp-title">G08 包装层级与克制判据</span><span class="exp-preview">决定片头片尾 / 贴纸 / 版式 / 角标用不用、用多少时，先定信息层级、再克制着用。</span><button type="button" class="exp-detail" data-title="G08 包装层级与克制判据" data-target="exp-ai-editing-exp-s12-src">详情</button></summary>
+  <div class="exp-node-body" id="exp-ai-editing-exp-s12-body"><ul class="exp-skel"><li>适用条件：决定片头片尾 / 贴纸 / 版式 / 角标 / 标题动效用不用、用多少时。</li><li>核心结构：先定信息层级（主标题 / 卖点 / 证据 / 转化动作）→ 包装标层级，和口播各说各的 → 同一屏一个视觉重心…</li><li>适配与边界：“克制”判据 = 去掉后信息层级仍成立的就可以去掉；广告包装层级见 A03，口播克制包装见 O03。</li></ul></div>
+  <div class="exp-detail-src" id="exp-ai-editing-exp-s12-src" hidden="until-found"><p>摘要：决定片头片尾 / 贴纸 / 版式 / 角标用不用、用多少时，先定信息层级、再克制着用。</p><ul><li><strong>适用条件</strong>：决定片头片尾 / 贴纸 / 版式 / 角标 / 标题动效用不用、用多少时。</li><li><strong>核心结构</strong>：先定信息层级（主标题 / 卖点 / 证据 / 转化动作）→ 包装标层级，和口播各说各的 → 同一屏一个视觉重心 → 动效在层级切换或重拍点出现。</li><li><strong>适配与边界</strong>：“克制”判据 = 去掉后信息层级仍成立的就可以去掉；广告包装层级见 A03，口播克制包装见 O03。</li></ul></div>
+</details><details class="exp-node exp-sec" data-key="exp-ai-editing-exp-s13">
+  <summary class="exp-summary"><span class="exp-title">G09 抽检与返工闭环</span><span class="exp-preview">技术自检与用户返工阶段，核技术项 + 抽检 + 按条关闭反馈、复验通过才放行。</span><button type="button" class="exp-detail" data-title="G09 抽检与返工闭环" data-target="exp-ai-editing-exp-s13-src">详情</button></summary>
+  <div class="exp-node-body" id="exp-ai-editing-exp-s13-body"><ul class="exp-skel"><li>适用条件：技术自检与用户返工阶段。</li><li>核心结构：交付前核技术项——文件能打开、规格 / 时长符合当次要求；技术项用自动指标一次跑完，不逐帧看片：黑场（blac…</li><li>适配与边界：具体抽检窗口 / 偏差阈值随工具与当次规格核现状，不写死；复验不通过不算关闭；技术通过 ≠ 创作质量通过；不…</li></ul></div>
+  <div class="exp-detail-src" id="exp-ai-editing-exp-s13-src" hidden="until-found"><p>摘要：技术自检与用户返工阶段，核技术项 + 抽检 + 按条关闭反馈、复验通过才放行。</p><ul><li><strong>适用条件</strong>：技术自检与用户返工阶段。</li><li><strong>核心结构</strong>：交付前核技术项——文件能打开、规格 / 时长符合当次要求；<strong>技术项用自动指标一次跑完，不逐帧看片</strong>：黑场（<code>blackdetect=d=0.1:pix_th=0.10</code>）、冻结帧（<code>freezedetect=n=0.003:d=0.5</code>）、异常静音（<code>silencedetect</code>）、响度（<code>ebur128=peak=true</code>）各跑一遍 → <strong>全片拼图</strong>扫一眼（<code>-vf &quot;fps=1,scale=180:-1,tile=5x4&quot;</code>，每秒一帧拼一张，30 秒片两张覆盖）→ <strong>关键帧 5–8 张</strong>（转场点、字幕变更点）人眼确认画面能否作证 → <strong>字幕对位用数值比对</strong>：配音 transcript 的 cue 起止 vs 字幕文件起止算偏差，不看图 → 反馈按“逐条 → 影响面 → 改法 → 复验 → 放行”关闭 → 改完复验同一批点。</li><li><strong>适配与边界</strong>：具体抽检窗口 / 偏差阈值随工具与当次规格核现状，不写死；复验不通过不算关闭；<strong>技术通过 ≠ 创作质量通过；不自行宣布合格，最终交用户看过才算完</strong>。</li></ul></div>
+</details></div><div class="exp-group"><div class="exp-group-label">二、分类型预设</div><details class="exp-node exp-sec" data-key="exp-ai-editing-exp-s14">
+  <summary class="exp-summary"><span class="exp-title">信息流广告短视频1</span><span class="exp-preview">*流程（按顺序做）</span><button type="button" class="exp-detail" data-title="信息流广告短视频1" data-target="exp-ai-editing-exp-s14-src">详情</button></summary>
+  <div class="exp-node-body" id="exp-ai-editing-exp-s14-body"><ul class="exp-skel"><li>说明：承接老手册「信息流广告」五项——前 3 秒抓钩子；节奏快、卡点；字幕大字关键词 + 英文对照；一条只打一个卖点；有…</li><li>写作 — 按《写作》手册（writing，可用 list.mjs 检索名，以实时结果为准）产出能直接配音的脚本。钩子—卖…</li><li>配音 — 按内容智能选音色，语气跟着片子走（不固定 TVC 女声），用 OpenFilm 的配音能力出音轨：整篇文案一段…</li></ul><div class="exp-pre-row"><span class="exp-title">A01 钩子—卖点—转化三段结构</span><span class="exp-preview">信息流广告短视频，要在短时长内让观众知道“是什么、凭什么信、怎么做”。</span><button type="button" class="exp-detail" data-title="A01 钩子—卖点—转化三段结构" data-target="exp-ai-editing-exp-p15-src">详情</button></div>
+  <div class="exp-detail-src" id="exp-ai-editing-exp-p15-src" hidden="until-found"><ul><li><strong>适用条件</strong>：信息流广告短视频，要在短时长内让观众知道“是什么、凭什么信、怎么做”。</li><li><strong>核心结构</strong>：钩子（痛点 / 利益点，短效果片先抛一个）→ 卖点（主卖点 + 可见证据）→ 转化动作（明确、与投放目标一致）。</li><li><strong>适配与边界</strong>：短效果片一条一卖点；信任型可主卖点 + 证据 / 规格，证据要真实（旧「一条一个卖点」按此适配）；参数当钩子效果差，换个更抓人的点；卖点没有可见证据时，换个说法或换镜头。</li></ul></div><div class="exp-pre-row"><span class="exp-title">A02 信息密度分层</span><span class="exp-preview">广告信息多、要分屏分层铺开时。</span><button type="button" class="exp-detail" data-title="A02 信息密度分层" data-target="exp-ai-editing-exp-p16-src">详情</button></div>
+  <div class="exp-detail-src" id="exp-ai-editing-exp-p16-src" hidden="until-found"><ul><li><strong>适用条件</strong>：广告信息多、要分屏分层铺开时。</li><li><strong>核心结构</strong>：钩子只给一个利益 / 痛点 → 主体逐层给证据 / 功能 / 场景，一层一屏 → 尾部只留转化动作；各层之间用段落切换而非同屏并列。</li><li><strong>适配与边界</strong>：信息密度按当次时长与目标平台核；包装标的是已经能证明的卖点。</li></ul></div><div class="exp-pre-row"><span class="exp-title">A03 包装与转化层级</span><span class="exp-preview">决定钩子、卖点、转化在画面上怎么用包装标出来时。</span><button type="button" class="exp-detail" data-title="A03 包装与转化层级" data-target="exp-ai-editing-exp-p17-src">详情</button></div>
+  <div class="exp-detail-src" id="exp-ai-editing-exp-p17-src" hidden="until-found"><ul><li><strong>适用条件</strong>：决定钩子、卖点、转化在画面上怎么用包装标出来时。</li><li><strong>核心结构</strong>：包装只标三层——钩子标题、主卖点、转化动作；层级越重要动效越重，一屏一个包装重心。<strong>包装尽量用 OpenFilm 自带能力做 vibe motion（动效 / 图形运动 / 层级动效）</strong>，动起来比静态压字更有表现力。</li><li><strong>适配与边界</strong>：动效跟着层级切换 / 重拍点走，和口播各说各的、不和证据抢戏；平台安全区按当次官方模板核；无障碍 / 公开分发另配全量准确字幕。</li></ul></div><div class="exp-pre-row"><span class="exp-title">A04 信息流字幕（关键词 + 英文对照）</span><span class="exp-preview">给信息流广告短视频做字幕时。</span><button type="button" class="exp-detail" data-title="A04 信息流字幕（关键词 + 英文对照）" data-target="exp-ai-editing-exp-p18-src">详情</button></div>
+  <div class="exp-detail-src" id="exp-ai-editing-exp-p18-src" hidden="until-found"><ul><li><strong>适用条件</strong>：给信息流广告短视频做字幕时。</li><li><strong>核心结构</strong>：每条字幕两行——上行中文关键词短语（短、抓这句的钩，如 <code>「一刀切下」</code>），下行英文方括号翻译（如 <code>[one cut through]</code>）；中文大字重、英文小一号，整体无底框；两行与口播发声对齐，断句按语义。</li><li><strong>适配与边界</strong>：关键词跟着句意提炼，把整句塞进关键词就没味道了；英文要通顺自然，机翻硬凑不如换一种说法；字号 / 描边 / 位置按本机交付规格和平台安全区核，不沿用旧数值；无障碍 / 公开分发另按全量准确字幕处理。</li></ul></div><div class="exp-pre-row"><span class="exp-title">A05 节奏与卡点</span><span class="exp-preview">信息流要节奏快、出卡点时。</span><button type="button" class="exp-detail" data-title="A05 节奏与卡点" data-target="exp-ai-editing-exp-p19-src">详情</button></div>
+  <div class="exp-detail-src" id="exp-ai-editing-exp-p19-src" hidden="until-found"><ul><li><strong>适用条件</strong>：信息流要节奏快、出卡点时。</li><li><strong>核心结构</strong>：在句子和卖点节点上切；转折、卖点落地的地方给卡点（画面切换、动效顿点，或一次快速推拉），整条前紧后收。</li><li><strong>适配与边界</strong>：卡点跟内容走，不是每拍都切；节奏别快到听不清口播。</li></ul></div></div>
+  <div class="exp-detail-src" id="exp-ai-editing-exp-s14-src" hidden="until-found"><ul><li>说明：承接老手册「信息流广告」五项——前 3 秒抓钩子；节奏快、卡点；字幕大字关键词 + 英文对照；一条只打一个卖点；有明确转化动作。这类片的流程顺序是定好的，按下面 8 步走；每步的要求写在该步，结构细节看对应的 A 预设，不重复写两遍。</li></ul><p class="exp-sub"><strong>流程（按顺序做）</strong></p><ol><li><strong>写作</strong> — 按《写作》手册（<code>writing</code>，可用 <code>list.mjs</code> 检索名，以实时结果为准）产出能直接配音的脚本。钩子—卖点—转化看 A01，信息多要分层看 A02。这一步照《写作》的验收判，不另起一套写法。</li><li><strong>配音</strong> — 按内容智能选音色，语气跟着片子走（不固定 TVC 女声），用 OpenFilm 的配音能力出音轨：<strong>整篇文案一段 text 一次出</strong>，不拆成一句一条（整段出停顿自然、口语连贯，拆句拼出来的节奏是人造的）。当前版本的配音只有文本 / 音色这类参数、<strong>没有单独语速参数</strong>，别去找；要变速看第 3 步。<strong>这条配音会带回 transcript</strong>（带源秒、按停顿切好的 cue）——处理完音频就留着它，第 6 步的字幕直接用它，不另起一套对齐。</li><li><strong>定语速、定气口</strong> — 默认不改速：整段一次出的停顿本身就在节奏里。确实要快，只在 OpenFilm 音频 clip 的 <code>speed</code> 属性上一次定好（导出时内部按 atempo 分段实现、音高不变）；<strong>禁止手写 ffmpeg atempo，禁止对同一条音轨叠两次变速</strong>。气口默认不剪，只有明显空等才剪；<strong>动过配音（剪气口或改速）就要按实际时长重算字幕时间轴</strong>（见第 6 步）。</li><li><strong>按配音写剪辑脚本</strong> — 拿着定稿配音，先按每句的时长和语气列出镜头脚本（这句配什么画面、在哪儿切），再动手剪。旧工程 / 旧成片默认不翻，用户点名要参考时才看那一条。</li><li><strong>剪辑画面</strong> — 按脚本落镜头。推近 / 拉远和时快时慢的变速都用非线性缓动（快进慢出、弹性、punch-in 这类），做出明显的快速推拉感，不走线性匀速。内容转折、场景切换处加转场（OpenFilm 自带转场 / 动效），普通镜间保持节奏、不堆砌；节奏和卡点看 A05。黑帧从这些地方冒出来——剪辑点、转场、静帧、素材头尾、分层 / section 切换，逐个清掉。</li><li><strong>加字幕</strong> — 字幕直接取这条配音返回的 <strong>transcript</strong>（cue 起止就是实际发声），按语义断句合并，不另做一套对齐；只有动过配音（剪气口 / 改速）时才按实际时长重算起止，不沿用旧时间。样式是中英两行——白色中文关键词「」+ 白色英文方括号 [ ]，重点字用强调色（参考苹果类片「温水」那种金色重点字）；两行结构、英文翻译口径看 A04。</li><li><strong>包装策划（充分用 OpenFilm）</strong> — 发挥主观能动性，把 OpenFilm 用得尽量足：HTML 动效工具、内置贴图 / 贴纸 / 图形预设、各类动效预设都可以拿来用。包装不止标题文字在动，做到片头、标题花字、贴纸、版式、角标、图形运动、条目动效、进度、转场包装各有呈现，视觉上丰富起来。音效必须铺，跟画面事件对位、不喧宾夺主；需要时加特效、关键帧、特殊字幕。层级和重心看 A03。</li><li><strong>审查</strong> — <strong>不逐帧看图，用自动指标 + 拼图 + 关键帧抽查</strong>（判据与命令见 G09）：黑场 / 冻结帧 / 异常静音 / 响度四项一次跑完；全片拼图（每秒一帧拼一张）扫一眼全片时间点；关键帧 5–8 张（转场点、字幕变更点）人眼确认<strong>最终呈现</strong>（Studio 里看到的效果、导出是同一呈现，不拿临时预览 mp4 代替）；字幕对位用 transcript 的 cue 起止跟字幕文件起止做数值比对，不看图。<strong>AI 配音直出不修音</strong>——不做 loudnorm / 修峰 / 重归一，整体响度交 render 的 <code>--loudness</code>；音效、BGM 各自只单过一遍音量，不叠限峰链；终版实测一次 ebur128，把数值记下来、不追着修。另核：包装与画面的结束时间对齐；字幕重点字到位；包装做足、不止动文字；三样交付元素都在（中英两行字幕、产品角标、AI 合成标识）。</li></ol><p><strong>这类片应有的交付元素（审查时逐项在片里指认）</strong>：</p><ul><li><strong>中英两行字幕</strong>：大字中文关键词短语 + 下方英文方括号翻译对照，例 <code>「一刀切下」</code>／<code>[one cut through]</code>，关键词式不是整句流水；<strong>每条都配英文</strong>，片中本身没英文也照给翻译。</li><li><strong>产品角标</strong>：常驻小角标，一行点分隔产品信息（品牌 · 产地 · 卖点），前面带个小圆点，例 <code>● 冰糖心苹果 · 甘肃刘家峡 · 现摘现发</code>；放在不压主画面主体的位置。</li><li><strong>AI 标识</strong>：配音或画面是 AI 合成时，在片里显式标注，例 <code>本视频配音由 AI 合成</code>。</li></ul><p><strong>这类片的要求（可验收）</strong>：前 3 秒有钩子；节奏快、有卡点（推拉 / 变速是快速非线性的）；内容转折处有转场、普通镜间不乱切；字幕与配音的 transcript 起止数值对齐；自动指标无黑场 / 冻结帧 / 异常静音，拼图与关键帧抽查无错位；包装不止动文字、OpenFilm 的能力用开了；主卖点有可见证据；转化动作明确、与投放目标一致；上面三个交付元素在成片里都能指认；结构能由当次文案与素材独立说明。</p></div>
+</details><details class="exp-node exp-sec" data-key="exp-ai-editing-exp-s20">
+  <summary class="exp-summary"><span class="exp-title">直播录屏粗剪</span><span class="exp-preview"></span><button type="button" class="exp-detail" data-title="直播录屏粗剪" data-target="exp-ai-editing-exp-s20-src">详情</button></summary>
+  <div class="exp-node-body" id="exp-ai-editing-exp-s20-body"><ul class="exp-skel"><li>说明：无旁白类型，主干写作 / 配音两步跳过；原声与完整语义单元是骨架。</li></ul><div class="exp-pre-row"><span class="exp-title">L01 语义完整高光提取</span><span class="exp-preview">从长录屏里挑“干货高光”时。</span><button type="button" class="exp-detail" data-title="L01 语义完整高光提取" data-target="exp-ai-editing-exp-p21-src">详情</button></div>
+  <div class="exp-detail-src" id="exp-ai-editing-exp-p21-src" hidden="until-found"><ul><li><strong>适用条件</strong>：从长录屏里挑“干货高光”时。</li><li><strong>核心结构</strong>：按问题 → 回答 → 结论闭环圈单元 → 单元整体保留 → 去空挡与口误前先判是否影响闭环 → 切后仍能独立成立。</li><li><strong>适配与边界</strong>：无可靠文字稿时只做候选片段整理，不做激进语义删减、不声称完成语义粗剪；不确定保留完整上下文或问用户。</li></ul></div><div class="exp-pre-row"><span class="exp-title">L02 无旁白时间线</span><span class="exp-preview">无配音、靠原声与画面事件推进时。</span><button type="button" class="exp-detail" data-title="L02 无旁白时间线" data-target="exp-ai-editing-exp-p22-src">详情</button></div>
+  <div class="exp-detail-src" id="exp-ai-editing-exp-p22-src" hidden="until-found"><ul><li><strong>适用条件</strong>：无配音、靠原声与画面事件推进时。</li><li><strong>核心结构</strong>：原声事件为时间基准 → 画面切换对齐话题 / 动作边界 → 声画同步地归档段落。</li><li><strong>适配与边界</strong>：节奏快也尽量在完整语义单元内切；语义高光的证据用真有内容的片段。</li></ul></div><div class="exp-pre-row"><span class="exp-title">L03 听不清处补字幕</span><span class="exp-preview">仅用于内部 / 受限投放的直播粗剪，且只需补关键听不清处。</span><button type="button" class="exp-detail" data-title="L03 听不清处补字幕" data-target="exp-ai-editing-exp-p23-src">详情</button></div>
+  <div class="exp-detail-src" id="exp-ai-editing-exp-p23-src" hidden="until-found"><ul><li><strong>适用条件</strong>：仅用于内部 / 受限投放的直播粗剪，且只需补关键听不清处。</li><li><strong>核心结构</strong>：保留原声 → 只在影响理解的关键处补字幕 → 补处与发声对齐。</li><li><strong>排除条件</strong>：若需无障碍达标（WCAG 1.2.2 / 1.2.4）或公开分发，须全量准确字幕 + 人工逐字校对，本预设不适用。</li></ul></div></div>
+  <div class="exp-detail-src" id="exp-ai-editing-exp-s20-src" hidden="until-found"><ul><li>说明：无旁白类型，主干写作 / 配音两步跳过；原声与完整语义单元是骨架。</li></ul></div>
+</details><details class="exp-node exp-sec" data-key="exp-ai-editing-exp-s24">
+  <summary class="exp-summary"><span class="exp-title">口播成片</span><span class="exp-preview"></span><button type="button" class="exp-detail" data-title="口播成片" data-target="exp-ai-editing-exp-s24-src">详情</button></summary>
+  <div class="exp-node-body" id="exp-ai-editing-exp-s24-body"><ul class="exp-skel"><li>说明：配音为时间基准；画面跟人走、包装承载层级。</li></ul><div class="exp-pre-row"><span class="exp-title">O01 跟拍画面组织</span><span class="exp-preview">一人称口播 / 讲解，画面主要跟人物。</span><button type="button" class="exp-detail" data-title="O01 跟拍画面组织" data-target="exp-ai-editing-exp-p25-src">详情</button></div>
+  <div class="exp-detail-src" id="exp-ai-editing-exp-p25-src" hidden="until-found"><ul><li><strong>适用条件</strong>：一人称口播 / 讲解，画面主要跟人物。</li><li><strong>核心结构</strong>：按句选能直接作证的镜头 → 主镜头承载讲述，插入镜头补证据 / 场景 → 切换落在句子边界、不切断语义。</li><li><strong>适配与边界</strong>：每次切镜都能回答“这句靠哪个镜头作证”；无对应画面就改文案或删句，不用氛围镜头顶替。</li></ul></div><div class="exp-pre-row"><span class="exp-title">O02 气口删留</span><span class="exp-preview">口播配音有停顿 / 气口，要决定删哪些。</span><button type="button" class="exp-detail" data-title="O02 气口删留" data-target="exp-ai-editing-exp-p26-src">详情</button></div>
+  <div class="exp-detail-src" id="exp-ai-editing-exp-p26-src" hidden="until-found"><ul><li><strong>适用条件</strong>：口播配音有停顿 / 气口，要决定删哪些。</li><li><strong>核心结构</strong>：分清空等（无信息、可删）与呼吸 / 转折（承载语气与语义，保留）；删后句子仍完整、语气不碎。</li><li><strong>适配与边界</strong>：不把气口全剪成机器；具体时长阈值随工具与素材核现状，不写死。</li></ul></div><div class="exp-pre-row"><span class="exp-title">O03 克制包装</span><span class="exp-preview">口播成片的标题 / 角标 / 版式。</span><button type="button" class="exp-detail" data-title="O03 克制包装" data-target="exp-ai-editing-exp-p27-src">详情</button></div>
+  <div class="exp-detail-src" id="exp-ai-editing-exp-p27-src" hidden="until-found"><ul><li><strong>适用条件</strong>：口播成片的标题 / 角标 / 版式。</li><li><strong>核心结构</strong>：一个主标题 + 必要证据角标 → 与字幕分层、不抢同一屏 → 动效只在段落切换处。</li><li><strong>适配与边界</strong>：判据是“去掉后信息层级仍成立就去掉”；包装 / 动效强化见 A03，直播粗剪不用此预设。</li></ul></div></div>
+  <div class="exp-detail-src" id="exp-ai-editing-exp-s24-src" hidden="until-found"><ul><li>说明：配音为时间基准；画面跟人走、包装承载层级。</li></ul></div>
+</details><details class="exp-node exp-sec" data-key="exp-ai-editing-exp-s28">
+  <summary class="exp-summary"><span class="exp-title">混剪卡点</span><span class="exp-preview"></span><button type="button" class="exp-detail" data-title="混剪卡点" data-target="exp-ai-editing-exp-s28-src">详情</button></summary>
+  <div class="exp-node-body" id="exp-ai-editing-exp-s28-body"><ul class="exp-skel"><li>说明：无旁白时可用音乐节拍为时间基准；主干写作 / 配音可跳过。</li></ul><div class="exp-pre-row"><span class="exp-title">M01 节拍落点</span><span class="exp-preview">按音乐剪多段素材时。</span><button type="button" class="exp-detail" data-title="M01 节拍落点" data-target="exp-ai-editing-exp-p29-src">详情</button></div>
+  <div class="exp-detail-src" id="exp-ai-editing-exp-p29-src" hidden="until-found"><ul><li><strong>适用条件</strong>：按音乐剪多段素材时。</li><li><strong>核心结构</strong>：先定曲 → 找强拍 / 小节强拍 → 切换优先落强拍，不是每拍都切 → 情绪高潮处才加密。</li><li><strong>适配与边界</strong>：BPM 半倍 / 双倍歧义与帧网格误差按当次曲目和工具回测；强拍不等于每个节拍点都切。</li></ul></div><div class="exp-pre-row"><span class="exp-title">M02 转场强度分级</span><span class="exp-preview">决定硬切 / 叠化 / 花式转场时。</span><button type="button" class="exp-detail" data-title="M02 转场强度分级" data-target="exp-ai-editing-exp-p30-src">详情</button></div>
+  <div class="exp-detail-src" id="exp-ai-editing-exp-p30-src" hidden="until-found"><ul><li><strong>适用条件</strong>：决定硬切 / 叠化 / 花式转场时。</li><li><strong>核心结构</strong>：分级——默认硬切 → 段落 / 情绪转折用软过渡 → 花式转场只在高潮点；强度随情绪曲线走。</li><li><strong>适配与边界</strong>：转场不掩盖素材接不上或证据缺口；密度过高会打断段落骨架。</li></ul></div><div class="exp-pre-row"><span class="exp-title">M03 少字幕落点</span><span class="exp-preview">混剪里字幕只做点睛时。</span><button type="button" class="exp-detail" data-title="M03 少字幕落点" data-target="exp-ai-editing-exp-p31-src">详情</button></div>
+  <div class="exp-detail-src" id="exp-ai-editing-exp-p31-src" hidden="until-found"><ul><li><strong>适用条件</strong>：混剪里字幕只做点睛时。</li><li><strong>核心结构</strong>：只在主题句 / 转折 / 结尾落字幕 → 与画面强拍对齐 → 一条字幕跨多个短切镜时不重复出现。</li><li><strong>适配与边界</strong>：少字幕不等于可错位；需全量字幕的场景（无障碍 / 公开分发）不用此预设。</li></ul></div></div>
+  <div class="exp-detail-src" id="exp-ai-editing-exp-s28-src" hidden="until-found"><ul><li>说明：无旁白时可用音乐节拍为时间基准；主干写作 / 配音可跳过。</li></ul></div>
+</details></div>
+  </div>
+</details>
+</div>
+</article>
+<article class="sheet" data-hay="ai-gen ai生成 · 作业手册 产出 ai 生成类成果：屏幕内容（文生图 / 图生图 / 文生视频 / 图生视频的提示词）和实体产品设计稿（冰箱贴 / 文创 / 包装 / 周边，交工厂）。能写提示词、改提示词、从参考图反推提示词，也能直接给产品设计稿。 
+# ai生成 · 作业手册
+
+&gt; 只写方法与验收。**「先结构、后维度、再内容」的拆分方法与判据以《提示词拆分方法》（`prompt-splitting`）为准**——本手册只写 ai生成 的落地与验收，方法细节不再在这里另立口径。工具语法参数走工具 skill；产品九段结构、生产约束等细节见记忆 ai-gen-product-structure。
+&gt; **硬规矩：付费 / 付积分的生成默认不自己点**——凡是要花钱、花积分、扣额度的生成（跑图 / 跑视频 / 提交生成任务），**默认只把提示词写好交给用户，由用户自己决定点不点生成**；只有用户**明确要求**「直接生成 / 帮我跑一批 / 提交」时才代为提交。授权跑之前先确认余额够不够，别在余额不足时批量提交、白浪费操作。用户没明确要求，就停在交付提示词这一步。
+&gt; **顺序只是建议**：下面的流程可以按情况调整、跳着做、并行做；**验收必须过**。
+&gt; 需要可复用的**提示词结构 / 预设**（维度总表、海报版面、封面标签、运镜与分镜判据等），读本手册的**附属经验手册** `ai-gen-exp`——按「通用经验 + 分类型预设」两层组织，按任务类型翻到对应节即可，不必读全本。
+
+## 一、何时用
+
+- **屏幕内容**：写文生图/图生图/文生视频/图生视频的提示词，或改稿、扩写、压缩、从参考图反推。
+- **实体产品**：冰箱贴、文创、包装、周边等“先设计、再交工厂”的设计稿。
+
+## 二、何时不用
+
+- 纯拿现成提示词跑图/跑视频、调模型参数 → 用对应工具 skill。
+- 纯脚本、接口、comfyui 工作流搭建 → 工具 skill。
+- 不是 ai 生成：手工文案写作 → 写作手册；剪成片 → ai剪辑。
+
+## 三、前置条件（先确认再动笔）
+
+1. **目标与交付物**：屏幕内容问文生图/图生图/文生视频/图生视频、单图/组图/海报/短视频及时长画幅；产品问品类用途受众价格档、谁生产能做哪些工艺、交设计稿还是打样/生产文件、尺寸材质。
+2. **硬事实**：主体、动作、必须出现的文字原文、身份/产品一致性、必须成立的关系、品牌名与标识位置。
+3. **参考素材**：参考图/视频帧；产品外观任务先有产品资产图。
+4. **风格方向**：用户指定了没有；没有就先给 1–2 个候选让用户选。
+
+## 四、类型清单（看要产出什么，可多选）
+
+| 类型 | 产出 | 结构从哪来 | 收尾 |
+|---|---|---|---|
+| 屏幕内容 | 按维度分行的提示词 | 参考类型结构（单品侧视样机/手办三视图/底板/一体浮雕/单款海报/成套海报）或自写 | 交出去即结束，用户验收，不自行复查 |
+| 实体产品设计稿 | 按九段分段的交工厂稿 | 九段参考结构（产品定义→形态规格→版式→主视觉→文字→系列一致性→生产约束→验收→回流） | 过验收六项 + 回流记忆 |
+
+&gt; 要现成的结构样例（各类提示词的维度清单、人像 / 三视图 / 海报 / 封面 / 分镜的写法），可读附属经验手册 `ai-gen-exp`（`list.mjs --parent ai-gen`）——是参考、不是做法与验收。
+
+## 五、步骤（每步都有验收）
+
+&gt; **通用拆分方法见《提示词拆分方法》（`prompt-splitting`）**——这里只写 ai生成 落地的要点与验收，维度名 / 顺序、填内容这些通用做法以那本为准。
+
+1. **定结构、再列维度/段位（不写内容）**
+   - 做：先判有没有贴得上的类型结构（第四节，或记忆结构库里更细的类型），有就参考并按当次调整，没有就自写；再按当次需求列维度名（或产品九段的段位名）与先后顺序。
+   - 验收：说清用哪个结构或自写；有维度/段位清单和顺序；不是把自然段当维度。
+
+2. **按结构填内容（不新增维度/段）**
+   - 做：只填第 1 步列出的维度/段；增删先回第 1 步改结构。屏幕内容按【维度】：内容一行一个；产品按【段名】：内容一段一行，主视觉段用屏幕内容那套维度来写。
+   - 验收：先有清单、后有内容，保留分行；产品版式/尺寸/工艺没被写成画面风格。
+
+3. **交付给用户审看（不自行验收、不导出）**
+   - 做：把产出（屏幕内容的提示词 / 产品的分段设计稿）直接交给用户看，由用户审看、提意见，按反馈改到用户满意。agent 不替用户判质量、不自己跑验收清单——用户看最快。
+   - 验收：产出能让用户一眼看懂、能直接拿去用；用户提的意见都处理了。
+
+4. **按用户要求导出（仅当用户要求时）**
+   - 做：用户要导出/交付文件时，按用户给的格式与要求导出（如提示词纯文本、设计稿文件或工程）；用户没要求导出就不做这一步。
+   - 验收：导出内容与用户要求一致、能正常打开。
+
+
+## 六、贯穿判据
+
+&gt; 通用的「给方向不代笔 / 硬事实 / 删形容词」判据见《提示词拆分方法》第五节；下面保留 ai生成 必须落到的几条。
+
+- **生图/生视频模型是艺术家**：除了必须成立的事实，其余只给方向、氛围、身份，**大概形容即可；别写死细节、别用一堆要求去限它**，否则反而影响发挥。
+- **这些不要写进生成提示词**：不要水印 / logo / 二维码 / 多余符号；中文不许错字 / 乱码 / 缺笔画；以及**字号、字体、颜色**这类要求——这些要么模型自己会处理、要么后期再说，写进提示词只会绑住它、还可能适得其反。
+- **必须写的只有真硬事实**：必须出现的**文字原文**（写哪几个字，不是用什么字体字号颜色）、主体、动作、必须成立的关系、身份/产品一致性；（交工厂产品的）尺寸、工艺、生产约束。拿不到就标 [need]，不编。
+- **删掉形容词，还剩几个能拍的画面**？剩不到三个，就是作文式提示词。（要具体＝&quot;看得见什么&quot;，不是列一堆&quot;不许怎样&quot;。）
+">
+<div class="row-top"><h3 class="row-title">AI生成 · 作业手册</h3><span class="row-meta mono">ai-gen · 更新于 2026-12-11</span></div>
+<p class="desc">产出 AI 生成类成果：屏幕内容（文生图 / 图生图 / 文生视频 / 图生视频的提示词）和实体产品设计稿（冰箱贴 / 文创 / 包装 / 周边，交工厂）。能写提示词、改提示词、从参考图反推提示词，也能直接给产品设计稿。</p>
+<p class="row-when"><span class="lbl">何时用</span>要写或改生图/生视频的提示词、从图片反推提示词，或做冰箱贴 / 文创 / 包装 / 周边这类实体产品设计稿时。</p>
+<p class="row-steps"><span class="lbl">大致步骤</span>定结构、再列维度/段位<span class="arrow">→</span>按结构填内容<span class="arrow">→</span>交付给用户审看<span class="arrow">→</span>按用户要求导出</p>
+<div class="row-foot"><span class="mono path">AI生成/ai-gen.md</span><button type="button" class="exp-detail doc-detail" data-title="AI生成 · 作业手册" data-target="doc-7-src">详情</button></div><div class="doc-src" id="doc-7-src" hidden="until-found"><h3 class="doc-h">AI生成 · 作业手册</h3><blockquote>只写方法与验收。<strong>「先结构、后维度、再内容」的拆分方法与判据以《提示词拆分方法》（<code>prompt-splitting</code>）为准</strong>——本手册只写 AI生成 的落地与验收，方法细节不再在这里另立口径。工具语法参数走工具 skill；产品九段结构、生产约束等细节见记忆 ai-gen-product-structure。</blockquote><blockquote><strong>硬规矩：付费 / 付积分的生成默认不自己点</strong>——凡是要花钱、花积分、扣额度的生成（跑图 / 跑视频 / 提交生成任务），<strong>默认只把提示词写好交给用户，由用户自己决定点不点生成</strong>；只有用户<strong>明确要求</strong>「直接生成 / 帮我跑一批 / 提交」时才代为提交。授权跑之前先确认余额够不够，别在余额不足时批量提交、白浪费操作。用户没明确要求，就停在交付提示词这一步。</blockquote><blockquote><strong>顺序只是建议</strong>：下面的流程可以按情况调整、跳着做、并行做；<strong>验收必须过</strong>。</blockquote><blockquote>需要可复用的<strong>提示词结构 / 预设</strong>（维度总表、海报版面、封面标签、运镜与分镜判据等），读本手册的<strong>附属经验手册</strong> <code>ai-gen-exp</code>——按「通用经验 + 分类型预设」两层组织，按任务类型翻到对应节即可，不必读全本。</blockquote><h3 class="doc-h">一、何时用</h3><ul><li><strong>屏幕内容</strong>：写文生图/图生图/文生视频/图生视频的提示词，或改稿、扩写、压缩、从参考图反推。</li><li><strong>实体产品</strong>：冰箱贴、文创、包装、周边等“先设计、再交工厂”的设计稿。</li></ul><h3 class="doc-h">二、何时不用</h3><ul><li>纯拿现成提示词跑图/跑视频、调模型参数 → 用对应工具 skill。</li><li>纯脚本、接口、ComfyUI 工作流搭建 → 工具 skill。</li><li>不是 AI 生成：手工文案写作 → 写作手册；剪成片 → AI剪辑。</li></ul><h3 class="doc-h">三、前置条件（先确认再动笔）</h3><ol><li><strong>目标与交付物</strong>：屏幕内容问文生图/图生图/文生视频/图生视频、单图/组图/海报/短视频及时长画幅；产品问品类用途受众价格档、谁生产能做哪些工艺、交设计稿还是打样/生产文件、尺寸材质。</li><li><strong>硬事实</strong>：主体、动作、必须出现的文字原文、身份/产品一致性、必须成立的关系、品牌名与标识位置。</li><li><strong>参考素材</strong>：参考图/视频帧；产品外观任务先有产品资产图。</li><li><strong>风格方向</strong>：用户指定了没有；没有就先给 1–2 个候选让用户选。</li></ol><h3 class="doc-h">四、类型清单（看要产出什么，可多选）</h3><div class="doc-table"><table><thead><tr><th>类型</th><th>产出</th><th>结构从哪来</th><th>收尾</th></tr></thead><tbody><tr><td>屏幕内容</td><td>按维度分行的提示词</td><td>参考类型结构（单品侧视样机/手办三视图/底板/一体浮雕/单款海报/成套海报）或自写</td><td>交出去即结束，用户验收，不自行复查</td></tr><tr><td>实体产品设计稿</td><td>按九段分段的交工厂稿</td><td>九段参考结构（产品定义→形态规格→版式→主视觉→文字→系列一致性→生产约束→验收→回流）</td><td>过验收六项 + 回流记忆</td></tr></tbody></table></div><blockquote>要现成的结构样例（各类提示词的维度清单、人像 / 三视图 / 海报 / 封面 / 分镜的写法），可读附属经验手册 <code>ai-gen-exp</code>（<code>list.mjs --parent ai-gen</code>）——是参考、不是做法与验收。</blockquote><h3 class="doc-h">五、步骤（每步都有验收）</h3><blockquote><strong>通用拆分方法见《提示词拆分方法》（<code>prompt-splitting</code>）</strong>——这里只写 AI生成 落地的要点与验收，维度名 / 顺序、填内容这些通用做法以那本为准。</blockquote><ol><li><strong>定结构、再列维度/段位（不写内容）</strong></li></ol><p>- 做：先判有没有贴得上的类型结构（第四节，或记忆结构库里更细的类型），有就参考并按当次调整，没有就自写；再按当次需求列维度名（或产品九段的段位名）与先后顺序。 - 验收：说清用哪个结构或自写；有维度/段位清单和顺序；不是把自然段当维度。</p><ol><li><strong>按结构填内容（不新增维度/段）</strong></li></ol><p>- 做：只填第 1 步列出的维度/段；增删先回第 1 步改结构。屏幕内容按【维度】：内容一行一个；产品按【段名】：内容一段一行，主视觉段用屏幕内容那套维度来写。 - 验收：先有清单、后有内容，保留分行；产品版式/尺寸/工艺没被写成画面风格。</p><ol><li><strong>交付给用户审看（不自行验收、不导出）</strong></li></ol><p>- 做：把产出（屏幕内容的提示词 / 产品的分段设计稿）直接交给用户看，由用户审看、提意见，按反馈改到用户满意。agent 不替用户判质量、不自己跑验收清单——用户看最快。 - 验收：产出能让用户一眼看懂、能直接拿去用；用户提的意见都处理了。</p><ol><li><strong>按用户要求导出（仅当用户要求时）</strong></li></ol><p>- 做：用户要导出/交付文件时，按用户给的格式与要求导出（如提示词纯文本、设计稿文件或工程）；用户没要求导出就不做这一步。 - 验收：导出内容与用户要求一致、能正常打开。</p><h3 class="doc-h">六、贯穿判据</h3><blockquote>通用的「给方向不代笔 / 硬事实 / 删形容词」判据见《提示词拆分方法》第五节；下面保留 AI生成 必须落到的几条。</blockquote><ul><li><strong>生图/生视频模型是艺术家</strong>：除了必须成立的事实，其余只给方向、氛围、身份，<strong>大概形容即可；别写死细节、别用一堆要求去限它</strong>，否则反而影响发挥。</li><li><strong>这些不要写进生成提示词</strong>：不要水印 / logo / 二维码 / 多余符号；中文不许错字 / 乱码 / 缺笔画；以及<strong>字号、字体、颜色</strong>这类要求——这些要么模型自己会处理、要么后期再说，写进提示词只会绑住它、还可能适得其反。</li><li><strong>必须写的只有真硬事实</strong>：必须出现的<strong>文字原文</strong>（写哪几个字，不是用什么字体字号颜色）、主体、动作、必须成立的关系、身份/产品一致性；（交工厂产品的）尺寸、工艺、生产约束。拿不到就标 [NEED]，不编。</li><li><strong>删掉形容词，还剩几个能拍的画面</strong>？剩不到三个，就是作文式提示词。（要具体＝&quot;看得见什么&quot;，不是列一堆&quot;不许怎样&quot;。）</li></ul></div><div class="exp-attach">
+<details class="exp-book" open>
+  <summary class="exp-book-summary">附属经验手册：AI生成 · 经验手册 <span class="mono">ai-gen-exp · 共享 · 13 个类型节</span></summary>
+  <div class="exp-book-body">
+    <p class="exp-book-lede">〈AI生成〉这本手册的附录预设库：可复用的提示词结构 / 维度清单 / 版式与运镜判据，按「通用经验 + 分类型预设」两层组织。不是做法与验收（那本看 ai-gen）。随主手册一起复制/同步；检索到主手册级后自己翻到对应节。</p>
+    <div class="exp-group"><div class="exp-group-label">一、通用经验</div><details class="exp-node exp-sec" data-key="exp-ai-gen-exp-s32">
+  <summary class="exp-summary"><span class="exp-title">G01 提示词维度总表</span><span class="exp-preview"></span><button type="button" class="exp-detail" data-title="G01 提示词维度总表" data-target="exp-ai-gen-exp-s32-src">详情</button></summary>
+  <div class="exp-node-body" id="exp-ai-gen-exp-s32-body"><ul class="exp-skel"><li>适用场景：写任何一条生图 / 生视频提示词之前，先用它决定要写哪几维、按什么顺序写、哪些不写。</li><li>核心结构：</li><li>内容轴（画面里有什么）：主体（类型、身份、数量、年龄、形态、外观、服装随身物）→ 动作（姿态、朝向、视线、表情、互动、动…</li></ul></div>
+  <div class="exp-detail-src" id="exp-ai-gen-exp-s32-src" hidden="until-found"><ul><li><strong>适用场景</strong>：写任何一条生图 / 生视频提示词之前，先用它决定要写哪几维、按什么顺序写、哪些不写。</li><li><strong>核心结构</strong>：</li></ul><p>- <strong>内容轴（画面里有什么）</strong>：主体（类型、身份、数量、年龄、形态、外观、服装随身物）→ 动作（姿态、朝向、视线、表情、互动、动作方向）→ 场景（地点、时代地域、天气、室内外、空间纵深、陈设、生活痕迹、可用道具；视频要含可动元素）→ 构图（景别、角度、机位、焦段、光圈、景深、畸变、运镜、主体位置与占比、遮挡、负空间、视觉重心、阅读方向） - <strong>系统轴（被哪套系统呈现）</strong>：画面风格（主风格名、媒介与渲染、表面纹理、形状与边缘、光色、时代地域文化、成像完成度） - <strong>质感轴</strong>：材质（反光、颗粒、磨损、不均匀、毛孔 / 色斑 / 织法这类可数痕迹）→ 色调（色相倾向、主色配比、饱和与明度方向、冷暖谁主谁点缀）→ 影调（黑位、高光、中间调各一句 + 调性名）→ 视效（体积雾按景深分层、空气透视、光晕与扩散、颗粒、粒子、烟雾、慢动作、延时、变形） - <strong>时间轴（仅视频）</strong>：时间（镜头时长、每镜动作容量、事件起止、跨镜先后）→ 节奏（加速减速、停顿、拍点、张弛） - <strong>版式（仅平面 / 多格）</strong>：单页版式（栅格、栏宽、边距、对齐、图文层级、留白比例、安全区）／分格版式（格数、格型组合、分格边界、跨格、留白格） - <strong>裁决</strong>：优先级——冲突时谁让路，把要求排成一条序，永远放最后一行。</p><ul><li><strong>适配规则</strong>：选维按「是谁→做什么→在哪→怎么拍→什么系统→表面→色→明暗→非实体→时间→节奏→版式→冲突」逐格填空，<strong>有内容才写，空维不硬凑</strong>。顺序上内容轴在前、系统轴随后、质感轴收口、时间轴单列、版式看载体。优先级要等冲突已显形才排得准，写在开头会被冲散。一条内容只归一个维度，同一件事不在两维重复写。</li><li><strong>排除条件</strong>：静帧不写时间与节奏；单张图不写分格；单页版式定稿前不写（方向定了再收）；薄风格只写一条也能定调，不必凑齐风格六层。别把它当填表模板逐格凑满；模型参数、版本号、工具命令一律不进任何维度。</li></ul></div>
+</details><details class="exp-node exp-sec" data-key="exp-ai-gen-exp-s33">
+  <summary class="exp-summary"><span class="exp-title">G02 视频运镜（镜头怎么运动）</span><span class="exp-preview"></span><button type="button" class="exp-detail" data-title="G02 视频运镜（镜头怎么运动）" data-target="exp-ai-gen-exp-s33-src">详情</button></summary>
+  <div class="exp-node-body" id="exp-ai-gen-exp-s33-body"><ul class="exp-skel"><li>适用场景：写视频提示词、需要说明镜头怎么运动时；静帧只用其中的景别与静态机位。</li><li>核心结构：景别（观众看到多大范围）→ 运动方式（推进 / 拉远 / 摇移 / 环绕 / 跟随）→ 速度（必须量化，不能只…</li><li>适配规则：四件事缺一不可：景别、运动方式、速度、稳定度。</li></ul></div>
+  <div class="exp-detail-src" id="exp-ai-gen-exp-s33-src" hidden="until-found"><ul><li><strong>适用场景</strong>：写视频提示词、需要说明镜头怎么运动时；静帧只用其中的景别与静态机位。</li><li><strong>核心结构</strong>：景别（观众看到多大范围）→ 运动方式（推进 / 拉远 / 摇移 / 环绕 / 跟随）→ 速度（必须量化，不能只写「快速」「缓慢」）→ 稳定度（稳定器 / 手持微晃 / 刻意抖动）。</li><li><strong>适配规则</strong>：四件事缺一不可：景别、运动方式、速度、稳定度。</li><li><strong>排除条件</strong>：机位、焦段、光圈、景深、畸变、画面组织归构图，不写在这里；镜头时长归时间维度，快慢停顿归节奏，何时切镜归分镜。</li></ul></div>
+</details><details class="exp-node exp-sec" data-key="exp-ai-gen-exp-s34">
+  <summary class="exp-summary"><span class="exp-title">G03 构图（机位视角、谁先被看到、尺度对比）</span><span class="exp-preview"></span><button type="button" class="exp-detail" data-title="G03 构图（机位视角、谁先被看到、尺度对比）" data-target="exp-ai-gen-exp-s34-src">详情</button></summary>
+  <div class="exp-node-body" id="exp-ai-gen-exp-s34-body"><ul class="exp-skel"><li>适用场景：需要控制机位视角、画面里谁先被看到、主体大小与位置、巨物尺度对比时。</li><li>核心结构：景别与角度（头肩近景 / 中近景 / 全景 / 极端特写；平视 / 高角度 / 低角度 / 倾斜）→ 机位与镜…</li><li>适配规则：阅读顺序靠大小、明暗、色彩、留白的落差建立，不靠继续往画面里加元素。「巨大」不靠形容词：高出、围合、占比三条缺…</li></ul></div>
+  <div class="exp-detail-src" id="exp-ai-gen-exp-s34-src" hidden="until-found"><ul><li><strong>适用场景</strong>：需要控制机位视角、画面里谁先被看到、主体大小与位置、巨物尺度对比时。</li><li><strong>核心结构</strong>：景别与角度（头肩近景 / 中近景 / 全景 / 极端特写；平视 / 高角度 / 低角度 / 倾斜）→ 机位与镜头光学（焦段、光圈、景深虚实、画幅、是否畸变）→ 主体位置与占比（三分 / 中轴 / 非对称，占多大）→ 遮挡与负空间（前景谁挡谁、留白放哪、哪边空）→ 视觉重心与阅读路径（第一眼看什么、顺着什么往后看）→ 尺度对比（巨物：高出 + 围合 + 占比三件同时成立）。</li><li><strong>适配规则</strong>：阅读顺序靠大小、明暗、色彩、留白的落差建立，不靠继续往画面里加元素。「巨大」不靠形容词：高出、围合、占比三条缺一条，模型就把巨物画成背景板。一句话只放一个主导构图意图（斜线、圆形、三分、中轴），多个意图会互相稀释。构图只管画框内的组织，地点、天气、陈设、空间纵深归场景。</li><li><strong>排除条件</strong>：主体是谁、外观服装归主体；表情动作归动作；多格分镜归分格版式；滤镜、雾、颗粒归视效。</li></ul></div>
+</details><details class="exp-node exp-sec" data-key="exp-ai-gen-exp-s35">
+  <summary class="exp-summary"><span class="exp-title">G04 画面风格（整张图属于哪套视觉系统）</span><span class="exp-preview"></span><button type="button" class="exp-detail" data-title="G04 画面风格（整张图属于哪套视觉系统）" data-target="exp-ai-gen-exp-s35-src">详情</button></summary>
+  <div class="exp-node-body" id="exp-ai-gen-exp-s35-body"><ul class="exp-skel"><li>适用场景：要指定画风，或做同内容换画风比较、保持人物一致时。</li><li>核心结构：主风格名——只选一个放最前（次世代游戏 CG / 真人写实 / 厚重油画 / 冷调电影 / 日系治愈胶片 / …</li><li>适配规则：先锁主风格，再写这套风格怎样落实到媒介、质感、光色与氛围；六层当参考，不必逐层凑齐。用 3–5 个共同指向同一…</li></ul></div>
+  <div class="exp-detail-src" id="exp-ai-gen-exp-s35-src" hidden="until-found"><ul><li><strong>适用场景</strong>：要指定画风，或做同内容换画风比较、保持人物一致时。</li><li><strong>核心结构</strong>：<strong>主风格名</strong>——只选一个放最前（次世代游戏 CG / 真人写实 / 厚重油画 / 冷调电影 / 日系治愈胶片 / 敦煌壁画 / 新中式平涂 / 清冷诗意古风 / 韩漫 / 港式胶片 / 东方奇幻）。<strong>六层参考</strong>——媒介与渲染路线 / 表面与纹理 / 形状与边缘 / 光与色 / 时代地域文化 / 成像完成度。<strong>人物一致性</strong>——「保留原生人物五官长相」放最前。</li><li><strong>适配规则</strong>：先锁主风格，再写这套风格怎样落实到媒介、质感、光色与氛围；六层当参考，不必逐层凑齐。用 3–5 个共同指向同一视觉系统的触发词锁死：写真人写实要同时锁实拍、毛孔、自然瑕疵、单反、自然光，只写「真实」会落回普通 3D。换画风不等于换脸。做画风比较时主体 / 动作 / 构图 / 场景 / 画幅全不动，只替换风格段。允许一主一辅（「新中式平涂为主，宣纸颗粒为辅」），不许两个完整画风平均用力，否则材质笔触拼成混合体。氛围词（唯美、高级、电影感、史诗）是薄风格：能定调、不锁成像系统，要复现就补主风格名。商业交付控制风格强度，人物画风不能压过产品外观与品牌信息。</li><li><strong>排除条件</strong>：不替代主体、动作、文字原文和场景事实；风格包里的长焦 / 柔光 / 低饱和是在描述成像，不另开镜头或影调维度。</li></ul></div>
+</details><details class="exp-node exp-sec" data-key="exp-ai-gen-exp-s36">
+  <summary class="exp-summary"><span class="exp-title">G05 版式（单页与分格，先判类型）</span><span class="exp-preview"></span><button type="button" class="exp-detail" data-title="G05 版式（单页与分格，先判类型）" data-target="exp-ai-gen-exp-s36-src">详情</button></summary>
+  <div class="exp-node-body" id="exp-ai-gen-exp-s36-body"><ul class="exp-skel"><li>适用场景：做海报 / 图文卡要排单页版面，或做多格漫画要排分镜格子。先判是单页还是多格。</li><li>核心结构：先判类型——单页版面 or 多格叙事，二者不混写。单页——栅格与栏宽（切几栏、栏多宽）／边距与对齐（四边边距、…</li><li>适配规则：单页版式定稿阶段不写：先抽几版方向，方向定了再用它收版面。分格阅读顺序靠镜头大小、明暗、色彩、留白的落差建立，…</li></ul></div>
+  <div class="exp-detail-src" id="exp-ai-gen-exp-s36-src" hidden="until-found"><ul><li><strong>适用场景</strong>：做海报 / 图文卡要排单页版面，或做多格漫画要排分镜格子。先判是单页还是多格。</li><li><strong>核心结构</strong>：<strong>先判类型</strong>——单页版面 or 多格叙事，二者不混写。<strong>单页</strong>——栅格与栏宽（切几栏、栏多宽）／边距与对齐（四边边距、对齐到哪条线）／图文层级（标题与卖点谁压谁、字号梯度、正文与参数行谁更小更淡）／留白比例与安全区（留白占几成、裁切会不会切字）。<strong>分格</strong>——格数与格型（4–9 格大小不一，横长格 / 纵窄格 / 局部特写 / 跨格混排，横平竖直、非对称但平衡）／主次与疏密（一页一处最重，满格与留白格交替）／镜头分配（远景交代环境、中景给动作关系、近景给表情手部、极端特写给眼睛 / 纹理 / 小块光，先定谁开场谁收尾）／重排方式（用已有画面裁切 / 放大 / 拼贴，不重画）。</li><li><strong>适配规则</strong>：单页版式<strong>定稿阶段不写</strong>：先抽几版方向，方向定了再用它收版面。分格阅读顺序靠镜头大小、明暗、色彩、留白的落差建立，不靠加元素；一页一样重就没有第一眼。极端特写从已有画面裁出来放大，不让模型重画——重画会漂脸漂服装，身份就不成立。同一张画面允许不同裁切重复登场（一次远景一次特写），重裁不重拍。每版重掷改变格数、布局、顺序、裁切与重心，拒绝固定模板与规则九宫格。</li><li><strong>排除条件</strong>：单张画面内部的取景与元素排布归构图，不归版式；多格与单页是两回事，不要拿一套写法套另一种。</li></ul></div>
+</details><details class="exp-node exp-sec" data-key="exp-ai-gen-exp-s37">
+  <summary class="exp-summary"><span class="exp-title">G06 影调（明暗层次、黑位高光中间调）</span><span class="exp-preview"></span><button type="button" class="exp-detail" data-title="G06 影调（明暗层次、黑位高光中间调）" data-target="exp-ai-gen-exp-s37-src">详情</button></summary>
+  <div class="exp-node-body" id="exp-ai-gen-exp-s37-body"><ul class="exp-skel"><li>适用场景：要控制画面明暗层次、黑位深浅、高光柔硬、整体低调 / 高调气质时。</li><li>核心结构：黑位（影子沉到哪、暗部多深、是否死黑）→ 高光（收得多柔、是否允许轻微溢出）→ 中间调（层次密不密、过渡细不细…</li><li>适配规则：影调是三段的分工，不是一句「对比强」：黑位、高光、中间调各写一句，缺哪段模型就在哪段放飞。影调管明暗层次，色调…</li></ul></div>
+  <div class="exp-detail-src" id="exp-ai-gen-exp-s37-src" hidden="until-found"><ul><li><strong>适用场景</strong>：要控制画面明暗层次、黑位深浅、高光柔硬、整体低调 / 高调气质时。</li><li><strong>核心结构</strong>：黑位（影子沉到哪、暗部多深、是否死黑）→ 高光（收得多柔、是否允许轻微溢出）→ 中间调（层次密不密、过渡细不细）→ 调性名（低调 / 高调 / 硬调 / 柔调、反差方向）。收口写法：深黑位 + 柔和高光 + 细腻中间调，三段各一句。</li><li><strong>适配规则</strong>：影调是三段的分工，不是一句「对比强」：黑位、高光、中间调各写一句，缺哪段模型就在哪段放飞。影调管明暗层次，色调管颜色往哪偏，两者分开写、不互相替代。「对比强 / 电影感」是结果词，等于没写。分辨率、锐度属模型参数，随模型变，不落影调。</li><li><strong>排除条件</strong>：颜色与冷暖归色调；雾、光晕、颗粒这类空气与光学效果归视效。</li></ul></div>
+</details></div><div class="exp-group"><div class="exp-group-label">二、分类型预设</div><details class="exp-node exp-sec" data-key="exp-ai-gen-exp-s38">
+  <summary class="exp-summary"><span class="exp-title">人像（H）</span><span class="exp-preview"></span></summary>
+  <div class="exp-node-body" id="exp-ai-gen-exp-s38-body"><div class="exp-pre-row"><span class="exp-title">H01 人像提示词（写实人像，尤其老年人像）</span><span class="exp-preview">写写实人像提示词，要求不漏段、顺序不乱、皮肤真实不塑料。</span><button type="button" class="exp-detail" data-title="H01 人像提示词（写实人像，尤其老年人像）" data-target="exp-ai-gen-exp-p39-src">详情</button></div>
+  <div class="exp-detail-src" id="exp-ai-gen-exp-p39-src" hidden="until-found"><ul><li><strong>适用场景</strong>：写写实人像提示词，要求不漏段、顺序不乱、皮肤真实不塑料。</li><li><strong>核心结构</strong>：① 主体（年龄、性别、族裔、身份与外观）② 构图（景别、机位、俯仰、身体朝向、脸在画面中的位置）③ 皮肤（肤色基调、皱纹分布、毛孔与色斑、胡茬）④ 表情（眼、眉、嘴各是什么状态，抓在什么瞬间）⑤ 服装（帽子 / 领子 / 织法，只写看得见的部分）⑥ 光（主光方向与软硬、阴影落在哪、眼内有没有高光）⑦ 背景（材质、地点、明暗、冷暖对比）⑧ 质感（焦段、写实程度、调色克制程度）⑨ 参数位（画幅 / 采样 / 排除项）。</li><li><strong>适配规则</strong>：一段一件事，按序排下来就不漏项。前两段定「是谁、怎样进入画框」，中三段定「皮肤、情绪、服装」，后三段定「光、环境、真实感」。<strong>顺序不能颠倒</strong>——参数或画幅写在人物之前，模型会先按画幅构图再往格子里塞人，脸就成填充物。皮肤段的密度决定像不像真人。老年人像可在同一结构下把皮肤 / 皱纹密度加重作为内部适用变体。</li><li><strong>排除条件</strong>：机位不单列（并入构图）；动作不单列（并入表情与朝向）；这一段别写每段的具体写法，具体内容归各维度。</li></ul></div></div>
+  
+</details><details class="exp-node exp-sec" data-key="exp-ai-gen-exp-s40">
+  <summary class="exp-summary"><span class="exp-title">人物资产图（P）</span><span class="exp-preview">资产图是供后续正式生图所用参考的资产，单节点出 1 张（不是多节点、不是多张拼）。</span><button type="button" class="exp-detail" data-title="人物资产图（P）" data-target="exp-ai-gen-exp-s40-src">详情</button></summary>
+  <div class="exp-node-body" id="exp-ai-gen-exp-s40-body"><div class="exp-pre-row"><span class="exp-title">P01 横向定妆展板</span><span class="exp-preview">给后续正式生图做人物参考的单张横向定妆资产板。</span><button type="button" class="exp-detail" data-title="P01 横向定妆展板" data-target="exp-ai-gen-exp-p41-src">详情</button></div>
+  <div class="exp-detail-src" id="exp-ai-gen-exp-p41-src" hidden="until-found"><ul><li><strong>适用场景</strong>：给后续正式生图做人物参考的单张横向定妆资产板。</li><li><strong>核心结构</strong>：① 画幅版式——单张横向；画面横向三等分、三栏等宽并排、栏间极细垂直分隔线 ② 环境统一——三栏背景环境 / 光线方向 / 明暗对比 / 阴影层次 / 色彩氛围 / 色温高度统一；无参考图时自造统一环境；不新增道具装饰 ③ 质感基调——IMAX 70mm 摄影机、超写实物理材质、电影剧照级真实、细节锐利自然 ④ 左栏——全身正面站姿、双臂自然垂、重心平稳、从头到脚完整入画；整个面部区域重度柔化模糊，眼鼻嘴脸颊下颌线全部不可辨认，只呈现柔软模糊色块，保留基础肤色 ⑤ 中栏——全身背面站姿，完整呈现头发背面 / 服装背部缝线 / 鞋履后跟；站姿与双脚落点与左栏完全对应 ⑥ 右栏——头部特写正脸，光影色调与另两栏完全匹配。</li><li><strong>核心写法 / 适配规则</strong>：「面部重度柔化模糊、不可辨认」是这张的特征，不能省；三栏等宽 + 极细竖分隔线是版式硬事实；环境 / 光 / 色温统一是资产一致性的硬约束；左栏与中栏的站姿、双脚落点必须对应一致。</li><li><strong>排除条件</strong>：不写成多张拼图；不拆成多节点。</li></ul></div><div class="exp-pre-row"><span class="exp-title">P02 艺术性身份板</span><span class="exp-preview">给后续生图 / 生视频理解角色用的单张 16:9 艺术性角色身份板。</span><button type="button" class="exp-detail" data-title="P02 艺术性身份板" data-target="exp-ai-gen-exp-p42-src">详情</button></div>
+  <div class="exp-detail-src" id="exp-ai-gen-exp-p42-src" hidden="until-found"><ul><li><strong>适用场景</strong>：给后续生图 / 生视频理解角色用的单张 16:9 艺术性角色身份板。</li><li><strong>核心结构</strong>：① 画幅背景——16:9；纯白 / 柔和米白；无环境 / 道具 / 标志 / 水印 ② 设计方向——不是标准角色参考表；像高端动画工作室的角色研究 + 艺术书布局；不对称、优雅、难忘；大片留白、多样比例、有意不平衡；避免网格 / 蓝图 / 目录 / 重复转场 ③ 布局硬规则——角色图像不重叠；每视角清晰分离、有呼吸空间；身体 / 肖像 / 轮廓 / 细节研究视觉区分；不裁脸、不藏肢体、不叠人、不合并姿势 ④ 主构图——一个大型英雄全身视角略偏中心当锚点；周围干净间距排较小辅助研究（中性全身 / 背面 / 侧面 / 坐姿 / 倾斜 / 蹲姿 / 俯视 / 仰视 / 表情肖像），每个视角像独立干净研究 ⑤ 身份锁定——所有视角严格一致：同脸 / 同面部比例 / 同发型 / 同服装 / 同身体比例 / 同姿势语言 / 同视觉个性 ⑥ 参考细节——清晰的面部形状 / 发型轮廓 / 服装轮廓 / 身体形状 / 手 / 姿势 / 表情范围，便于后续生成 ⑦ 艺术性分区——小轮廓研究区（2–3 个简化黑色剪影）、小表情研究区（细微情感变化）、小细节研究区（面部 / 头发 / 服装关键特征）⑧ 文本——时尚角色 ID 块，简约大胆、艺术导向，只用名称 / 角色 / 核心情绪 / 视觉标志；小型手写风标签、细微编辑箭头标注，保持简约优雅 ⑨ 风格——简约、电影感、高端、艺术书般、干净、富有表现力、适用于制作。</li><li><strong>核心写法 / 适配规则</strong>：「非标准参考表、艺术书般不对称大片留白」是灵魂；「不重叠 / 不裁脸 / 不藏肢体 / 每视角清晰分离」是布局硬规则；「身份锁定：同脸、同发型、同服装、同比例」是资产可用性的核心；艺术性三小区 + 简约 ID 块，是它区别于普通三视图的关键。</li><li><strong>排除条件</strong>：不做成网格 / 蓝图 / 目录式转面图；不做成多张拼接；单节点 1 张。</li></ul></div></div>
+  <div class="exp-detail-src" id="exp-ai-gen-exp-s40-src" hidden="until-found"><blockquote>资产图是供后续正式生图所用参考的资产，<strong>单节点出 1 张</strong>（不是多节点、不是多张拼）。</blockquote></div>
+</details><details class="exp-node exp-sec" data-key="exp-ai-gen-exp-s43">
+  <summary class="exp-summary"><span class="exp-title">多主体（M）</span><span class="exp-preview"></span></summary>
+  <div class="exp-node-body" id="exp-ai-gen-exp-s43-body"><div class="exp-pre-row"><span class="exp-title">M01 双主体异兽同框（人与神怪 / 异兽地位相当）</span><span class="exp-preview">一张图里要同时出现人与神怪 / 异兽，两者都要看清——戏曲电影、神话短片、东方奇幻封面这类。</span><button type="button" class="exp-detail" data-title="M01 双主体异兽同框（人与神怪 / 异兽地位相当）" data-target="exp-ai-gen-exp-p44-src">详情</button></div>
+  <div class="exp-detail-src" id="exp-ai-gen-exp-p44-src" hidden="until-found"><ul><li><strong>适用场景</strong>：一张图里要同时出现人与神怪 / 异兽，两者都要看清——戏曲电影、神话短片、东方奇幻封面这类。</li><li><strong>核心结构</strong>：① 记忆点——每图先定一个观众只记得住的关系（先于场景）② 三件套——人物 / 异兽 / 场景，围绕记忆点排 ③ 分隔道具——用一件道具当中间物，异兽在道具另一侧 / 另一层 / 另一空间 ④ 异兽出场——同一组多张各换一种：倒影 / 镜中 / 剪影 / 局部 / 远处，写成具体动作 ⑤ 服装配色——逐句回应环境主色：同色系融入或对照色撞出 ⑥ 版式——固定字体、上下排版、双语格式，只换内容。</li><li><strong>适配规则</strong>：记忆点是<strong>关系</strong>不是物件——鹿站在人旁不算，鹿角框住人头、水面再映出第二张脸才算。判定：遮住异兽画面还有主次吗？没有就是两个主体在抢。异兽要能被一眼指认，否则太远或太淡（除非那正是记忆点）。</li><li><strong>排除条件</strong>：不写成「人站在异兽旁边」的合影式并排；不把「异兽在背景里」当描写，要写具体动作与位置；不写「协调的配色」这类空话；异兽不正面并排、不抢主位。</li></ul></div></div>
+  
+</details><details class="exp-node exp-sec" data-key="exp-ai-gen-exp-s45">
+  <summary class="exp-summary"><span class="exp-title">商品与电商（D）</span><span class="exp-preview"></span></summary>
+  <div class="exp-node-body" id="exp-ai-gen-exp-s45-body"><div class="exp-pre-row"><span class="exp-title">D01 产品资产图（先锁产品外观，再写后续）</span><span class="exp-preview">要给商品 / 产品做视频或系列图，需要先锁住产品外观，再写后续生成提示词。</span><button type="button" class="exp-detail" data-title="D01 产品资产图（先锁产品外观，再写后续）" data-target="exp-ai-gen-exp-p46-src">详情</button></div>
+  <div class="exp-detail-src" id="exp-ai-gen-exp-p46-src" hidden="until-found"><ul><li><strong>适用场景</strong>：要给商品 / 产品做视频或系列图，需要先锁住产品外观，再写后续生成提示词。</li><li><strong>核心结构</strong>：<strong>职责</strong>——先写一句：这张图锁什么、供哪个后续任务用；文字和已有参考能推出的产品事实，不新增资产图。<strong>张数</strong>——默认一张基准图；仅当背面 / 包装 / 内部结构 / 工艺细节是卖点，或平台要首帧尾帧、多型号区分时才补，补图从同一基准派生。<strong>身份</strong>——种类、轮廓、主体结构、数量、大小关系。<strong>材质</strong>——表面纹理、干湿状态、反光、断面与边缘。<strong>颜色</strong>——主色、次色、允许的自然差异，不过量滤镜。<strong>尺度</strong>——完整外形可见，关键部位不被裁掉。<strong>可复用</strong>——中性或干净背景、稳定光向、不绑死广告文案版式。<strong>事实边界</strong>——不生成未提供的包装、品牌、价格、等级、产地、功效。<strong>后续视频提示词</strong>——只写产品之后发生什么（动作、场景、人物、道具、光线变化、运镜、时长、声音、转场），并注明外观以参考图为准。</li><li><strong>适配规则</strong>：先定「这是什么东西」，再写「它接下来发生什么」。一张图要让另一个镜头能接着用，不是只在当前画面好看。出现漂移先修参考连接和提示词，不靠继续加图掩盖。</li><li><strong>排除条件</strong>：不把产品图做成带文案卖点的广告成图；不用生成图当真实规格证据；泡发、炖煮、微距等场景与动作交给视频模型，不预先做整套静图。</li></ul></div><div class="exp-pre-row"><span class="exp-title">D02 电商头图（商品列表首图 / 店铺头图 / 活动入口）</span><span class="exp-preview">要在信息流里被认出、并说清卖什么。</span><button type="button" class="exp-detail" data-title="D02 电商头图（商品列表首图 / 店铺头图 / 活动入口）" data-target="exp-ai-gen-exp-p47-src">详情</button></div>
+  <div class="exp-detail-src" id="exp-ai-gen-exp-p47-src" hidden="until-found"><ul><li><strong>适用场景</strong>：要在信息流里被认出、并说清卖什么。</li><li><strong>核心结构</strong>：① 产品——带参考图，形状 / 颜色 / 材质以参考图为准 ② 一句话——卖点或主张原文，逐字给；这一版不需要字就明说 ③ 平台规格——比例尺寸（1:1 / 3:4）、是否要留安全区 ④ <strong>定稿阶段到此为止，不写版式</strong> ⑤ 迭代阶段才收版式——位置与占比（居中 / 偏下 / 出血）、层级（主标题 &gt; 卖点 &gt; 角标）、字号与对齐、安全区与裁切。</li><li><strong>适配规则</strong>：定稿阶段写得越少，模型的版式能力越放得开；前期写版式会把模型按住、出图发僵。判据：缩到信息流尺寸仍看得出「是什么 + 为什么点」。产品是主角，装饰、字、色块都不许压过它。一句话只讲一件事，讲两件等于没讲。</li><li><strong>排除条件</strong>：定稿阶段不交代版式——产品放哪、占多大、字压在哪、角标怎么排、留白多少，一个都不写。</li></ul></div></div>
+  
+</details><details class="exp-node exp-sec" data-key="exp-ai-gen-exp-s48">
+  <summary class="exp-summary"><span class="exp-title">海报与广告视觉（A）</span><span class="exp-preview"></span></summary>
+  <div class="exp-node-body" id="exp-ai-gen-exp-s48-body"><div class="exp-pre-row"><span class="exp-title">A01 海报主视觉（远距离一眼读懂）</span><span class="exp-preview">做海报、影视 / 活动主视觉、任何要远距离一眼读懂的平面版式。</span><button type="button" class="exp-detail" data-title="A01 海报主视觉（远距离一眼读懂）" data-target="exp-ai-gen-exp-p49-src">详情</button></div>
+  <div class="exp-detail-src" id="exp-ai-gen-exp-p49-src" hidden="until-found"><ul><li><strong>适用场景</strong>：做海报、影视 / 活动主视觉、任何要远距离一眼读懂的平面版式。</li><li><strong>核心结构</strong>：<strong>观看条件</strong>——3–5 秒、可能 3 米外看；正文每 1 米观看距离字高不低于 5mm；字承担 50%–70% 传达。<strong>四层信息</strong>——主标题（最大字号、最大对比）→ 副标题 / 一句话主张（主标题 40%–60% 字号）→ 时间地点价格参与方式（20%–30%）→ logo 二维码署名（最小但可扫）。<strong>分组信号</strong>——层与层靠空白分隔，相邻层间距必须大于同层内部间距；不用线框和色块。<strong>网格</strong>——8 栏或 12 栏，所有元素对齐同一批边线。<strong>平衡</strong>——不对称平衡：重的一侧压角，另一侧用空白配平，不全部居中。<strong>颜色</strong>——1–3 色加黑白；大字配亮色，小字永不用亮色。<strong>主视觉套路</strong>——一个可识别主体 + 大面积暗场 + 标题落在下三分之一；人物半身或侧脸，背景压成单一色域。<strong>自检</strong>——遮字看色块、缩到拇指大 / 退后三米看、模糊 5–8px；三招过两招才算过。</li><li><strong>适配规则</strong>：海报没有旁边的标题帮它说话，必须自带完整层级；层级只由字号、字重、位置三件事决定。识别位常常不是主标题而是竖排中文标题——遮住主标题仍认得出才算成。</li><li><strong>排除条件</strong>：桂冠、主标题、评价格这类成品排版属于版面，不是画面内容，写生图提示词时不提；未核实的人物占比、标题距底边像素不要凭印象写死。</li></ul></div><div class="exp-pre-row"><span class="exp-title">A02 信息流封面（缩略图能不能被点开）</span><span class="exp-preview">设计信息流 / 缩略图封面，或判断一张封面能不能在流里被点开。</span><button type="button" class="exp-detail" data-title="A02 信息流封面（缩略图能不能被点开）" data-target="exp-ai-gen-exp-p50-src">详情</button></div>
+  <div class="exp-detail-src" id="exp-ai-gen-exp-p50-src" hidden="until-found"><ul><li><strong>适用场景</strong>：设计信息流 / 缩略图封面，或判断一张封面能不能在流里被点开。</li><li><strong>核心结构</strong>：<strong>观看条件</strong>——以手机为主、曝光不足 1 秒、同屏至少 4 张竞争；缩到 150px 宽仍要能读懂。<strong>先定型</strong>——按素材数量选：无图用 big-type / number；1 人用 face-text / face-stakes；1 图用 scene-title / callout / mood / product；2 图用 versus / before-after；2–4 图用 collage。<strong>标签</strong>——封面只扛标签不扛标题；英文 2–4 词，中文约 8 字、最多 10 字；最多 3 行，断行只在标点或空格，不断在词中；只标一个关键词。<strong>对比</strong>——字与画面 ≥3:1，字与纯色底 ≥4.5:1；字不许压脸、主体或原图文字。<strong>安全区</strong>——避开平台 UI 压边（顶部 / 底部标题条、右下时长角标），按目标平台实测留边。<strong>变体</strong>——合理档位 3 张，差异必须是换型 / 换脸 / 换图，不是换描边颜色。<strong>判定</strong>——看 watch time share 而不是 CTR；封面不许承诺片子给不了的东西。</li><li><strong>适配规则</strong>：顺序锁死——型（说什么）→ 标签（几个字）→ 对比与安全区，不能反。每张要能一眼认出是谁家的；人脸是可选不是必需，共同点是一眼可识别。</li><li><strong>排除条件</strong>：不把封面当缩小版海报；不靠做一张反复换颜色做到好；不为好看牺牲 150px 下的可读性。</li></ul></div><div class="exp-pre-row"><span class="exp-title">A03 纸本拼贴海报（照片留在纸上、插画从边缘长出去）</span><span class="exp-preview">一张真实照片要出纸感拼贴海报，且要求主次不乱、缩略图仍认得出原景。</span><button type="button" class="exp-detail" data-title="A03 纸本拼贴海报（照片留在纸上、插画从边缘长出去）" data-target="exp-ai-gen-exp-p51-src">详情</button></div>
+  <div class="exp-detail-src" id="exp-ai-gen-exp-p51-src" hidden="until-found"><ul><li><strong>适用场景</strong>：一张真实照片要出纸感拼贴海报，且要求主次不乱、缩略图仍认得出原景。</li><li><strong>核心结构</strong>：① 读图——先看清图再写词，支点是语义最小 ② 裁决序——预先写死冲突时谁赢 ③ 抽象层级——默认删 60–80% 小细节；保留 / 合并 / 省略 / 变形 / 露白五动作 ④ 一条主语法——剪影 / 等高线 / 场块 / 节奏 / 剪纸五选一，可带一个从属，不混三种 ⑤ 密度——插画场 45–70%、场内留白 55–75%、活性墨 15–35%（先放大再加密）⑥ 版式区间——五选一，按原图主导手势选 ⑦ 撕边——纤维带 1–4% 短边、沿周长 35–70% 可见、无投影无卷角 ⑧ 单色结构——只加一支色；四种选色关系、五种整合 ⑨ 微文案——中文 ≤8 字、英文 ≤5 词，一种分隔符 ⑩ 四段编译——画布几何 / 场景保真 / 场·色·边·字 / 质感与禁忌 ⑪ 质检——负面清单 + 可核题（缩略图还认得出吗）。</li><li><strong>适配规则</strong>：这是一套<strong>系统</strong>，不是一个风格名。主次锁死：照片 &gt; 插画场 &gt; 加色 &gt; 撕边 &gt; 文字，后一项盖过前一项就是这版错了，先于任何参数看。照片是事实，不许被插画改写；插画是对照片的解释，不是重画——写成「整幅改写」会丢掉照片，正确做法是指明哪一块不画。加色是结构（改平衡、方向、图底关系）不是装饰；撕边是材料事实不是笔触；文字是眼路终点不是入口。高频细节（密林、人群、碎石）删 85–95%。</li><li><strong>排除条件</strong>：不写风格名——「纸本」「zine」是这套结构的叫法，不是可丢给模型的形容词；不写 hex 色值（只记色相数量、配比、明度结构、冷暖转折落点）；不设多语法、不设多支加色；不写摄影参数（平面纸本没有景深、镜头、3D）；不写「高级 / 复古 / 清新 / 电影感」这类审美词。</li></ul></div></div>
+  
+</details><details class="exp-node exp-sec" data-key="exp-ai-gen-exp-s52">
+  <summary class="exp-summary"><span class="exp-title">画面组织（I）</span><span class="exp-preview"></span></summary>
+  <div class="exp-node-body" id="exp-ai-gen-exp-s52-body"><div class="exp-pre-row"><span class="exp-title">I01 漫画大透视（强透视、鱼眼、空间张力）</span><span class="exp-preview">要强透视、鱼眼、画面有「力气」的插画或海报，主体压向镜头。</span><button type="button" class="exp-detail" data-title="I01 漫画大透视（强透视、鱼眼、空间张力）" data-target="exp-ai-gen-exp-p53-src">详情</button></div>
+  <div class="exp-detail-src" id="exp-ai-gen-exp-p53-src" hidden="until-found"><ul><li><strong>适用场景</strong>：要强透视、鱼眼、画面有「力气」的插画或海报，主体压向镜头。</li><li><strong>核心结构</strong>：① 构图——广角机位、鱼眼畸变、主体占比、超尺度前景、被画框裁切的遮挡、背景层级 ② 主体——压向镜头，交代形态与辨识特征 ③ 动作——表情、视线、姿态、朝镜头运动的方向 ④ 材质——粗细分明的墨线、排线、平涂 ⑤ 视觉语言——复古日漫 / Y2K / 流行平面 / 实验编辑 ⑥ 色调——少量高纯度色 + 硬边色块建立重心 ⑦ 画质与输出——横竖画幅、是否允许圆形鱼眼边框、非写实边界。</li><li><strong>适配规则</strong>：核心不是写一句「鱼眼」，而是<strong>有一个真正靠近镜头的物体承担透视</strong>。分工：前景承担畸变，主体承担情绪，背景承担方向，笔触承担媒介，色板承担层级，输出承担边界。前景物体（袖子、手、道具）从画面边缘伸向镜头、近端显著放大，畸变才变成可读的空间关系。背景斜切色块、招牌、发丝、衣褶沿同一运动方向排列。</li><li><strong>排除条件</strong>：不堆「冲击力」「震撼」这类结论词替代具体空间关系；不把「鱼眼」当一句风格形容词了事；不默认要圆形鱼眼黑边——需要畸变不一定需要圆框，不说清模型会自行加。</li></ul></div></div>
+  
+</details><details class="exp-node exp-sec" data-key="exp-ai-gen-exp-s54">
+  <summary class="exp-summary"><span class="exp-title">视频（V）</span><span class="exp-preview"></span></summary>
+  <div class="exp-node-body" id="exp-ai-gen-exp-s54-body"><div class="exp-pre-row"><span class="exp-title">V01 分镜与时长（一段视频拆成多镜）</span><span class="exp-preview">把一段视频拆成多镜、写多分镜长视频或故事类视频提示词时。</span><button type="button" class="exp-detail" data-title="V01 分镜与时长（一段视频拆成多镜）" data-target="exp-ai-gen-exp-p55-src">详情</button></div>
+  <div class="exp-detail-src" id="exp-ai-gen-exp-p55-src" hidden="until-found"><ul><li><strong>适用场景</strong>：把一段视频拆成多镜、写多分镜长视频或故事类视频提示词时。</li><li><strong>核心结构</strong>：<strong>是否切</strong>——先看一镜能否独立说清这一段，装不下再切，不为凑数机械切；约 20 秒商业片按 4–6 镜。<strong>每镜信息</strong>——每镜自带足够画面信息与内容关系，不写「同上」，否则退化成同一画面换几个角度。<strong>层级判断</strong>——只有一句标准：这句话改变的是单个镜头，还是整条视频。<strong>逐镜内容</strong>——只在当前镜头成立的放进该分镜描述。<strong>全局维度</strong>——全片统一成立的内容单独成维度。<strong>骨架</strong>——【全片维度】整片共用；【分镜 1】【分镜 2】各自是完整描述。<strong>故事类写法</strong>——先用小说手法写准剧情，在对应位置插入该处的维度（怎么拍、构图、表情、节奏），最后补全局提示词。<strong>时长 / 节奏</strong>——每镜持续多久写进该分镜的时间维度；动作快慢、停顿、拍点写进节奏维度。<strong>限制</strong>——仅在需要时写一行反向提示，不扩成禁止清单。</li><li><strong>适配规则</strong>：不预设镜头必须有哪些维度，由当前镜头决定；判断标准只有一个：逐镜变化还是全片一致。分镜的「执行 / 验收流程」归主手册 <code>ai-gen.md</code>，这里只给结构。</li><li><strong>排除条件</strong>：不把景别、运镜写进切镜判据（运镜单独一条）；不机械凑镜头数量。</li></ul></div></div>
+  
+</details></div>
+  </div>
+</details>
+</div>
+</article>
+<article class="sheet" data-hay="opencode-utf8 opencode 中文乱码排查与治本 · 作业手册 定位并治本 windows 上 opencode / opencode2 聊天（acp）路径里 shell 命令输出中文乱码——先判定是不是这一类，再装编码注入插件把子进程输出统一成 utf-8，含验证、回滚与重启后的配置核对。 
+# opencode 中文乱码排查与治本 · 作业手册
+
+&gt; 只写判定、治本和验收。具体命令与参数以你所用版本的 opencode / 插件文档为准，这里标「本机实测」的只是参考，不是版本要求。
+&gt; 工具可替换：下文用 `opencode-windows-encoding` 作参考实现，换成任何能在每条 shell 命令前注入 utf-8 编码的等价方案都行，验收一样。
+
+## 一、何时用
+
+- windows 上，opencode / opencode2 的**聊天 / acp 路径**里跑 shell 命令，输出的中文变成 `涓枃`、`?`、`ĳ` 一类；agent 自己回复的中文却是好的。
+- 同一句命令在终端 / pty 里跑中文正常，一到聊天里就坏。
+
+## 二、何时不用
+
+- **agent 自己回复的中文也乱** → 不是本手册这一类（那是模型输出 / 会话层），本手册不治。
+- **终端里同样乱** → 是终端自身的编码设置，不归这里。
+- 只想临时看一次中文 → 在命令前手动加编码前缀即可，不必装插件。
+- 想用别的 shell 绕开（换成 git bash 等）→ 不推荐：会静默改写命令（转义被吃、长输出截断、失败也报成功）、猜错路径静默回退、且不能给 `shell` 传参。走本手册的注入方案。
+
+## 三、前置条件
+
+- windows + opencode cli（本机实测 opencode / opencode2 是同一份二进制，2.5.1 同样中招；pwsh 7.7.0 也一样，所以换 powershell 版本无效）。
+- 能改 opencode 配置、能重启运行时（或重启 orca）。
+- 能跑一条 powershell 命令做判定。
+
+## 四、判定：是不是这一类
+
+1. 在 shell 里跑 `[console]::outputencoding.webname`。**`gb2312` / `cp936` = 没治；`utf-8` = 已生效。**
+2. `chcp` 显示 `65001` 表示 utf-8 代码页已注入。
+3. 对照：同一条命令换终端 / pty 路径跑，中文正常。
+
+- 验收：能一句话说清「只有 shell 输出乱、终端不乱、agent 回复不乱」，三项都对上才是本类。
+
+## 五、根因（一句话）
+
+聊天 / acp 拉起的 powershell **没有控制台**，`[console]::outputencoding` 退回系统代码页（中文 windows 为 cp936 / gb2312）；而 opencode 恒按 utf-8 解码子进程输出 → 中文必坏。所以换运行时、重装、换 opencode 集成都无效。
+
+## 六、治本：每条命令前注入 utf-8
+
+1. **装插件**（参考实现 `opencode-windows-encoding`，本机实测 v6.1.0）：
+   - 跑 `opencode plugin add opencode-windows-encoding`（本机 2.5.1 自带 `plugin add / list / remove`；你的版本没有该子命令时，把插件名直接写进配置的插件数组即可）。
+   - 它注册 `shell.create.before` 钩子，在每条命令前注入：
+     `[console]::outputencoding=[console]::inputencoding=[text.encoding]::utf8;$outputencoding=[text.encoding]::utf8;$env:pythonioencoding='utf-8';`
+     带幂等判断（已注入不重复加），只依赖 fs / os / path，无网络、无额外执行。
+   - 验收：能说清注入内容和触发点（每条 shell 命令之前）。
+2. **把插件落进全局配置**：插件会写 bot 共用配置 `%appdata%\orca\acp-instructions-folders\&lt;id&gt;\opencode.json`，而 orca 会重写这类文件；**同时**把插件名写进全局 `~/.config/opencode/opencode.json` 的 `plugins` 数组（字段名按你版本实测，本机实测为 `plugins`）。
+   - 验收：全局配置里能看到插件名。
+3. **重启运行时 / orca**，然后开**新会话**。已在跑的会话不重启不生效。
+   - 验收：新会话按第七节三项全过。
+4. **每次 orca 重启后核对活动配置**：orca 可能换 `acp-instructions-folders` 下的目录名（本机实测变过）。先看环境变量 `opencode_config_dir` 指向的当前活动目录，确认其中 `opencode.json` 仍含插件名；缺了就补进全局配置并重启。
+   - 验收：活动目录的配置与全局配置都含插件名，新会话编码仍是 utf-8。
+
+## 七、验收（三项全过才算治好）
+
+- 新会话里 `[console]::outputencoding.webname` = `utf-8`，`chcp` = `65001`。
+- **不带任何编码前缀**跑 `write-output '中文验证一二三'`，字形正常。
+- 中文报错信息也正常显示（不只是正常输出）。
+
+## 八、回滚
+
+- 跑 `opencode plugin remove opencode-windows-encoding`，并从全局配置移除插件名，重启运行时。
+
+&gt; 与本手册无关的另一件事：shell 前台命令超时（约 120000ms）后不 kill、转后台，是超时策略问题，别混进乱码排查。">
+<div class="row-top"><h3 class="row-title">opencode 中文乱码排查与治本 · 作业手册</h3><span class="row-meta mono">opencode-utf8 · 更新于 2026-12-11</span></div>
+<p class="desc">定位并治本 Windows 上 opencode / opencode2 聊天（ACP）路径里 shell 命令输出中文乱码——先判定是不是这一类，再装编码注入插件把子进程输出统一成 UTF-8，含验证、回滚与重启后的配置核对。</p>
+<p class="row-when"><span class="lbl">何时用</span>在 Windows 上用 opencode / opencode2（或任何走 ACP 的 OpenCode 集成）时，聊天里执行 shell 命令、输出的中文变乱码（涓枃、?、Ĳ），而 agent 自己回复的中文正常、同一条命令在终端里也不乱。</p>
+<p class="row-steps"><span class="lbl">大致步骤</span>装插件<span class="arrow">→</span>把插件落进全局配置<span class="arrow">→</span>重启运行时 / Orca<span class="arrow">→</span>每次 Orca 重启后核对活动配置</p>
+<div class="row-foot"><span class="mono path">opencode中文乱码/opencode-utf8.md</span><button type="button" class="exp-detail doc-detail" data-title="opencode 中文乱码排查与治本 · 作业手册" data-target="doc-8-src">详情</button></div><div class="doc-src" id="doc-8-src" hidden="until-found"><h3 class="doc-h">opencode 中文乱码排查与治本 · 作业手册</h3><blockquote>只写判定、治本和验收。具体命令与参数以你所用版本的 opencode / 插件文档为准，这里标「本机实测」的只是参考，不是版本要求。</blockquote><blockquote>工具可替换：下文用 <code>opencode-windows-encoding</code> 作参考实现，换成任何能在每条 shell 命令前注入 UTF-8 编码的等价方案都行，验收一样。</blockquote><h3 class="doc-h">一、何时用</h3><ul><li>Windows 上，opencode / opencode2 的<strong>聊天 / ACP 路径</strong>里跑 shell 命令，输出的中文变成 <code>涓枃</code>、<code>?</code>、<code>Ĳ</code> 一类；agent 自己回复的中文却是好的。</li><li>同一句命令在终端 / PTY 里跑中文正常，一到聊天里就坏。</li></ul><h3 class="doc-h">二、何时不用</h3><ul><li><strong>agent 自己回复的中文也乱</strong> → 不是本手册这一类（那是模型输出 / 会话层），本手册不治。</li><li><strong>终端里同样乱</strong> → 是终端自身的编码设置，不归这里。</li><li>只想临时看一次中文 → 在命令前手动加编码前缀即可，不必装插件。</li><li>想用别的 shell 绕开（换成 Git Bash 等）→ 不推荐：会静默改写命令（转义被吃、长输出截断、失败也报成功）、猜错路径静默回退、且不能给 <code>shell</code> 传参。走本手册的注入方案。</li></ul><h3 class="doc-h">三、前置条件</h3><ul><li>Windows + opencode CLI（本机实测 opencode / opencode2 是同一份二进制，2.5.1 同样中招；pwsh 7.7.0 也一样，所以换 PowerShell 版本无效）。</li><li>能改 opencode 配置、能重启运行时（或重启 Orca）。</li><li>能跑一条 PowerShell 命令做判定。</li></ul><h3 class="doc-h">四、判定：是不是这一类</h3><ol><li>在 shell 里跑 <code>[Console]::OutputEncoding.WebName</code>。<strong><code>gb2312</code> / <code>cp936</code> = 没治；<code>utf-8</code> = 已生效。</strong></li><li><code>chcp</code> 显示 <code>65001</code> 表示 UTF-8 代码页已注入。</li><li>对照：同一条命令换终端 / PTY 路径跑，中文正常。</li></ol><ul><li>验收：能一句话说清「只有 shell 输出乱、终端不乱、agent 回复不乱」，三项都对上才是本类。</li></ul><h3 class="doc-h">五、根因（一句话）</h3><p>聊天 / ACP 拉起的 PowerShell <strong>没有控制台</strong>，<code>[Console]::OutputEncoding</code> 退回系统代码页（中文 Windows 为 cp936 / gb2312）；而 opencode 恒按 UTF-8 解码子进程输出 → 中文必坏。所以换运行时、重装、换 OpenCode 集成都无效。</p><h3 class="doc-h">六、治本：每条命令前注入 UTF-8</h3><ol><li><strong>装插件</strong>（参考实现 <code>opencode-windows-encoding</code>，本机实测 v6.1.0）：</li></ol><p>- 跑 <code>opencode plugin add opencode-windows-encoding</code>（本机 2.5.1 自带 <code>plugin add / list / remove</code>；你的版本没有该子命令时，把插件名直接写进配置的插件数组即可）。 - 它注册 <code>shell.create.before</code> 钩子，在每条命令前注入： <code>[Console]::OutputEncoding=[Console]::InputEncoding=[Text.Encoding]::UTF8;$OutputEncoding=[Text.Encoding]::UTF8;$env:PYTHONIOENCODING='utf-8';</code> 带幂等判断（已注入不重复加），只依赖 fs / os / path，无网络、无额外执行。 - 验收：能说清注入内容和触发点（每条 shell 命令之前）。</p><ol><li><strong>把插件落进全局配置</strong>：插件会写 bot 共用配置 <code>%APPDATA%\orca\acp-instructions-folders\&lt;id&gt;\opencode.json</code>，而 Orca 会重写这类文件；<strong>同时</strong>把插件名写进全局 <code>~/.config/opencode/opencode.json</code> 的 <code>plugins</code> 数组（字段名按你版本实测，本机实测为 <code>plugins</code>）。</li></ol><p>- 验收：全局配置里能看到插件名。</p><ol><li><strong>重启运行时 / Orca</strong>，然后开<strong>新会话</strong>。已在跑的会话不重启不生效。</li></ol><p>- 验收：新会话按第七节三项全过。</p><ol><li><strong>每次 Orca 重启后核对活动配置</strong>：Orca 可能换 <code>acp-instructions-folders</code> 下的目录名（本机实测变过）。先看环境变量 <code>OPENCODE_CONFIG_DIR</code> 指向的当前活动目录，确认其中 <code>opencode.json</code> 仍含插件名；缺了就补进全局配置并重启。</li></ol><p>- 验收：活动目录的配置与全局配置都含插件名，新会话编码仍是 utf-8。</p><h3 class="doc-h">七、验收（三项全过才算治好）</h3><ul><li>新会话里 <code>[Console]::OutputEncoding.WebName</code> = <code>utf-8</code>，<code>chcp</code> = <code>65001</code>。</li><li><strong>不带任何编码前缀</strong>跑 <code>Write-Output '中文验证一二三'</code>，字形正常。</li><li>中文报错信息也正常显示（不只是正常输出）。</li></ul><h3 class="doc-h">八、回滚</h3><ul><li>跑 <code>opencode plugin remove opencode-windows-encoding</code>，并从全局配置移除插件名，重启运行时。</li></ul><blockquote>与本手册无关的另一件事：shell 前台命令超时（约 120000ms）后不 kill、转后台，是超时策略问题，别混进乱码排查。</blockquote></div>
+</article></div>
+</section>
+<section class="pane pane-private">
+<header class="pane-head"><h2>私有手册</h2><span class="count">1 本</span></header>
+<p class="pane-note">你自己的手册，本机保存，随便改。</p>
+<div class="list"><article class="sheet" data-hay="agent-playbook-maintenance 手册项目维护 · 作业手册 维护 agent playbook 系统本身（脚本、手册格式、看板、发布、多端同步）或排查系统行为时使用。当要改这个仓库、升级版本、换机器、或系统行为不对时，先读这本。 
+# 手册项目维护 · 作业手册
+
+&gt; 给维护者（手册维护 bot / 老板）看的现行设计与操作口径，不是普通任务手册。改动前先读它，避免把系统改坏。
+&gt; **现行文件只保留当前设计 / 做法 / 验收 / 边界，不写调整日记或版本流水账**；回流只把仍有效的新设计合并进对应现行章节，删旧替旧；历史追溯交 git commit / tag / release。memory 只放仍有效的长期事实 / 规则，不放日记。
+&gt; **后续维护作业以本手册为准**：创建、回流、调整手册前先读本手册的标准与流程。
+&gt; **做系统设计前先读「二、架构」和「五、设计决定」，弄清系统现状再动手；定方案时走《工作计划》手册（三段：轻问 → 资源清单 → 深辩定稿），不要凭印象直接改**。
+&gt; **运维图是核心文件**：用户端运行逻辑以 ob 运行图为准；任何系统调整先改图、和老板沟通确认，再改系统。
+
+## 一、系统是什么
+
+- 定位：agent 和工具（skill / mcp / cli）之间的中间件。研究方法 → 记成手册 → 下次检索照着做 → 按验收判 → 持续升级。
+- **用户端与维护者的边界**：普通用户端只管「用手册 / 新建手册 / 共享复制到私有再改 / 回流 / finish」，不改 skill.md、不动脚本、不重建 catalog、不升版 / tag/release/ci——这些**系统级维护只归维护者（手册维护 bot）在本机仓库处理**。明确：**不新增用户端共享维护手册**（用户不需要知道维护流程）。本机这本私有维护手册与其他私有手册一起**进私有开发源仓库**（`manuals/`），但**永不进公开仓库、不进共享书库**。发版后由维护者跑 `tools/install.mjs` 把本机四处安装一起同步覆盖（不再等老板手动更新）。
+- 不是：mcp、插件、服务、知识库、语义检索、任务编排。
+- 一句话：把重复性的活沉淀成下次能照做、能验收的方法。
+
+## 二、架构
+
+### 两个仓库
+
+| 仓库 | 可见性 | 干什么 |
+|---|---|---|
+| `yhyhlqzj-spec/agent-playbook-src`（remote `origin`） | 私有 | **唯一开发源**：代码、共享手册、私有手册（`manuals/`）、看板、`tools/`、全部分支与标签 |
+| `yhyhlqzj-spec/agent-playbook`（remote `public`） | 公开 | **只做发布渠道**（别人 `npx skills add` 装它）；只在发版时推，且不含 `manuals/`、`看板.html`、`_维护/` |
+
+多端规矩写在仓库 `docs/多端协作.md`（新机器安装、日常一轮、冲突、发版、orca 项目板块）——**跨机器改东西先读那份**。
+
+开发源目录：
+
+```
+d:\aaaaaiiiii\agent playbook\          ← 仓库根；脚本在这里跑，resolveroot 找到的就是它
+  skills/agent-playbook/               ← 系统本体（skill.md / scripts / templates / library / version.json）
+  skills/agent-playbook/library/       ← 共享书库（随技能发）
+  manuals/                             ← 私有手册（含本手册；进私有仓库、不进公开仓库）
+  manuals/_archive/                    ← 已作废的旧手册（脚本不读）
+  看板.html                            ← 生成物（含私有手册内容，进私有仓库）
+  tools/install.mjs                    ← 新机器安装（不带参）/ 日常同步（--sync）
+  tools/sync-install.mjs               ← 同步短名字，等价 --sync
+  docs/多端协作.md                     ← 多端协作规矩
+  test/  examples/  docs/  legacy/  _维护/
+```
+
+```
+~/.agents/skills/agent-playbook/        ← 唯一技能
+  skill.md                              ← 入口：何时用、怎么用
+  scripts/                              ← 零依赖 node 脚本（list/build-catalog/tokenize/lib/check/finish/new/copy/open）
+  generated/catalog.shared.json         ← 共享目录快照（构建期生成，随包发）
+  templates/manual.template.md          ← 新手册骨架
+  templates/experience.template.md      ← 新经验手册骨架
+  library/                              ← 共享书库（只读，随技能更新）
+  version.json
+~/.agents/skills/agent-playbook-data/   ← 私有数据（更新不碰）
+  manuals/&lt;场景名&gt;/&lt;英文id&gt;.md          ← 兼容旧 manual.md
+  manuals/&lt;场景名&gt;/&lt;id&gt;-exp.md          ← 经验手册（附属资源，kind: experience）
+  看板.html
+```
+
+magpie 安装形态（用户端）：
+
+```
+~/.config/magpie/library/skills/agent-playbook/          ← 真实副本
+~/.codex/skills/magpie-skills/.skills/agent-playbook     ← 符号链接到上面
+~/.codex/skills/agent-playbook                           ← 调用包装（无脚本）
+```
+
+### 检索直接 tier 3
+
+- 数据流：`list.mjs` 读「共享目录快照」`skills/agent-playbook/generated/catalog.shared.json`（构建期由 build-catalog.mjs 生成、随包发） + 运行时扫描私有 `manuals`（纯内存、不落盘、不缓存）→ 按稳定 id merge（**私有覆盖共享，path 指向最终生效那份**）→ 纯 js bm25 → **top-20 候选卡片**（id / 一句话 when / 命中字段 / 词法状态 lexical_strong|weak|no_lexical_match|ambiguous / coverage / margin）。
+- 分词抽到 `tokenize.mjs`（构建期与查询共用）。
+- 快照运行期最小校验（parse / catalog_version / skill_version 与 version.json / documents 数组 / 字段齐全）；缺失/损坏/版本不符 → 回退实时扫描共享 frontmatter 并告警（不静默空库、运行时不做重 hash）。`check` 做快照 fresh/stale/invalid 一致性 + 共享双语 keywords/when lint（共享 error / 私有 warn）。
+- 脚本只报**词法证据**，语义「有没有对口 / 无匹配」由 agent 判；无匹配就照常做。「找到手册 ≠ 必须照做」。
+- 明确不做：embedding / 独立服务 / mcp 检索层（重估触发：仅当真实评测证明存在「持续、明显、且元数据/词法补不齐」的召回缺口再议）。
+
+### 检索地基（list.mjs 2.0）
+
+选手册这一步（`list.mjs`）的引擎，是从「死子串匹配」升级来的、能扛上百本的检索：
+
+- **字段加权 bm25**（k1=1.2,b=0.75）：`name/title/keywords/when/description/category/body` 各字段独立算 bm25 再按权重合并（name·title 最高、body 最低）。frontmatter 的 `keywords/when/category` 就是给高权重喂料的。
+- **中文分段**：字符 bigram（主）+ unigram（辅、低权）；英文/数字按整词；中英边界不切 n-gram。
+- **精确短语加分** + **别名/同义词组**做输入归一（口语换说法也能命中：剪个片→剪辑、口播→写作、生图→ai生成、上网核实→联网搜索）。
+- **永远 top-k**（默认 8，`--top` 可调）、不 dump 全部；每条带「命中原因」；整体置信度用「最高分强度 + 一二名分差 + 是否强命中」三信号（高/中/低）。
+- **`--all`** 只列精简目录（标题+id）；**`--json`** 带 `retriever_version=2.1.0 / schema_version=1.1.0`，给将来嵌向量（rrf 混合）留接缝。
+- **不建预计算索引**：实时扫描到几百本足够快（目标 ~500 本 / 1mb，p95 &lt; 500ms）；「哪本对口」仍由 agent 读候选 description 判断——检索负责找全，判断交给模型。
+- **回归测试** `test/retrieval.mjs`：18 条自然语言任务→期望共享手册 + 输出契约，共 23 断言。
+
+### 文件命名（稳定 id 与展示名分离）
+
+- 文件名 = **`&lt;英文id&gt;.md`**（英文 kebab），= frontmatter `name`，是这本手册的**稳定标识**；显示名（中文标题 / 目录名）可改，不影响检索。
+- 同时**兼容旧 `manual.md`**（老用户私有手册不动、不会失效）与更旧的 `skill.md`（自检提示改名）；同一目录多份时按 `&lt;id&gt;.md &gt; manual.md &gt; skill.md` 取一本。
+- `new.mjs` / `copy.mjs` 新建一律用 `&lt;id&gt;.md`；官方共享手册已迁到 `&lt;场景名&gt;/&lt;id&gt;.md`。
+
+### 手册写法
+
+- 手册 = 「做法 + 验收」的指引，不是必须照走的 sop：正文第四块叫「**做法**」，有序步骤 / 分阶段 / 要点清单 / 几条原则任选；执行时顺序、工具、取舍归 agent 判断。
+- 机器契约不变：文件 `&lt;英文id&gt;.md`（兼容 `manual.md`）、`name` + `description`、正文看得到「怎么做」+「怎么算成功」。check 只在少两节时软提示，**没有「必须有步骤」这条**——非步骤写法本来就过得了。
+- 模具：模板 `## 做法 / 要点（…任选一种写法）`；skill 写「参考它的做法和约束，顺序 / 工具 / 取舍自己定，验收必须过」；共享库 readme 口径同步。
+- 老 4 本共享手册各加一句「顺序只是建议，验收必须过」，正文不动；新写的、大改的按新口径。
+- **作业手册正文只用类型清单收同族变体**（只列与主干的差异），不往正文里加经验层；可复用的经验改走附属经验手册，两者不混。
+- **重复内容一本写、另一本指过去**：不合并、不加 scope 字段；重复处只在一本主写，另一本一句指过去（ai生成→写作、ai剪辑→写作、工作计划→联网搜索）。
+
+### 经验手册（主手册的附属预设库）
+
+作业手册管「怎么做 + 怎么验收」（**how**）；经验手册管「可复用的结构 / 预设 / 样例」（**pattern**）。**主手册 + 它的 0/1 本经验手册当「一组」**：复制（copy 连带 `&lt;id&gt;-exp.md`）、同步、看板展示一起走；**用户侧不区分**，`kind` / `parent` 只作机器认归属；版本用整个 skill 版本，**不单独给资源包版本号**。
+
+- **形态**：文件名 `&lt;作业手册id&gt;-exp.md`；frontmatter `name: &lt;id&gt;-exp`、`kind: experience`、`parent: &lt;作业手册id&gt;`、`description`（写明是附属经验、不是做法验收）。**书本目录两层**：① 通用经验（跨类型，`### g01…`）② 分类型预设（每类型一节 `### 类型名`，节内 `#### 预设` 1/2/3…）。每个预设最要紧写「**核心结构 + 适配规则**」；适用场景 / 参考样例 / 排除条件按需。**编号稳定、不重排只作写作原则**（新增给新号、同条件重复才合并、被替代保留旧号并标注）。
+- **检索到「手册」级即止**：`list.mjs` 让经验手册**不进常规 top-k**、不抢候选位；命中主手册时候选卡片带出 `attachedexp`（按合并后 exp 的 `parent` 归组、节标题运行时从**整本正文** `###` 提取——共享快照 body 截断 8000 字，长 exp 靠后节要读原文件才不漏）；`--parent &lt;作业手册id&gt;` 取该本附属经验**整本**、不做节内检索——**翻到对应节交给模型**。`--kind experience` 列全部；`--all` 单列一节。
+- **看板**：经验手册**不单开一栏**，改在主手册卡片内以目录（节标题 chips + 全文兜底）展示；`parent` 找不到主手册的 exp 兜底单列「未挂靠的经验手册」。build.mjs / copy.mjs 按 parent / `&lt;name&gt;-exp.md` 认归属与连带。
+- **准入（三条全满足才收）**：① 可复用（能脱离这次任务、同类任务再用）；② 有增量（作业手册">
+<div class="row-top"><h3 class="row-title">手册项目维护 · 作业手册</h3><span class="row-meta mono">agent-playbook-maintenance</span></div>
+<p class="desc">维护 Agent Playbook 系统本身（脚本、手册格式、看板、发布、多端同步）或排查系统行为时使用。当要改这个仓库、升级版本、换机器、或系统行为不对时，先读这本。</p>
+<p class="row-when"><span class="lbl">何时用</span>要动 Agent Playbook 的代码 / 脚本 / 手册格式 / 看板，要发版或对外发布，要把系统装到另一台机器或同步本机安装副本，或者系统行为不对要排查时。</p>
+<p class="row-steps"><span class="lbl">大致步骤</span>先定题材和基调，不要先写代码<span class="arrow">→</span>只改模板，不动数据<span class="arrow">→</span>同步所有写死 class 名的消费者<span class="arrow">→</span>截图自查并收尾</p>
+<div class="row-foot"><span class="mono path">manuals/手册项目维护/MANUAL.md</span><button type="button" class="exp-detail doc-detail" data-title="手册项目维护 · 作业手册" data-target="doc-9-src">详情</button></div><div class="doc-src" id="doc-9-src" hidden="until-found"><h3 class="doc-h">手册项目维护 · 作业手册</h3><blockquote>给维护者（手册维护 bot / 老板）看的现行设计与操作口径，不是普通任务手册。改动前先读它，避免把系统改坏。</blockquote><blockquote><strong>现行文件只保留当前设计 / 做法 / 验收 / 边界，不写调整日记或版本流水账</strong>；回流只把仍有效的新设计合并进对应现行章节，删旧替旧；历史追溯交 git commit / tag / Release。MEMORY 只放仍有效的长期事实 / 规则，不放日记。</blockquote><blockquote><strong>后续维护作业以本手册为准</strong>：创建、回流、调整手册前先读本手册的标准与流程。</blockquote><blockquote><strong>做系统设计前先读「二、架构」和「五、设计决定」，弄清系统现状再动手；定方案时走《工作计划》手册（三段：轻问 → 资源清单 → 深辩定稿），不要凭印象直接改</strong>。</blockquote><blockquote><strong>运维图是核心文件</strong>：用户端运行逻辑以 OB 运行图为准；任何系统调整先改图、和老板沟通确认，再改系统。</blockquote><h3 class="doc-h">一、系统是什么</h3><ul><li>定位：agent 和工具（SKILL / MCP / CLI）之间的中间件。研究方法 → 记成手册 → 下次检索照着做 → 按验收判 → 持续升级。</li><li><strong>用户端与维护者的边界</strong>：普通用户端只管「用手册 / 新建手册 / 共享复制到私有再改 / 回流 / finish」，不改 SKILL.md、不动脚本、不重建 catalog、不升版 / tag/Release/CI——这些<strong>系统级维护只归维护者（手册维护 bot）在本机仓库处理</strong>。明确：<strong>不新增用户端共享维护手册</strong>（用户不需要知道维护流程）。本机这本私有维护手册与其他私有手册一起<strong>进私有开发源仓库</strong>（<code>manuals/</code>），但<strong>永不进公开仓库、不进共享书库</strong>。发版后由维护者跑 <code>tools/install.mjs</code> 把本机四处安装一起同步覆盖（不再等老板手动更新）。</li><li>不是：MCP、插件、服务、知识库、语义检索、任务编排。</li><li>一句话：把重复性的活沉淀成下次能照做、能验收的方法。</li></ul><h3 class="doc-h">二、架构</h3><h4 class="doc-h">两个仓库</h4><div class="doc-table"><table><thead><tr><th>仓库</th><th>可见性</th><th>干什么</th></tr></thead><tbody><tr><td><code>yhyhlqzj-spec/agent-playbook-src</code>（remote <code>origin</code>）</td><td>私有</td><td><strong>唯一开发源</strong>：代码、共享手册、私有手册（<code>manuals/</code>）、看板、<code>tools/</code>、全部分支与标签</td></tr><tr><td><code>yhyhlqzj-spec/agent-playbook</code>（remote <code>public</code>）</td><td>公开</td><td><strong>只做发布渠道</strong>（别人 <code>npx skills add</code> 装它）；只在发版时推，且不含 <code>manuals/</code>、<code>看板.html</code>、<code>_维护/</code></td></tr></tbody></table></div><p>多端规矩写在仓库 <code>docs/多端协作.md</code>（新机器安装、日常一轮、冲突、发版、Orca 项目板块）——<strong>跨机器改东西先读那份</strong>。</p><p>开发源目录：</p><p>``<code> D:\AAAAAIIIII\Agent Playbook\          ← 仓库根；脚本在这里跑，resolveRoot 找到的就是它 skills/agent-playbook/               ← 系统本体（SKILL.md / scripts / templates / library / version.json） skills/agent-playbook/library/       ← 共享书库（随技能发） manuals/                             ← 私有手册（含本手册；进私有仓库、不进公开仓库） manuals/_archive/                    ← 已作废的旧手册（脚本不读） 看板.html                            ← 生成物（含私有手册内容，进私有仓库） tools/install.mjs                    ← 新机器安装（不带参）/ 日常同步（--sync） tools/sync-install.mjs               ← 同步短名字，等价 --sync docs/多端协作.md                     ← 多端协作规矩 test/  examples/  docs/  legacy/  _维护/ </code>``</p><p>``<code> ~/.agents/skills/agent-playbook/        ← 唯一技能 SKILL.md                              ← 入口：何时用、怎么用 scripts/                              ← 零依赖 Node 脚本（list/build-catalog/tokenize/lib/check/finish/new/copy/open） generated/catalog.shared.json         ← 共享目录快照（构建期生成，随包发） templates/MANUAL.template.md          ← 新手册骨架 templates/EXPERIENCE.template.md      ← 新经验手册骨架 library/                              ← 共享书库（只读，随技能更新） version.json ~/.agents/skills/agent-playbook-data/   ← 私有数据（更新不碰） manuals/&lt;场景名&gt;/&lt;英文id&gt;.md          ← 兼容旧 MANUAL.md manuals/&lt;场景名&gt;/&lt;id&gt;-exp.md          ← 经验手册（附属资源，kind: experience） 看板.html </code>``</p><p>magpie 安装形态（用户端）：</p><p>``<code> ~/.config/magpie/library/skills/agent-playbook/          ← 真实副本 ~/.codex/skills/magpie-skills/.skills/agent-playbook     ← 符号链接到上面 ~/.codex/skills/agent-playbook                           ← 调用包装（无脚本） </code>``</p><h4 class="doc-h">检索直接 Tier 3</h4><ul><li>数据流：<code>list.mjs</code> 读「共享目录快照」<code>skills/agent-playbook/generated/catalog.shared.json</code>（构建期由 build-catalog.mjs 生成、随包发） + 运行时扫描私有 <code>manuals</code>（纯内存、不落盘、不缓存）→ 按稳定 id merge（<strong>私有覆盖共享，path 指向最终生效那份</strong>）→ 纯 JS BM25 → <strong>top-20 候选卡片</strong>（id / 一句话 when / 命中字段 / 词法状态 lexical_strong|weak|no_lexical_match|ambiguous / coverage / margin）。</li><li>分词抽到 <code>tokenize.mjs</code>（构建期与查询共用）。</li><li>快照运行期最小校验（parse / catalog_version / skill_version 与 version.json / documents 数组 / 字段齐全）；缺失/损坏/版本不符 → 回退实时扫描共享 frontmatter 并告警（不静默空库、运行时不做重 hash）。<code>check</code> 做快照 fresh/stale/invalid 一致性 + 共享双语 keywords/when lint（共享 error / 私有 warn）。</li><li>脚本只报<strong>词法证据</strong>，语义「有没有对口 / 无匹配」由 Agent 判；无匹配就照常做。「找到手册 ≠ 必须照做」。</li><li>明确不做：embedding / 独立服务 / MCP 检索层（重估触发：仅当真实评测证明存在「持续、明显、且元数据/词法补不齐」的召回缺口再议）。</li></ul><h4 class="doc-h">检索地基（list.mjs 2.0）</h4><p>选手册这一步（<code>list.mjs</code>）的引擎，是从「死子串匹配」升级来的、能扛上百本的检索：</p><ul><li><strong>字段加权 BM25</strong>（k1=1.2,b=0.75）：<code>name/title/keywords/when/description/category/body</code> 各字段独立算 BM25 再按权重合并（name·title 最高、body 最低）。frontmatter 的 <code>keywords/when/category</code> 就是给高权重喂料的。</li><li><strong>中文分段</strong>：字符 bigram（主）+ unigram（辅、低权）；英文/数字按整词；中英边界不切 n-gram。</li><li><strong>精确短语加分</strong> + <strong>别名/同义词组</strong>做输入归一（口语换说法也能命中：剪个片→剪辑、口播→写作、生图→AI生成、上网核实→联网搜索）。</li><li><strong>永远 top-K</strong>（默认 8，<code>--top</code> 可调）、不 dump 全部；每条带「命中原因」；整体置信度用「最高分强度 + 一二名分差 + 是否强命中」三信号（高/中/低）。</li><li><strong><code>--all</code></strong> 只列精简目录（标题+id）；<strong><code>--json</code></strong> 带 <code>retriever_version=2.1.0 / schema_version=1.1.0</code>，给将来嵌向量（RRF 混合）留接缝。</li><li><strong>不建预计算索引</strong>：实时扫描到几百本足够快（目标 ~500 本 / 1MB，P95 &lt; 500ms）；「哪本对口」仍由 agent 读候选 description 判断——检索负责找全，判断交给模型。</li><li><strong>回归测试</strong> <code>test/retrieval.mjs</code>：18 条自然语言任务→期望共享手册 + 输出契约，共 23 断言。</li></ul><h4 class="doc-h">文件命名（稳定 id 与展示名分离）</h4><ul><li>文件名 = <strong><code>&lt;英文id&gt;.md</code></strong>（英文 kebab），= frontmatter <code>name</code>，是这本手册的<strong>稳定标识</strong>；显示名（中文标题 / 目录名）可改，不影响检索。</li><li>同时<strong>兼容旧 <code>MANUAL.md</code></strong>（老用户私有手册不动、不会失效）与更旧的 <code>SKILL.md</code>（自检提示改名）；同一目录多份时按 <code>&lt;id&gt;.md &gt; MANUAL.md &gt; SKILL.md</code> 取一本。</li><li><code>new.mjs</code> / <code>copy.mjs</code> 新建一律用 <code>&lt;id&gt;.md</code>；官方共享手册已迁到 <code>&lt;场景名&gt;/&lt;id&gt;.md</code>。</li></ul><h4 class="doc-h">手册写法</h4><ul><li>手册 = 「做法 + 验收」的指引，不是必须照走的 SOP：正文第四块叫「<strong>做法</strong>」，有序步骤 / 分阶段 / 要点清单 / 几条原则任选；执行时顺序、工具、取舍归 agent 判断。</li><li>机器契约不变：文件 <code>&lt;英文id&gt;.md</code>（兼容 <code>MANUAL.md</code>）、<code>name</code> + <code>description</code>、正文看得到「怎么做」+「怎么算成功」。check 只在少两节时软提示，<strong>没有「必须有步骤」这条</strong>——非步骤写法本来就过得了。</li><li>模具：模板 <code>## 做法 / 要点（…任选一种写法）</code>；SKILL 写「参考它的做法和约束，顺序 / 工具 / 取舍自己定，验收必须过」；共享库 README 口径同步。</li><li>老 4 本共享手册各加一句「顺序只是建议，验收必须过」，正文不动；新写的、大改的按新口径。</li><li><strong>作业手册正文只用类型清单收同族变体</strong>（只列与主干的差异），不往正文里加经验层；可复用的经验改走附属经验手册，两者不混。</li><li><strong>重复内容一本写、另一本指过去</strong>：不合并、不加 scope 字段；重复处只在一本主写，另一本一句指过去（AI生成→写作、AI剪辑→写作、工作计划→联网搜索）。</li></ul><h4 class="doc-h">经验手册（主手册的附属预设库）</h4><p>作业手册管「怎么做 + 怎么验收」（<strong>HOW</strong>）；经验手册管「可复用的结构 / 预设 / 样例」（<strong>PATTERN</strong>）。<strong>主手册 + 它的 0/1 本经验手册当「一组」</strong>：复制（copy 连带 <code>&lt;id&gt;-exp.md</code>）、同步、看板展示一起走；<strong>用户侧不区分</strong>，<code>kind</code> / <code>parent</code> 只作机器认归属；版本用整个 skill 版本，<strong>不单独给资源包版本号</strong>。</p><ul><li><strong>形态</strong>：文件名 <code>&lt;作业手册id&gt;-exp.md</code>；frontmatter <code>name: &lt;id&gt;-exp</code>、<code>kind: experience</code>、<code>parent: &lt;作业手册id&gt;</code>、<code>description</code>（写明是附属经验、不是做法验收）。<strong>书本目录两层</strong>：① 通用经验（跨类型，<code>### G01…</code>）② 分类型预设（每类型一节 <code>### 类型名</code>，节内 <code>#### 预设</code> 1/2/3…）。每个预设最要紧写「<strong>核心结构 + 适配规则</strong>」；适用场景 / 参考样例 / 排除条件按需。<strong>编号稳定、不重排只作写作原则</strong>（新增给新号、同条件重复才合并、被替代保留旧号并标注）。</li><li><strong>检索到「手册」级即止</strong>：<code>list.mjs</code> 让经验手册<strong>不进常规 Top-K</strong>、不抢候选位；命中主手册时候选卡片带出 <code>attachedExp</code>（按合并后 exp 的 <code>parent</code> 归组、节标题运行时从<strong>整本正文</strong> <code>###</code> 提取——共享快照 body 截断 8000 字，长 exp 靠后节要读原文件才不漏）；<code>--parent &lt;作业手册id&gt;</code> 取该本附属经验<strong>整本</strong>、不做节内检索——<strong>翻到对应节交给模型</strong>。<code>--kind experience</code> 列全部；<code>--all</code> 单列一节。</li><li><strong>看板</strong>：经验手册<strong>不单开一栏</strong>，改在主手册卡片内以目录（节标题 chips + 全文兜底）展示；<code>parent</code> 找不到主手册的 exp 兜底单列「未挂靠的经验手册」。build.mjs / copy.mjs 按 parent / <code>&lt;name&gt;-exp.md</code> 认归属与连带。</li><li><strong>准入（三条全满足才收）</strong>：① 可复用（能脱离这次任务、同类任务再用）；② 有增量（作业手册和已有经验都没覆盖）；③ 可独立使用（说清适用条件，agent 直接能借鉴）。</li><li><strong>经验 vs 记忆</strong>：坑 / 报错 / 工具参数 / 实测值 → 记忆，不进经验手册；只记<strong>结构性约束 / 预设</strong>，不记数值参数。</li><li><strong>回流整理（强制做）</strong>：同类型同条件重复 → 合并一条；新的明确更好 → 新替旧、保留旧号并标注；条件不同 → 并存、各自写清适用；条件说不清 → 先不收。</li><li><strong>体量 / 生命周期</strong>：不设条数 / 行数硬上限；按需才建、不给每本预建；只在用户说固化 / 收尾 / 回流时动；不记对话 ID / 每次模型版本。</li></ul><h3 class="doc-h">三、运行逻辑</h3><ol><li>用户派活（重复性的活 / 按手册做）。</li><li>命中 agent-playbook（描述覆盖记手册 / 查手册 / 按手册 / 看公共手册）。</li><li>用 list.mjs 带关键词检索（字段加权 BM25，返回 top-K + 命中原因 + 置信度；换说法也能命中）私有 + 共享；同名用私有。不带词只看 <code>--all</code> 精简目录。<strong>常规检索默认不出经验手册</strong>（<code>kind: experience</code>），它们只在作业手册指路后按需读，或 <code>--kind experience</code> / <code>--parent &lt;作业手册id&gt;</code> 显式取。</li><li>命中 → 读那本手册（<code>&lt;英文id&gt;.md</code>，兼容 MANUAL.md），<strong>参考它的做法和约束做</strong>（顺序 / 工具 / 取舍自己定），按验收判；手册里指了 <code>&lt;id&gt;-exp</code> 且需要结构样例时再读经验手册；没命中 → 照常做，收尾问要不要记。</li><li>用户说「固化 / 收尾」时，按《收尾与回流》手册回流（含判断有没有值得落成经验手册的东西、以及经验手册的合并去重）；<strong>改过手册才需要</strong>跑 finish.mjs（重建看板 + 自检 + 清单 + 开面板）。</li></ol><p>维护侧（不在运行时）：问题池 → 攒一波 → 改手册/系统 → 自检 → 升版本打 tag → 推私有仓库 → <code>tools/install.mjs</code> 同步本机安装（发版细流程见第六节）。</p><h3 class="doc-h">四、每块的意义</h3><ul><li>SKILL.md：唯一入口，告诉 agent 何时用、手册在哪、怎么收尾。</li><li>scripts 里的 7 个脚本：list 字段加权 BM25 检索（top-K + 命中原因/置信度；常规排除经验手册，<code>--kind</code> / <code>--parent</code> 显式取）、new 建骨架、copy 共享转私有、build 生成看板、check 自检、finish 收尾、open 开面板。</li><li>templates/MANUAL.template.md：新手册格式的唯一来源；templates/EXPERIENCE.template.md：经验手册骨架。</li><li>library 目录：审核过的公共手册，只读；跟着技能一起装、一起更新。经验手册 <code>&lt;作业手册id&gt;-exp.md</code> 也在里面，是附属资源、不进常规检索。</li><li>agent-playbook-data 目录：用户私有手册和看板的<strong>安装副本</strong>（更新不碰）；源在仓库 <code>manuals/</code>，由 <code>tools/install.mjs</code> 同步过去。数据目录里多出来的手册会被回存到仓库并提示提交。</li></ul><h3 class="doc-h">五、设计决定（不要轻易改回去）</h3><ul><li><strong>两个仓库分工，开发只进私有</strong>：私有 <code>origin</code>（<code>agent-playbook-src</code>）是唯一开发源，含私有手册；公开 <code>public</code>（<code>agent-playbook</code>）只做发布渠道，只在发版时推、不含私有内容。多端统一同一路径 <code>D:/AAAAAIIIII/Agent Playbook</code>（Orca 项目同名同路径）；<strong>现在只有一个仓库，不需要项目树 / 多级项目</strong>，真拆多仓库再考虑。</li><li><strong>本机安装靠仓库内脚本、不靠 magpie 拉取</strong>：<code>magpie library skill update agent-playbook</code> 从公开仓库拉，会把开发版覆盖成旧发布版——更新本机一律 <code>node tools/install.mjs</code>（或 <code>--sync</code>）。- 只有一个技能：书库内置在 library 目录，不拆第二个 skill。</li><li><strong>手册是普通 .md 文件（<code>&lt;英文id&gt;.md</code>，兼容旧 MANUAL.md），不是平台技能</strong>：文件名 = frontmatter <code>name</code>（稳定 id，改显示名 / 目录不影响检索）；平台不会直接触发，agent 用手册必须经过系统（检索、验收、回流）。</li><li>手册只写「方法 + 验收」：不写坑、参数、工具选择；不写「关联」。</li><li>记忆不归本系统：agent 用自己的记忆工具；本系统不建记忆层。</li><li>共享只读：想改复制到私有；同名私有优先；不自动合并、不生成 -2。</li><li>维护靠人/agent 收尾主动跑：不装计划任务、不起常驻进程。</li><li>兼容旧手册：旧 SKILL.md 还能读，check 会提示改名。</li><li><strong>数据目录跟「场景」走，不跟安装路径走</strong>：全局安装（magpie / 各 agent）统一用 ~/.agents/skills/agent-playbook-data；项目内安装跟项目；开发仓库不抢用户目录。</li><li><strong>不在安装目录里手改</strong>：magpie 会把本地改动当成「用户改过的技能」，之后跳过更新。改代码只在开发仓库，发版后让 magpie 拉。</li><li><strong>手册给指引，不压判断</strong>：只给方向 + 验收锚；机器只留最小契约（手册文件 <code>&lt;英文id&gt;.md</code> / MANUAL.md、name+description、验收锚），其余交给 AI 判断。</li><li><strong>自升级靠问题池 + 用户端巡查，不靠信号日志</strong>：跑不通 / 写错当场改；缺口 / 更好方法 / 拿不准记问题池（用户端巡查也会收），攒一波改。</li><li><strong>中间件：每步现场找工具，不建索引、不呛行</strong>：手册每步只标「需要的能力」，到用能力时现场查当下真实可用的 SKILL/MCP/CLI/记忆——<strong>不攒索引</strong>（索引是快照，会漏掉用户新装的 SKILL）；同一能力会话内复用、结果不落手册；缺工具四出口（装/接 MCP/问用户/凑合做完并标注）；<strong>记忆是线索不是事实</strong>；不碰工具注册发现、记忆存储、编排调度、语义检索——只当链条一环。<strong>不做强制必启动</strong>（skill 无法被强制加载，强做要绑平台且压判断）。</li><li><strong>已有对口手册优先</strong>：需要某项能力时先按那本手册做、写明确的调用点（如 AI剪辑→写作、工作计划→高级搜索），不另起一套；路由优先级＝用户当次要求 &gt; 本次交付规格 &gt; 已有对口手册 / 附属经验手册 &gt; 工具 skill / MCP / CLI &gt; 现场兜底。</li><li><strong>旧资料当线索、手册为现行做法</strong>：旧产出 / 旧结论 / 旧参数默认不搬用（除用户指定）；具体路径 / 版本 / 数值用前核现状，核不上以现状为准；回流删旧替旧、不叠新，作废的删或标「已作废」。</li><li><strong>检索地基：字段加权 BM25、不建索引、永远 top-K</strong>：list.mjs 按字段权重打分合并，中文 bigram 主 + unigram 辅、英文整词、精确短语加分、别名归一；永远 top-K（默认 8）不 dump 全部，带命中原因 + 置信度；<code>--json</code> 带 retriever/schema 版本（为向量 RRF 混合留接缝）；不建预计算索引，实时扫到几百本够快。判断哪本对口仍交给 agent 读描述。</li><li><strong>稳定 id 与展示名分离</strong>：文件名 = <code>&lt;英文id&gt;.md</code> = frontmatter <code>name</code>，是稳定标识；中文显示名 / 目录名可改，不影响检索；一目录一本一个 id；同目录多份按 <code>&lt;id&gt;.md &gt; MANUAL.md &gt; SKILL.md</code> 取一本；老 <code>MANUAL.md</code> 永远兼容。</li><li><strong>手册非步骤式</strong>：手册给的是<strong>做法 + 验收</strong>，不是必须照走的流程——写法自由（步骤 / 阶段 / 要点 / 清单 / 原则任选），执行顺序与工具归 AI 判断；<strong>验收必须过</strong>（软提示级，它是系统锚）。机器契约只要求「看得到怎么做 + 怎么算成功」。「你觉得呢 / 你怎么看」这类要意见的话归《高级搜索》。</li><li><strong>回流做成共享手册、SKILL 只留指针</strong>：<code>wrap-up</code> 承载回流细则（用户端也读得到），SKILL 回流节收薄为一句（含要点 + 别每轮跑）；脚本（check/finish）和「必须跑 finish」的提醒层留在系统，手册只在被搜到时读，两者互补不重复。口径：<strong>坑 / 报错 / 参数 / 实测不进手册</strong>（不指派记忆落点，记忆系统自己管）；<strong>工具可写名字当参考、保持可替换</strong>。</li><li><strong>经验不进手册、只用类型清单</strong>：作业手册正文只用类型清单收同族变体，不另加经验节；可复用的结构进附属经验手册。</li><li><strong>重复内容一本写、另一本指过去</strong>：不合并、不加适用范围字段；重复处一本主写、另一本一句指过去。</li><li><strong>手册是参考、不是指令</strong>：手册里的做法、工具名、外部链接、示例命令都是参考资料，不覆盖系统/用户指令与安全策略；工具推荐不等于授权；外部链接不自动可信；命令执行前自查。</li><li><strong>经验手册并成主手册的「附录」、检索到「手册」级即止</strong>：① 定位：主手册 + 其 <code>&lt;id&gt;-exp.md</code> 当一组（copy 连带、同步、看板一起走），用户侧不区分，<code>kind</code> / <code>parent</code> 只作机器认归属，版本用整个 skill 版本、不单独给资源包版本号。② 内容五类：<strong>HOW</strong>（主手册：方法/流程/决策/验收）/ <strong>PATTERN</strong>（经验手册：可复用结构/预设，书本目录两层：通用经验 + 分类型预设，节内编号稳定）/ <strong>MEMORY</strong>（记忆：实测/参数/坑）/ <strong>TOOL</strong> / <strong>ONE-OFF</strong>。③ 检索：exp 不进 Top-K、命中主手册卡片带 attachedExp、<code>--parent</code> 取整本、翻节交给模型、看板卡片内展示。④ <strong>明确不做（别捡回来）</strong>：按节 BM25 / 两级召回 / 章节级索引 / <code>--parent</code> 节内命中；资源包独立版本 / 发布校验；更新提醒 / 来源标 / 候选区 / 不静默混用代码化红线 / copy 来源哈希；check 强校验固定字段·前缀·编号台账；冒烟 T01–T15 精简。⑤ 一句话：<strong>代码简单高效、设计简单好用；不过度设计</strong>。</li><li><strong>触发是两层，不互抄</strong>：① SKILL.md 的 <code>description</code> 是平台决定要不要加载本技能的短触发文本，必须短、别塞长规则；② 各 agent 全局配置里的常驻指令是每次开工都读到的行为纪律。两者载体不同、不会自动同步，<strong>唯一必须保持一致的是脚本名</strong>（<code>list.mjs</code>）——改脚本名要同时改 SKILL 描述/正文和全局指令。全局指令要改走 <code>magpie library instructions set</code> + <code>magpie library sync</code>，<strong>不要手改那四份 agent 配置</strong>（会被 magpie 覆盖）。</li></ul><h3 class="doc-h">六、改动流程</h3><ol><li>先读本手册、OB 运行图（用户端流程）和仓库里的设计文档（系统设计定稿说明），确认要改的是设计还是笔误；涉及运行流程的，先在图上改并和老板沟通，确认后再动系统。</li></ol><p>- 验收：能说清改动属于哪一类。</p><ol><li>列改动清单（文件 + 段落 + 预期效果），再动手；不要边想边改。</li></ol><p>- 验收：清单里每个文件都能指到具体段落。</p><ol><li>改完跑下面两条：</li></ol><p>``<code> node test/smoke.mjs node test/retrieval.mjs node skills/agent-playbook/scripts/check.mjs --fix </code>``</p><p>- 验收：冒烟全过；检索回归（retrieval）全过；check 结论「正常」。冒烟里带看板结构断言（生成的看板不含 <code>&lt;pre</code> / 「展开原文」、含 <code>hidden=&quot;until-found&quot;</code> + <code>beforematch</code>、每个 <code>data-target</code> 都有对应 <code>id</code> 且与详情源数量相等、正文表格渲染成 <code>&lt;table&gt;</code>、卡片有 <code>row-when</code> / <code>row-steps</code>）——改看板渲染或 class 名时这些会先红，别绕过它。</p><ol><li>发版只管「系统源」：合并 main → 升 version.json 并重建共享快照（build-catalog，让 skill_version 对齐）→ 提交 → 打同名 tag → 推私有仓库（<code>git push origin main --tags</code>）→ 在<strong>私有仓库</strong>发 GitHub Release（Latest、非草稿）。要对外发布时再单独把「不含 <code>manuals/</code>、<code>看板.html</code>、<code>_维护/</code>」的内容推到 <code>public</code>（步骤见 <code>docs/多端协作.md</code> 第五节），Release 建在公开仓库。</li></ol><p>- <strong>谁先点头</strong>：只有<strong>产品行为或手册内容变了</strong>才需要先报老板 / 大秘书验收再发；<strong>纯测试 / 纯 CI 的补丁版本直接发</strong>，发完一句「已发」即可，不用等回话。判据是「看板字节、脚本输出、手册正文有没有变」，没变就是纯测试 / 纯 CI。 - <strong>发完版同步覆盖本地四处安装（常规动作，不用等谁点头）</strong>：<code>node tools/install.mjs --sync</code>（或 <code>node tools/sync-install.mjs</code>）。它按顺序做：仓库技能本体镜像到四个安装位（magpie 库 / <code>.claude</code> / <code>.codex</code> / <code>.agents</code> 软链）、仓库 <code>manuals/</code> 同步到数据目录（多余的回存仓库并提示提交）、用仓库脚本重建 <code>看板.html</code>（仓库 + 数据目录各一份）、核对四处 <code>version.json</code>、<code>build.mjs</code> 归一化哈希（仓库 CRLF 与安装 LF 只差换行）、看板时间与体积、安装副本 <code>list.mjs</code> 能否列出全部手册。任一项失败会标 FAIL、退出码 1。 - <strong>必须报 CI 六组结论</strong>：tag / Release / 推送之后等 main 上 GitHub Actions 跑完，逐组报结论——ubuntu-latest × node 18/20/22 与 windows-latest × 18/20/22（<code>gh run list --branch main --workflow CI</code> 拿 run，<code>gh run view &lt;id&gt; --json conclusion,jobs</code> 看各组）。<strong>红了就先修、重跑，不许把红的说成「已上线」</strong>。 - 验收：<code>git log</code> 有提交；<code>git ls-remote --tags</code> 有 tag；GitHub 有对应 Release 链接；<strong>发版回报里写得出六组各自的结论（全绿，或红了哪几组、修了什么）</strong>。</p><ol><li>如果改了设计，同步更新 README、AGENTS.md、设计文档和本手册。</li></ol><p>- 验收：文档里不再有旧口径。</p><ol><li>回流：只把仍有效的新设计合并进对应现行章节（一–七、九–十二），删旧替旧；现行文件不写调整日记或版本流水账，历史用 git commit / tag / Release 追溯；MEMORY 只放仍有效的长期事实 / 规则，不放日记。</li></ol><p>- 验收：现行口径唯一、无新旧并存；MEMORY 无日记式流水账。</p><ol><li>发版回报报 commit / tag / Release 链接 + 第 4 步的 CI 六组结论 + 本机覆盖结果（四处版本号、看板重建时间与体积、安装副本 list.mjs 命中）。</li></ol><p>- 验收：发版回报含 commit / tag / Release 链接、CI 六组结论与本机覆盖结论。</p><h4 class="doc-h">作业习惯：可见性与会话节奏</h4><p>老板的抱怨不是「干得慢」，是「看不见」和「绕路」。三条长期做法：</p><ul><li><strong>别被控制台编码拖着绕路</strong>：每条 PowerShell 开头先设 <code>[Console]::OutputEncoding=[Text.Encoding]::UTF8; $OutputEncoding=[Text.Encoding]::UTF8</code>，需要时加 <code>chcp 65001</code>；输出里可能有中文（脚本结果、<code>git log</code>、测试输出）时，重定向到 UTF-8 文件再用读文件工具看，别在控制台里硬读。<strong>不要</strong>为了绕乱码去重写脚本或换解释器。验收：读中文输出一次到位，不用再写 JSON 中转。</li><li><strong>长活中间给进度行</strong>：预计超过约 10 分钟的活，至少给 2 个进度点，一句话（现在第几步 / 下一步 / 大概还要多久），用 <code>orca bot reply</code> 或写在自己的 item 上；进度行不是汇报、不展开。对方超过 15 分钟没收到任何输出会发「只回状态、别重做」的探活，按普通消息回当前状态，不当成催重做。</li><li><strong>一活一会话</strong>：一件独立的活（一次发版、一批修复、一个手册）开新会话；只有接着干同一个活才留在原会话。大活拆「先出方案 / 先跑自检 → 再发版」两段，每段结束给一行结论。</li></ul><h3 class="doc-h">七、别做的事</h3><ul><li>不把私有手册 / 看板 / <code>_维护/</code> 推去<strong>公开仓库</strong>；私有手册进私有仓库没问题。</li><li>不改回「手册 = SKILL」或第二个 skill。</li><li>不因为一次失败就改手册或系统。</li><li>不装计划任务、不加依赖、不引网络。</li><li>不在 magpie 安装目录里手改文件。</li><li>不在现行文件里写调整日记 / 版本流水账；不新建历史日记文件（历史用 git）。</li><li>拿不准先问老板，不要猜。</li><li>不把旧的产出 / 结论 / 参数当现行事实搬用（除用户指定）；具体值用前核现状。</li><li><strong>源码/文档文件不嵌不可见字符</strong>（BOM / 零宽 / 双向控制符等）：需要匹配 BOM 这类字符时用可见转义（反斜杠 uFEFF 之类），别把隐形字符直接写进 <code>.mjs/.md/.json</code>；magpie 会把它标成「隐藏文字」，提交前扫一遍零宽/BOM。⚠️ 这类 emoji 里的 U+FE0F 是变体选择符、属正常，别误删。</li></ul><h3 class="doc-h">八、现行口径与历史</h3><ul><li>本文件只保留当前设计 / 做法 / 验收 / 边界，不写调整日记或版本流水账；历史追溯用 git commit / tag / Release。</li><li>现行口径分布：一、系统边界；二、架构与检索；三、运行逻辑；四、每块意义；五、设计决定；六、改动流程；七、别做的事；九、回流纪律；十–十二、运维图与看板。</li><li>回流时只把仍有效的新设计合并进对应章节，删旧替旧；没有现行价值的历史直接删，不另建历史文件。MEMORY 只放仍有效的长期事实 / 规则，不放日记。</li></ul><h3 class="doc-h">九、回流纪律</h3><ul><li>结构自检过 ≠ 内容符合标准；标准变更后必须做一次现有手册内容审计。</li><li>固定收尾顺序：发版 → 回流现行章节 → 用户端验收 → 交付；回流不是可选项。</li><li>回流 = 把新设计合并进对应现行章节（覆盖旧口径、删旧替旧），不是写「问题 / 根因 / 修法 / 验证 / 设计变化」日记。</li><li>收集证据靠问题池 + 用户端巡查，不靠每轮对话改手册；攒一批再升级。</li></ul><h3 class="doc-h">十、运维手册核心文件（OB 运行图）</h3><ul><li>文件：C:\Users\Administrator\Documents\默认\Agent Playbook\运行图\用户端运行逻辑.canvas</li><li>内容：用户端使用系统的全过程——入口判断、检索、命中 / 没命中、执行 / 验收、记手册、改手册、共享 / 私有、面板、系统边界、常见情况。</li><li>形态：<strong>单张连通图</strong>（不是多张分组图）：用 / 记 / 改 / 看 / 共享私有全串起来，中心是手册库。</li><li>定位：<strong>这是系统运维手册的核心文件</strong>；系统设计、运行逻辑以这张图为准。</li><li>规则：任何系统调整，<strong>先改图并与老板沟通确认，再改系统</strong>；图与代码不一致时，以图为准（先改图）。</li><li>维护流程 / 发布流程不在图里，记在本手册第六节。</li><li>当前待办：检索 Tier 3（共享快照 + 私有运行时合并 + top-20 候选卡片）的节点文案 r1 / r2 / T / build 尚未刷新到运行图；改图前与老板确认，节点 / 连线暂沿用 32 / 37。图中已含 7 个脚本、安装 / 更新、多本阶段、同名、旧格式、异常。</li></ul><h3 class="doc-h">十一、运维图核对清单（每次改图 / 改系统前过一遍）</h3><ol><li>用户意图：用 / 记 / 改 / 看 / 打开面板，是否都有入口？</li><li>入口边界：否 → 正常处理；是 → 进入系统；咨询层不是准入层。</li><li>检索：list.mjs（字段加权 BM25，top-K + 命中原因/置信度）；私有 + 共享；同名私有优先；多本列候选；<strong>常规检索不出经验手册</strong>，<code>--kind experience</code> / <code>--parent &lt;id&gt;</code> 才显式取。</li><li>用：命中读手册（<code>&lt;英文id&gt;.md</code> / MANUAL.md）；前置 → 做法（步骤只是其中一种写法）→ 验收；工具自选；缺工具反馈；手册指了 <code>&lt;id&gt;-exp</code> 且要结构样例时再读经验手册。</li><li>记：没命中 / 用户要记；值不值得；new.mjs；填内容 / 验收；finish。可复用的结构 / 样例 → 经验手册 <code>&lt;作业手册id&gt;-exp.md</code>（准入三条、回流合并去重、不设条数上限）。</li><li>改：私有直接改；共享 copy.mjs；改不好删私有；PR。</li><li>数据：私有 / 共享；手册文件 <code>&lt;英文id&gt;.md</code>（兼容 MANUAL.md）；同名不合并、不生成 -2；私有不上传。</li><li>面板：open.mjs；搜索、同名、运行逻辑。</li><li>自检：check（结构 / 软提示 / --fix）；finish（build + check + 清单 + 开门）。</li><li>安装 / 更新：magpie / npx；canonical data dir；更新不碰手册；旧 SKILL.md 兼容。</li><li>异常：缺工具、没手册、多本、同名、写错、缺环境、更好方法、看板过期、无手册 finish、旧格式、用户端落后。</li><li>图的完整性：JSON 无重复 id、无坏边；脚本 / 机制关键词齐全。</li><li>收尾：图改完 → 和老板确认 → 改系统 → 冒烟 → 仓库 check → 用户端 check → 回流现行章节（不写日记）。</li></ol><h3 class="doc-h">十二、看板美工（改本系统看板 / 单文件 HTML 时用）</h3><blockquote>只用来调整<strong>本手册系统自己的看板、手册架、清单页、单文件报告</strong>这类「单个 HTML 文件、双击离线能开」的页面，不是给所有用户派的通用活。设计方法走设计 skill；具体命令走工具 skill，不写死。</blockquote><ul><li><strong>何时用</strong>：用户说「面板重做一下、做好看点」「看板太丑 / 太像 AI 模板」「做个能搜的手册架 / 清单页」；页面由脚本生成（模板字符串写在 <code>.mjs</code> 里），改的是模板不是业务数据。</li><li><strong>何时不用</strong>：只改文案/一条数据 → 直接改源文件；真正的 Web 应用（登录、接口、数据库）→ 不归这本；README / SKILL.md 等技术写作 → 不是美工。</li></ul><p><strong>前置条件</strong>：</p><ul><li>找到当前页面的<strong>生成器</strong>：一般是构建脚本里的模板字符串和渲染函数。</li><li>找到所有「知道页面结构」的消费者：自检脚本、测试脚本常把 class 名写死。</li><li>能跑浏览器截图自查；没有时至少生成后肉眼打开一次。</li></ul><p><strong>做法（步骤只是其中一种写法，每处落验收）</strong>：</p><ol><li><strong>先定题材和基调，不要先写代码</strong>：从内容本身找视觉依据，写出一句基调描述和 4～6 个颜色值。验收：能用一句话说清「为什么是这套视觉」，而不是套通用模板。</li><li><strong>只改模板，不动数据</strong>：保留数据读取、转义、时间格式化不动；改完跑页面生成脚本。验收：浏览器打开中文不乱码、内容全部转义、搜索框能过滤条目。</li><li><strong>同步所有写死 class 名的消费者</strong>：全局搜旧 class 名，改掉自检脚本和测试里的断言；跑自检脚本（必要时带修复参数）和仓库冒烟测试。验收：冒烟全过、自检结论正常。</li><li><strong>截图自查并收尾</strong>：桌面全页 + 600px 窄屏截图，按设计 skill 的「自我批评」过一遍；跑收尾脚本。验收：截图里能看到版式层次、搜索后条目数变化、窄屏不横向溢出、收尾退出码 0。</li></ol></div>
+</article></div>
+</section>
+</div>
+</main>
+</div>
+<div id="drawer" class="drawer" aria-hidden="true">
+<div class="drawer-scrim"></div>
+<aside class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+<header class="drawer-head"><h2 id="drawer-title"></h2><button type="button" class="drawer-close" aria-label="关闭">×</button></header>
+<div class="drawer-body" id="drawer-body"></div>
+</aside>
+</div>
+<script>
+(function(){var q=document.getElementById('q'),all=[].slice.call(document.querySelectorAll('.sheet')),out=document.getElementById('count');function f(){var v=q.value.trim().toLowerCase(),n=0;all.forEach(function(s){var hit=!v||s.getAttribute('data-hay').indexOf(v)>=0;s.hidden=!hit;if(hit)n++;});out.textContent=n+' / '+all.length+' 本';}q.addEventListener('input',f);document.addEventListener('keydown',function(e){if((e.key==='/'||e.key==='／')&&document.activeElement!==q){e.preventDefault();q.focus();}});f();})();
+(function(){
+  var store=null;try{localStorage.setItem('__pb','1');localStorage.removeItem('__pb');store=localStorage;}catch(e){store=null;}
+  var nodes=[].slice.call(document.querySelectorAll('.exp-node'));
+  nodes.forEach(function(d){
+    var k='pb:'+d.getAttribute('data-key');
+    if(store){var v=store.getItem(k);if(v==='1')d.open=true;else if(v==='0')d.open=false;}
+    d.addEventListener('toggle',function(){try{if(store)store.setItem(k,d.open?'1':'0');}catch(e){}});
+  });
+  function setAll(open){nodes.forEach(function(d){d.open=open;});[].slice.call(document.querySelectorAll('.exp-book')).forEach(function(d){d.open=open;});}
+  var ea=document.getElementById('expandAll'),ca=document.getElementById('collapseAll');
+  if(ea)ea.addEventListener('click',function(){setAll(true);});
+  if(ca)ca.addEventListener('click',function(){setAll(false);});
+  var drawer=document.getElementById('drawer'),dbody=document.getElementById('drawer-body'),dtitle=document.getElementById('drawer-title');
+  function openDrawer(title,targetId){var src=document.getElementById(targetId);if(!src||!drawer)return;dtitle.textContent=title||'';dbody.innerHTML=src.innerHTML;drawer.classList.add('open');drawer.setAttribute('aria-hidden','false');document.body.classList.add('drawer-lock');dbody.scrollTop=0;var c=drawer.querySelector('.drawer-close');if(c)c.focus();}
+  function closeDrawer(){if(!drawer)return;drawer.classList.remove('open');drawer.setAttribute('aria-hidden','true');document.body.classList.remove('drawer-lock');}
+  document.addEventListener('click',function(e){
+    var b=e.target.closest?e.target.closest('.exp-detail'):null;
+    if(b){e.preventDefault();e.stopPropagation();openDrawer(b.getAttribute('data-title'),b.getAttribute('data-target'));return;}
+    if(e.target.closest&&(e.target.closest('.drawer-close')||e.target.closest('.drawer-scrim'))){closeDrawer();}
+  });
+  // Ctrl+F 命中折叠/抽屉里的文字时（hidden="until-found" → beforematch）：直接打开详情抽屉，
+  // 再把源节点恢复成「仅搜索可见」，保证页内查找不失效、又不会把正文摊在卡片上。
+  document.addEventListener('beforematch', function(e){
+    var el=e.target;
+    if(!el||!el.id)return;
+    var b=document.querySelector('.exp-detail[data-target="'+el.id+'"]');
+    if(b)openDrawer(b.getAttribute('data-title'),el.id);
+    requestAnimationFrame(function(){el.hidden=false;el.setAttribute('hidden','until-found');});
+  },true);
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')closeDrawer();});
+})();
+</script>
+</body></html>
