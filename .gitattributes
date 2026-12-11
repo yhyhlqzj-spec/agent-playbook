@@ -10,3 +10,5 @@ skills/agent-playbook/generated/catalog.shared.json -text
 *.html text eol=lf
 *.yml text eol=lf
 *.yaml text eol=lf
+
+/.gitattributes text eol=lf
