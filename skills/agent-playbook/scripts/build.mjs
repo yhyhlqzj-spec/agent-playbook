@@ -160,6 +160,24 @@ const cleanSummary = (line) =>
     .trim();
 const clip = (s, n = 96) => (s.length > n ? `${s.slice(0, n)}…` : s);
 const firstLineSummary = (lines) => clip(cleanSummary((lines || []).find((l) => l.trim()) || ""));
+// 节摘要优先取「非列表」的第一行（即约定的节首段摘要），避免和内联要点骨架重复。
+const firstParaSummary = (lines) =>
+  clip(cleanSummary((lines || []).find((l) => l.trim() && !/^[-*+]\s+/.test(l.trim()) && !/^\d+[.)]\s+/.test(l.trim())) || ""));
+
+// 内联「要点骨架」：只取前 N 条列表项的标题/首句（去 markdown 标记、截断），用来让人「扫一眼就知道这节要不要点详情」。
+const stripMdInline = (s) =>
+  String(s || "").replace(/\*\*/g, "").replace(/`/g, "").replace(/<\/?[a-zA-Z][^>]*>/g, "");
+const renderSkeleton = (lines, max = 3) => {
+  const items = [];
+  for (const raw of lines || []) {
+    const line = raw.trim();
+    if (!/^[-*+]\s+/.test(line) && !/^\d+[.)]\s+/.test(line)) continue;
+    const t = stripMdInline(line.replace(/^[-*+]\s+/, "").replace(/^\d+[.)]\s+/, "")).trim();
+    if (t) items.push(`<li>${esc(clip(t, 60))}</li>`);
+    if (items.length >= max) break;
+  }
+  return items.length ? `<ul class="exp-skel">${items.join("")}</ul>` : "";
+};
 
 let __expNode = 0;
 const renderExpBook = (e) => {
@@ -171,18 +189,26 @@ const renderExpBook = (e) => {
     const secs = g.sections.map((sec) => {
       const sId = `${base}-s${__expNode++}`;
       const introHtml = mdMini(sec.introLines.join("\n"));
-      const presetsHtml = sec.presets.map((pre) => {
-        const pId = `${base}-p${__expNode++}`;
-        const ps = firstLineSummary(pre.bodyLines);
-        return `<details class="exp-node exp-pre" data-key="${pId}">
-  <summary class="exp-summary"><span class="exp-title">${esc(pre.title)}</span><span class="exp-preview">${esc(ps)}</span><button type="button" class="exp-detail" data-title="${esc(pre.title)}" data-target="${pId}-body">详情</button></summary>
-  <div class="exp-node-body" id="${pId}-body">${mdMini(pre.bodyLines.join("\n"))}</div>
-</details>`;
-      }).join("");
+      const introHasText = (sec.introLines || []).some((l) => l.trim());
+      const skeleton = renderSkeleton(sec.introLines);
+      // 预设层：折叠只显示「名字 + 一句用途」，全文进隐藏的详情源（抽屉读它）。
+      const presetRows = sec.presets
+        .map((pre) => {
+          const pId = `${base}-p${__expNode++}`;
+          const purpose = firstLineSummary(pre.bodyLines);
+          const full = mdMini(pre.bodyLines.join("\n"));
+          return `<div class="exp-pre-row"><span class="exp-title">${esc(pre.title)}</span><span class="exp-preview">${esc(purpose)}</span><button type="button" class="exp-detail" data-title="${esc(pre.title)}" data-target="${pId}-src">详情</button></div>
+  <div class="exp-detail-src" id="${pId}-src" hidden>${full}</div>`;
+        })
+        .join("");
+      const secDetail = introHasText
+        ? `<button type="button" class="exp-detail" data-title="${esc(sec.title)}" data-target="${sId}-src">详情</button>`
+        : "";
+      const secSrc = introHasText ? `<div class="exp-detail-src" id="${sId}-src" hidden>${introHtml}</div>` : "";
       return `<details class="exp-node exp-sec" data-key="${sId}">
-  <summary class="exp-summary"><span class="exp-title">${esc(sec.title)}</span><span class="exp-preview">${esc(firstLineSummary(sec.introLines))}</span><button type="button" class="exp-detail" data-title="${esc(sec.title)}" data-target="${sId}-src">详情</button></summary>
-  <div class="exp-node-body" id="${sId}-body">${introHtml}${presetsHtml}</div>
-  <div class="exp-detail-src" id="${sId}-src" hidden>${introHtml || presetsHtml}</div>
+  <summary class="exp-summary"><span class="exp-title">${esc(sec.title)}</span><span class="exp-preview">${esc(firstParaSummary(sec.introLines))}</span>${secDetail}</summary>
+  <div class="exp-node-body" id="${sId}-body">${skeleton}${presetRows}</div>
+  ${secSrc}
 </details>`;
     }).join("");
     const label = g.label ? `<div class="exp-group-label">${esc(g.label)}</div>` : "";
@@ -320,6 +346,11 @@ h1{font-size:34px;line-height:1.06;letter-spacing:-.03em;font-weight:700;margin:
 .exp-node-body strong{font-weight:650}
 .exp-node-body .exp-sub{margin:8px 0 2px;font-weight:650;font-size:12.5px}
 .exp-detail-src{display:none}
+.exp-skel{margin:6px 0 2px;padding-left:18px}
+.exp-skel li{margin:1px 0;font-size:12px;color:var(--ink);opacity:.82}
+.exp-pre-row{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;padding:6px 0;border-top:1px dashed var(--hair)}
+.exp-pre-row:first-child{border-top:0}
+.exp-pre-row .exp-title{font-weight:600}
 .tb{display:flex;gap:6px;margin-left:auto}
 #expandAll,#collapseAll{border:1px solid var(--hair);background:var(--field);color:var(--accent);border-radius:999px;padding:5px 12px;font:inherit;font-size:11.5px;font-weight:600;cursor:pointer}
 #expandAll:hover,#collapseAll:hover{background:rgba(0,113,227,.08)}
