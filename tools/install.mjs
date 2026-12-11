@@ -26,7 +26,7 @@ const HOME = process.env.USERPROFILE || os.homedir();
 
 /** 安装位：relative 路径相对家目录；kind=symlink 的装成指向 library 的目录链接。 */
 export const TARGETS = [
-  { id: "library", rel: [".config", "magpie", "library", "skills", "agent-playbook"], kind: "copy" },
+  { id: "library", rel: [".config", "magpie", "library", "skills", "agent-playbook"], kind: "copy", always: true },
   { id: "claude", rel: [".claude", "skills", "agent-playbook"], kind: "copy" },
   { id: "codex", rel: [".codex", "skills", "agent-playbook"], kind: "copy" },
   { id: "agents", rel: [".agents", "skills", "agent-playbook"], kind: "symlink", to: "library" },
@@ -88,11 +88,12 @@ function syncSkill(srcRoot, destRoot) {
 
 /** 手册：只增改、不删；返回数据目录里多出来的（仓库没有的）手册，交给调用方回存。 */
 function syncManuals(srcRoot, destRoot) {
-  const src = relFiles(srcRoot);
+  const skipArchived = (rel) => String(rel).split(path.sep).some((seg) => seg.startsWith("_"));
+  const src = relFiles(srcRoot).filter((rel) => !skipArchived(rel));
   fs.mkdirSync(destRoot, { recursive: true });
   for (const rel of src) copyFileInto(srcRoot, destRoot, rel);
   const srcSet = new Set(src);
-  const extra = relFiles(destRoot).filter((rel) => !srcSet.has(rel) && /\.md$/i.test(rel));
+  const extra = relFiles(destRoot).filter((rel) => !srcSet.has(rel) && /\.md$/i.test(rel) && !skipArchived(rel));
   return { copied: src.length, extra };
 }
 
@@ -115,7 +116,8 @@ function run(cmd, args, cwd, env = {}) {
   return spawnSync(cmd, args, {
     cwd,
     encoding: "utf8",
-    shell: process.platform === "win32",
+    // 不用 shell：process.execPath 带空格（C:\Program Files\nodejs）会被拆开
+    shell: false,
     env: { ...process.env, AGENT_PLAYBOOK_NO_OPEN: "1", ...env },
   });
 }
@@ -165,7 +167,7 @@ export function runInstall(options = {}) {
       }
       continue;
     }
-    if (exists(t.dir) || (opts.mode === "install" && exists(path.dirname(parent)))) {
+    if (exists(t.dir) || (opts.mode === "install" && (t.always || exists(parent)))) {
       if (!exists(t.dir)) fs.mkdirSync(t.dir, { recursive: true });
       active.push(t);
     } else {
@@ -176,7 +178,7 @@ export function runInstall(options = {}) {
   if (!opts.quiet) say(`\n[1/4] 技能本体 → ${active.length} 个安装位`);
   for (const t of active) {
     const { copied, removed } = syncSkill(skillSrc, t.dir);
-    if (!opts.quiet) ok(`${t.id}：${realDir(t.dir).replace(home, "~")}（写 ${copied}${removed ? ` · 删旧 ${removed}` : ""}）`);
+    if (!opts.quiet) ok(`${t.id}：${t.dir.replace(home, "~")}${t.kind === "symlink" ? "（链接）" : ""}（写 ${copied}${removed ? ` · 删旧 ${removed}` : ""}）`);
   }
   if (!active.length) bad("一个安装位都没有：新机器先跑 node tools/install.mjs（不带 --sync）");
 
