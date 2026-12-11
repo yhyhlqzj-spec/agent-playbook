@@ -39,8 +39,7 @@ for (const e of exps) {
   if (!expByParent.has(k)) expByParent.set(k, []);
   expByParent.get(k).push(e);
 }
-// 从经验手册正文取章节标题（### 三级标题＝各「类型/通用」节），用于展示「目录」
-const expHeadings = (e) => String(e.body || "").split("\n").filter((l) => /^###\s+/.test(l)).map((l) => l.replace(/^###\s+/, "").trim());
+// 经验手册正文按「### 类型节 / #### 预设」两层解析（渐进披露用），见下方 parseExpTree / renderExpBook。
 const out = path.join(root, "看板.html");
 
 const privNames = new Set(priv.map((b) => b.name).filter(Boolean));
@@ -59,23 +58,155 @@ const fmtTime = (d) => {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
 };
 
+// ── 经验手册渐进披露：解析三层（手册 → ### 类型节 → #### 预设）+ 极简 markdown 渲染 ──
+
+// 行内：转义后转 **粗体** 与 `代码`
+const inlineMd = (s) =>
+  esc(s)
+    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+    .replace(/`([^`]+)`/g, "<code>$1</code>");
+
+// 把一段 markdown 文本渲染成安全 HTML（段落 / 列表 / 引用 / 粗体行）。只够手册用。
+const mdMini = (text) => {
+  const lines = String(text || "").split("\n");
+  const out = [];
+  let list = null;
+  let para = [];
+  const flushPara = () => { if (para.length) { out.push(`<p>${inlineMd(para.join(" "))}</p>`); para = []; } };
+  const flushList = () => { if (list) { out.push(`</${list}>`); list = null; } };
+  for (const raw of lines) {
+    const line = raw.replace(/\s+$/, "");
+    if (!line.trim()) { flushPara(); flushList(); continue; }
+    let m;
+    if ((m = /^[-*]\s+(.*)$/.exec(line))) {
+      flushPara();
+      if (list !== "ul") { flushList(); out.push("<ul>"); list = "ul"; }
+      out.push(`<li>${inlineMd(m[1])}</li>`);
+      continue;
+    }
+    if ((m = /^\d+\.\s+(.*)$/.exec(line))) {
+      flushPara();
+      if (list !== "ol") { flushList(); out.push("<ol>"); list = "ol"; }
+      out.push(`<li>${inlineMd(m[1])}</li>`);
+      continue;
+    }
+    if ((m = /^>\s?(.*)$/.exec(line))) {
+      flushPara(); flushList();
+      out.push(`<blockquote>${inlineMd(m[1])}</blockquote>`);
+      continue;
+    }
+    if (/^\*\*[^*]+\*\*\s*$/.test(line.trim())) {
+      flushPara(); flushList();
+      out.push(`<p class="exp-sub">${inlineMd(line.trim())}</p>`);
+      continue;
+    }
+    flushList();
+    para.push(line.trim());
+  }
+  flushPara(); flushList();
+  return out.join("");
+};
+
+// 把经验手册正文拆成 { introLines, groups:[{label, sections:[{title, introLines, presets:[{title, bodyLines}]}]}] }
+const parseExpTree = (body) => {
+  const root = { introLines: [], groups: [] };
+  let group = null;
+  let sec = null;
+  let pre = null;
+  const ensureGroup = () => {
+    if (!group) { group = { label: "", introLines: [], sections: [] }; root.groups.push(group); }
+    return group;
+  };
+  for (const line of String(body || "").split(/\r?\n/)) {
+    let m;
+    if (/^##(?!#)\s+/.test(line)) {
+      m = /^##\s+(.*)$/.exec(line);
+      pre = null; sec = null;
+      group = { label: m[1].trim(), introLines: [], sections: [] };
+      root.groups.push(group);
+      continue;
+    }
+    if (/^###(?!#)\s+/.test(line)) {
+      m = /^###\s+(.*)$/.exec(line);
+      pre = null;
+      ensureGroup();
+      sec = { title: m[1].trim(), introLines: [], presets: [] };
+      group.sections.push(sec);
+      continue;
+    }
+    if (/^####(?!#)\s+/.test(line)) {
+      m = /^####\s+(.*)$/.exec(line);
+      ensureGroup();
+      if (!sec) { sec = { title: "", introLines: [], presets: [] }; group.sections.push(sec); }
+      pre = { title: m[1].trim(), bodyLines: [] };
+      sec.presets.push(pre);
+      continue;
+    }
+    if (pre) pre.bodyLines.push(line);
+    else if (sec) sec.introLines.push(line);
+    else if (group) group.introLines.push(line);
+    else root.introLines.push(line);
+  }
+  return root;
+};
+
+// 从一行里剥出「一句话摘要」：去列表/引用符、去「**适用条件**：」「摘要：」这类前缀
+const cleanSummary = (line) =>
+  String(line || "")
+    .replace(/^[-*>]\s*/, "")
+    .replace(/^摘要[：:]\s*/, "")
+    .replace(/^\*\*[^*]+\*\*[：:]\s*/, "")
+    .replace(/\*\*/g, "")
+    .trim();
+const clip = (s, n = 96) => (s.length > n ? `${s.slice(0, n)}…` : s);
+const firstLineSummary = (lines) => clip(cleanSummary((lines || []).find((l) => l.trim()) || ""));
+
+let __expNode = 0;
+const renderExpBook = (e) => {
+  const tree = parseExpTree(e.body);
+  const base = `exp-${String(e.name || "exp").replace(/[^a-z0-9]+/gi, "-").toLowerCase()}`;
+  const sectionHtml = [];
+  for (const g of tree.groups) {
+    if (!g.sections.length) continue;
+    const secs = g.sections.map((sec) => {
+      const sId = `${base}-s${__expNode++}`;
+      const introHtml = mdMini(sec.introLines.join("\n"));
+      const presetsHtml = sec.presets.map((pre) => {
+        const pId = `${base}-p${__expNode++}`;
+        const ps = firstLineSummary(pre.bodyLines);
+        return `<details class="exp-node exp-pre" data-key="${pId}">
+  <summary class="exp-summary"><span class="exp-title">${esc(pre.title)}</span><span class="exp-preview">${esc(ps)}</span><button type="button" class="exp-detail" data-title="${esc(pre.title)}" data-target="${pId}-body">详情</button></summary>
+  <div class="exp-node-body" id="${pId}-body">${mdMini(pre.bodyLines.join("\n"))}</div>
+</details>`;
+      }).join("");
+      return `<details class="exp-node exp-sec" data-key="${sId}">
+  <summary class="exp-summary"><span class="exp-title">${esc(sec.title)}</span><span class="exp-preview">${esc(firstLineSummary(sec.introLines))}</span><button type="button" class="exp-detail" data-title="${esc(sec.title)}" data-target="${sId}-src">详情</button></summary>
+  <div class="exp-node-body" id="${sId}-body">${introHtml}${presetsHtml}</div>
+  <div class="exp-detail-src" id="${sId}-src" hidden>${introHtml || presetsHtml}</div>
+</details>`;
+    }).join("");
+    const label = g.label ? `<div class="exp-group-label">${esc(g.label)}</div>` : "";
+    sectionHtml.push(`<div class="exp-group">${label}${secs}</div>`);
+  }
+  const count = tree.groups.reduce((n, g) => n + g.sections.length, 0);
+  return `<div class="exp-attach">
+<details class="exp-book" open>
+  <summary class="exp-book-summary">附属经验手册：${esc(e.title)} <span class="mono">${esc(e.name)} · ${esc(e.source)} · ${count} 个类型节</span></summary>
+  <div class="exp-book-body">
+    ${e.description ? `<p class="exp-book-lede">${esc(e.description)}</p>` : ""}
+    ${sectionHtml.join("")}
+  </div>
+</details>
+</div>`;
+};
+
 const row = (b, source) => {
   const hay = esc([b.name, b.title, b.description, b.body.slice(0, 6000)].join(" ")).toLowerCase();
   const rel = esc(source === "共享" && libDir ? b.rel : toPosix(path.relative(root, b.file)));
   const dup = dupNames.has(b.name) ? `<span class="dup">有同名副本</span>` : "";
   const legacy = b.format === "legacy" ? `<span class="legacy">旧格式 SKILL.md</span>` : "";
   const attached = expByParent.get(String(b.name || "").toLowerCase()) || [];
-  const expBlock = attached.length
-    ? `<div class="exp-attach"><details><summary>附属经验手册：${attached.map((e) => esc(e.title)).join("、")}（${attached.reduce((n, e) => n + expHeadings(e).length, 0)} 个类型节）</summary>${attached
-        .map((e) => {
-          const heads = expHeadings(e);
-          const toc = heads.length ? heads.map((h) => `<span class="toc">${esc(h)}</span>`).join("") : '<span class="toc">（无二级标题）</span>';
-          return `<div class="exp-item"><div class="exp-name">${esc(e.title)} <span class="mono">${esc(e.name)} · ${esc(e.source)}</span></div>
-<div class="exp-toc">${toc}</div>
-<pre>${esc((e.body || "").trim())}</pre></div>`;
-        })
-        .join("")}</details></div>`
-    : "";
+  const expBlock = attached.length ? attached.map((e) => renderExpBook(e)).join("") : "";
   const meta = [b.name, source === "共享" && b.updated ? `更新于 ${esc(b.updated)}` : ""].filter(Boolean).join(" · ");
   return `<article class="sheet" data-hay="${hay}">
 <div class="row-top"><h3 class="row-title">${esc(b.title)}</h3><span class="row-meta mono">${esc(meta)}</span></div>
@@ -163,11 +294,51 @@ h1{font-size:34px;line-height:1.06;letter-spacing:-.03em;font-weight:700;margin:
 .dup{background:var(--dup-bg);color:var(--dup-ink);border-radius:999px;padding:1px 8px;font-size:10.5px}
 .legacy{background:rgba(0,0,0,.06);color:var(--muted);border-radius:999px;padding:1px 8px;font-size:10.5px}
 .exp-attach{flex:1 1 100%;margin-top:8px;border-top:1px dashed var(--hair);padding-top:8px}
-.exp-attach>details>summary{color:#0b57b7;font-weight:600;font-size:12px}
-.exp-item{margin-top:10px}
-.exp-name{font-size:12.5px;font-weight:600;margin:0 0 5px}
-.exp-toc{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}
-.exp-toc .toc{background:rgba(0,113,227,.08);color:#0b57b7;border-radius:999px;padding:1px 8px;font-size:10.5px}
+.exp-book{border:1px solid var(--hair);border-radius:12px;background:var(--field);margin-top:4px;overflow:hidden}
+.exp-book>summary{list-style:none;cursor:pointer;padding:9px 12px;font-size:12.5px;font-weight:650;color:#0b57b7;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.exp-book>summary::-webkit-details-marker{display:none}
+.exp-book>summary::before{content:"\\25B8";font-size:10px;transition:transform .15s}
+.exp-book[open]>summary::before{transform:rotate(90deg)}
+.exp-book-body{padding:4px 12px 12px}
+.exp-book-lede{margin:0 0 10px;font-size:12px;color:var(--muted);line-height:1.6}
+.exp-group{margin:10px 0 0}
+.exp-group-label{font-size:11px;letter-spacing:.04em;color:var(--muted);margin:10px 0 4px;padding-bottom:3px;border-bottom:1px solid var(--hair)}
+.exp-node{border:1px solid var(--hair);border-radius:10px;background:var(--pane);margin:6px 0}
+.exp-node>summary{list-style:none;cursor:pointer;padding:8px 11px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.exp-node>summary::-webkit-details-marker{display:none}
+.exp-node>summary::before{content:"\\25B8";font-size:9px;color:var(--muted);transition:transform .15s}
+.exp-node[open]>summary::before{transform:rotate(90deg)}
+.exp-title{font-size:12.5px;font-weight:600}
+.exp-preview{flex:1 1 150px;min-width:0;color:var(--muted);font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.exp-detail{flex:0 0 auto;border:1px solid var(--hair);background:var(--tint);color:#0b57b7;border-radius:999px;font:inherit;font-size:10.5px;font-weight:600;padding:1px 9px;cursor:pointer}
+.exp-detail:hover{background:rgba(0,113,227,.1)}
+.exp-node-body{padding:2px 12px 10px;font-size:12.5px;line-height:1.62;color:var(--ink)}
+.exp-node-body ul,.exp-node-body ol{margin:4px 0;padding-left:18px}
+.exp-node-body li{margin:2px 0}
+.exp-node-body p{margin:4px 0}
+.exp-node-body blockquote{margin:6px 0;padding:2px 10px;border-left:3px solid var(--hair);color:var(--muted);font-size:12px}
+.exp-node-body strong{font-weight:650}
+.exp-node-body .exp-sub{margin:8px 0 2px;font-weight:650;font-size:12.5px}
+.exp-detail-src{display:none}
+.tb{display:flex;gap:6px;margin-left:auto}
+#expandAll,#collapseAll{border:1px solid var(--hair);background:var(--field);color:var(--accent);border-radius:999px;padding:5px 12px;font:inherit;font-size:11.5px;font-weight:600;cursor:pointer}
+#expandAll:hover,#collapseAll:hover{background:rgba(0,113,227,.08)}
+.drawer{position:fixed;inset:0;z-index:90;pointer-events:none}
+.drawer-scrim{position:absolute;inset:0;background:rgba(0,0,0,.28);opacity:0;transition:opacity .2s;pointer-events:none}
+.drawer-panel{position:absolute;top:0;right:0;height:100%;width:min(470px,92vw);background:var(--bg);box-shadow:-8px 0 30px rgba(0,0,0,.16);transform:translateX(100%);transition:transform .24s ease;display:flex;flex-direction:column;pointer-events:auto}
+.drawer.open{pointer-events:auto}
+.drawer.open .drawer-scrim{opacity:1;pointer-events:auto}
+.drawer.open .drawer-panel{transform:translateX(0)}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 18px;border-bottom:1px solid var(--hair)}
+.drawer-head h2{font-size:15px;font-weight:650;margin:0}
+.drawer-close{border:0;background:var(--tint);color:var(--ink);width:30px;height:30px;border-radius:50%;font-size:18px;line-height:1;cursor:pointer;flex:0 0 auto}
+.drawer-body{overflow:auto;padding:16px 18px 40px;font-size:13px;line-height:1.65}
+.drawer-body ul,.drawer-body ol{padding-left:20px}
+.drawer-body p{margin:6px 0}
+.drawer-body blockquote{border-left:3px solid var(--hair);padding:2px 10px;color:var(--muted);margin:8px 0}
+.drawer-body .exp-sub,.drawer-body strong{font-weight:650}
+.drawer-body ul,.drawer-body ol{padding-left:20px}
+body.drawer-lock{overflow:hidden}
 .runtime{margin-top:22px;padding:16px 18px 14px;background:var(--pane);border:1px solid var(--hair);
   border-radius:20px;box-shadow:var(--shadow);backdrop-filter:saturate(180%) blur(20px);
   -webkit-backdrop-filter:saturate(180%) blur(20px)}
@@ -199,7 +370,7 @@ code{font-family:ui-monospace,"SF Mono",Consolas,monospace;font-size:11.5px;back
 <div class="crumb">Agent Playbook / 手册架</div>
 <h1>手册架</h1>
 <p class="lede">共享 ${shared.length} 本 · 私有 ${priv.length} 本${exps.length ? ` · 经验手册 ${exps.length} 本（已并入主手册卡片）` : ""}${libDir ? `（共享库：${esc(toPosix(libDir))}）` : "（未挂共享库）"} ｜ 生成于 ${fmtTime(new Date())} ｜ 改完手册跑 <code>finish.mjs</code> 即更新</p>
-<div class="searchbar"><input id="q" type="search" placeholder="搜手册：名称、说明、正文（按 / 聚焦）" aria-label="搜索手册"><span class="count" id="count"></span></div>
+<div class="searchbar"><input id="q" type="search" placeholder="搜手册：名称、说明、正文（按 / 聚焦）" aria-label="搜索手册"><span class="count" id="count"></span><span class="tb"><button id="expandAll" type="button">全部展开</button><button id="collapseAll" type="button">全部收起</button></span></div>
 </header>
 <main>
 <section class="runtime">
@@ -217,8 +388,37 @@ code{font-family:ui-monospace,"SF Mono",Consolas,monospace;font-size:11.5px;back
 ${body}
 </main>
 </div>
+<div id="drawer" class="drawer" aria-hidden="true">
+<div class="drawer-scrim"></div>
+<aside class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+<header class="drawer-head"><h2 id="drawer-title"></h2><button type="button" class="drawer-close" aria-label="关闭">×</button></header>
+<div class="drawer-body" id="drawer-body"></div>
+</aside>
+</div>
 <script>
 (function(){var q=document.getElementById('q'),all=[].slice.call(document.querySelectorAll('.sheet')),out=document.getElementById('count');function f(){var v=q.value.trim().toLowerCase(),n=0;all.forEach(function(s){var hit=!v||s.getAttribute('data-hay').indexOf(v)>=0;s.hidden=!hit;if(hit)n++;});out.textContent=n+' / '+all.length+' 本';}q.addEventListener('input',f);document.addEventListener('keydown',function(e){if((e.key==='/'||e.key==='／')&&document.activeElement!==q){e.preventDefault();q.focus();}});f();})();
+(function(){
+  var store=null;try{localStorage.setItem('__pb','1');localStorage.removeItem('__pb');store=localStorage;}catch(e){store=null;}
+  var nodes=[].slice.call(document.querySelectorAll('.exp-node'));
+  nodes.forEach(function(d){
+    var k='pb:'+d.getAttribute('data-key');
+    if(store){var v=store.getItem(k);if(v==='1')d.open=true;else if(v==='0')d.open=false;}
+    d.addEventListener('toggle',function(){try{if(store)store.setItem(k,d.open?'1':'0');}catch(e){}});
+  });
+  function setAll(open){nodes.forEach(function(d){d.open=open;});[].slice.call(document.querySelectorAll('.exp-book')).forEach(function(d){d.open=open;});}
+  var ea=document.getElementById('expandAll'),ca=document.getElementById('collapseAll');
+  if(ea)ea.addEventListener('click',function(){setAll(true);});
+  if(ca)ca.addEventListener('click',function(){setAll(false);});
+  var drawer=document.getElementById('drawer'),dbody=document.getElementById('drawer-body'),dtitle=document.getElementById('drawer-title');
+  function openDrawer(title,targetId){var src=document.getElementById(targetId);if(!src||!drawer)return;dtitle.textContent=title||'';dbody.innerHTML=src.innerHTML;drawer.classList.add('open');drawer.setAttribute('aria-hidden','false');document.body.classList.add('drawer-lock');dbody.scrollTop=0;var c=drawer.querySelector('.drawer-close');if(c)c.focus();}
+  function closeDrawer(){if(!drawer)return;drawer.classList.remove('open');drawer.setAttribute('aria-hidden','true');document.body.classList.remove('drawer-lock');}
+  document.addEventListener('click',function(e){
+    var b=e.target.closest?e.target.closest('.exp-detail'):null;
+    if(b){e.preventDefault();e.stopPropagation();openDrawer(b.getAttribute('data-title'),b.getAttribute('data-target'));return;}
+    if(e.target.closest&&(e.target.closest('.drawer-close')||e.target.closest('.drawer-scrim'))){closeDrawer();}
+  });
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')closeDrawer();});
+})();
 </script>
 </body></html>
 `;
