@@ -125,6 +125,31 @@ try {
   ok("看板里有这本", fs.readFileSync(path.join(project, "看板.html"), "utf8").includes("视频剪辑"));
   ok("看板有「怎么用」使用说明", fs.readFileSync(path.join(project, "看板.html"), "utf8").includes("怎么用") && fs.readFileSync(path.join(project, "看板.html"), "utf8").includes("说这几句"));
 
+  console.log("看板结构（详情抽屉 / 渐进披露）");
+  manual(
+    "结构检查",
+    `---\nname: board-structure\ndescription: 检查看板结构的测试手册。\nwhen: 需要验证看板结构时使用。\n---\n\n# 结构检查\n\n## 一、步骤\n\n1. **第一步**\n   - 验收：通过\n\n## 二、表格\n\n| 列一 | 列二 |\n|---|---|\n| a | b |\n`
+  );
+  run("build.mjs", [], project);
+  {
+    const board = fs.readFileSync(path.join(project, "看板.html"), "utf8");
+    ok("看板不含 <pre>（正文不再摊源码）", !board.includes("<pre"), (board.match(/<pre/g) || []).length + " 处");
+    ok("看板不含「展开原文」", !board.includes("展开原文"));
+    ok("详情源用 hidden=\"until-found\"（Ctrl+F 才搜得到）", board.includes('hidden="until-found"'));
+    ok("有 beforematch 处理（命中能打开抽屉）", board.includes("beforematch"));
+    const targets = [...board.matchAll(/data-target="([A-Za-z0-9_-]+)"/g)].map((m) => m[1]);
+    const ids = new Set([...board.matchAll(/id="([^"]+)"/g)].map((m) => m[1]));
+    const dangling = targets.filter((t) => !ids.has(t));
+    ok("每个 data-target 都指向真实存在的源节点", targets.length > 0 && dangling.length === 0, `targets=${targets.length} 悬空=${dangling.join(",") || "无"}`);
+    const srcCount = (board.match(/class="doc-src"/g) || []).length + (board.match(/class="exp-detail-src"/g) || []).length;
+    ok("详情按钮与详情源一一对应", targets.length === srcCount, `按钮/源=${targets.length}/${srcCount}`);
+    ok("正文表格渲染成 <table>", board.includes("<table>"));
+    ok("卡片有「何时用」行", board.includes('class="row-when"'));
+    ok("卡片有「大致步骤」骨架", board.includes('class="row-steps"'));
+  }
+  fs.rmSync(path.join(project, "manuals", "结构检查"), { recursive: true, force: true });
+  run("build.mjs", [], project);
+
   r = run("list.mjs", ["剪片"], project);
   ok("按关键词能搜到", r.code === 0 && r.out.includes("video-cut"));
   r = run("list.mjs", ["剪个片"], project);
