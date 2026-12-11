@@ -2,7 +2,7 @@
   "catalog_version": "1.0.0",
   "retriever_version": "2.1.0",
   "schema_version": "1.1.0",
-  "skill_version": "0.28.0",
+  "skill_version": "0.28.1",
   "source": "library",
   "count": 11,
   "documents": [

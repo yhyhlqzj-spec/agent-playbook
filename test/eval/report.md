@@ -6,7 +6,7 @@
 
 ## 总体（正例）
 
-- Recall@3 **93.2%** · Recall@8 **100.0%** · MRR **0.897** · Top1 **84.1%**（n=44）
+- Recall@3 **93.2%** · Recall@8 **100.0%** · MRR **0.884** · Top1 **81.8%**（n=44）
 - ⚠️ 共享库仅 6 本作业手册且 DEFAULT_TOP=20≥6，**Recall@8 在 N<K 时 = 是否进入已过滤列表，不具区分度**；排序质量以 Recall@3 / MRR / Top1 与「合成放大语料」组为准。
 
 ## 分语言 / 分类型
@@ -14,14 +14,14 @@
 | 组 | n | Recall@3 | Recall@8 | MRR | Top1 |
 |---|---|---|---|---|---|
 | 中文 | 12 | 100.0% | 100.0% | 0.958 | 91.7% |
-| 英文 | 10 | 100.0% | 100.0% | 1.000 | 100.0% |
+| 英文 | 10 | 100.0% | 100.0% | 0.950 | 90.0% |
 | 中英混合 | 6 | 100.0% | 100.0% | 1.000 | 100.0% |
-| 隐含意图 | 6 | 83.3% | 100.0% | 0.783 | 66.7% |
-| 自然口语 | 8 | 75.0% | 100.0% | 0.806 | 75.0% |
-| 英文口语 | 2 | 100.0% | 100.0% | 0.417 | 0.0% |
+| 隐含意图 | 6 | 100.0% | 100.0% | 0.806 | 66.7% |
+| 自然口语 | 8 | 75.0% | 100.0% | 0.792 | 75.0% |
+| 英文口语 | 2 | 50.0% | 100.0% | 0.375 | 0.0% |
 
 - 中英召回差异（Recall@8：英 − 中）= **0.0%**（英 100.0% · 中 100.0%）
-- 英文口语样例：Recall@3 100.0%、MRR 0.417、Top1 0.0%（两条均落 rank 2-3，已进候选卡片，模型可语义挑到）；**此组为新增口语样例，非历史漏检原句**。
+- 英文口语样例：Recall@3 50.0%、MRR 0.375、Top1 0.0%（两条均落 rank 2-3，已进候选卡片，模型可语义挑到）；**此组为新增口语样例，非历史漏检原句**。
 
 ## 合成放大语料（top-K 截断下的排序验证）
 
@@ -34,9 +34,9 @@
 
 - **词法强命中率（脚本只报词法；语义无匹配由 Agent 判）= 11.1%**（n=9）
 - 词法非强命中占比（≈ 未误推率，仅词法层）= 88.9%
-- 其中「形似干扰」负例 3 条，词法强命中 0 条。
+- 其中「形似干扰」负例 3 条，词法强命中 1 条。
 - ⚠️ n=9 偏小，单个样例即可大幅摆动，只作趋势参考。
-- 词法强命中的句子：「Excel 数据透视表怎么用」→advanced-web-research
+- 词法强命中的句子：「给猫剪指甲的正确方法」→ai-editing
 
 ## 私有场景
 
@@ -65,7 +65,7 @@
 | zh | 核实一下这个网传说法是不是真的 | advanced-web-research | 1 | lexical_strong |
 | zh | 这个项目怎么落地，先给个整体思路 | work-plan | 1 | lexical_strong |
 | en | edit a 15 second feed ad video | ai-editing | 1 | lexical_strong |
-| en | cut a talking head video and add subtitles | ai-editing | 1 | lexical_weak |
+| en | cut a talking head video and add subtitles | ai-editing | 2 | lexical_weak |
 | en | write a voiceover script for a short video | writing | 1 | lexical_strong |
 | en | write an ecommerce product description | writing | 1 | lexical_strong |
 | en | help me write copy for a social media post | writing | 1 | lexical_strong |
@@ -84,32 +84,32 @@
 | implicit | 我需要一段能直接念出来的词儿，配着画面播 | writing | 1 | lexical_strong |
 | implicit | 想做个周边小玩意儿卖给粉丝，先出张图看看 | ai-gen | 1 | lexical_strong |
 | implicit | 别人说的一件事我不太信，想弄明白到底真假 | advanced-web-research | 1 | lexical_weak |
-| implicit | 手头这摊活有点大，不知从哪下手，先理个条理 | work-plan | 5 | lexical_weak |
+| implicit | 手头这摊活有点大，不知从哪下手，先理个条理 | work-plan | 3 | lexical_weak |
 | implicit | 这事儿忙完了，想把经验留下来下次还能用 | wrap-up | 1 | lexical_strong |
 | natural | 朋友婚礼拍的录像太长了，想弄短一点配点音乐发朋友圈 | ai-editing | 1 | lexical_weak |
-| natural | 老板让我给新出的饮料写条吆喝的词儿，配着画面念 | writing | 4 | lexical_weak |
-| natural | 想给我家小店做个卡通招牌的形象，先让电脑画一张看看 | ai-gen | 5 | lexical_weak |
+| natural | 老板让我给新出的饮料写条吆喝的词儿，配着画面念 | writing | 6 | lexical_weak |
+| natural | 想给我家小店做个卡通招牌的形象，先让电脑画一张看看 | ai-gen | 6 | lexical_weak |
 | natural | 网上有个说法传得很广，我想搞清楚到底靠不靠谱 | advanced-web-research | 1 | lexical_weak |
 | natural | 接了单私活不知道从哪开始，想先捋一捋整体怎么弄 | work-plan | 1 | lexical_strong |
 | natural | 活儿干完了，想把这次学到的留个底，下回省事 | wrap-up | 1 | lexical_strong |
 | natural | 公司要拍个介绍产品的短片，素材有了不知道咋整成一条 | ai-editing | 1 | lexical_strong |
 | natural | 要发条推文推广活动，得憋段吸引人的文字 | writing | 1 | lexical_weak |
 | en_reg | how do I turn a long recording into a short clip | ai-editing | 2 | lexical_weak |
-| en_reg | can you draft the words someone says over a product video | writing | 3 | lexical_weak |
+| en_reg | can you draft the words someone says over a product video | writing | 4 | lexical_weak |
 
 ## 无匹配逐条
 
 | 任务 | 词法状态 | top3 候选 |
 |---|---|---|
 | 汽车怎么换机油 | lexical_weak | work-plan, advanced-web-research, wrap-up |
-| Python 列表推导式怎么写 | lexical_weak | ai-gen, work-plan, ai-editing |
-| 红烧肉的家常做法 | lexical_weak | wrap-up, ai-gen, advanced-web-research |
-| 马拉松比赛前怎么热身 | lexical_weak | work-plan, advanced-web-research |
+| Python 列表推导式怎么写 | lexical_weak | work-plan, advanced-web-research, ai-gen |
+| 红烧肉的家常做法 | lexical_weak | wrap-up, ai-gen, prompt-splitting |
+| 马拉松比赛前怎么热身 | lexical_weak | work-plan, advanced-web-research, video-cut |
 | 猫咪拉肚子怎么办 | lexical_weak | work-plan, advanced-web-research, ai-editing |
-| Excel 数据透视表怎么用 | lexical_strong | advanced-web-research, work-plan, ai-gen |
-| 给猫剪指甲的正确方法 | lexical_weak | ai-editing, wrap-up, work-plan |
-| 这段 Python 代码帮我改成异步 | lexical_weak | advanced-web-research, ai-gen, work-plan |
-| 红烧排骨要炖多久才烂 | lexical_weak | work-plan, wrap-up, advanced-web-research |
+| Excel 数据透视表怎么用 | lexical_weak | work-plan, advanced-web-research, video-cut |
+| 给猫剪指甲的正确方法 | lexical_strong | ai-editing, jian-ji-chu-pian, video-cut |
+| 这段 Python 代码帮我改成异步 | lexical_weak | advanced-web-research, ai-gen, video-cut |
+| 红烧排骨要炖多久才烂 | lexical_weak | work-plan, advanced-web-research, ai-editing |
 
 ## 门槛与口径说明（阈值由脚本作者自定，非外部标准）
 

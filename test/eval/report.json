@@ -3,8 +3,8 @@
     "n": 44,
     "recall3": 0.9318181818181818,
     "recall8": 1,
-    "mrr": 0.8973484848484851,
-    "top1": 0.8409090909090909
+    "mrr": 0.8844696969696968,
+    "top1": 0.8181818181818182
   },
   "perLang": {
     "zh": {
@@ -18,8 +18,8 @@
       "n": 10,
       "recall3": 1,
       "recall8": 1,
-      "mrr": 1,
-      "top1": 1
+      "mrr": 0.95,
+      "top1": 0.9
     },
     "mixed": {
       "n": 6,
@@ -30,23 +30,23 @@
     },
     "implicit": {
       "n": 6,
-      "recall3": 0.8333333333333334,
+      "recall3": 1,
       "recall8": 1,
-      "mrr": 0.7833333333333333,
+      "mrr": 0.8055555555555557,
       "top1": 0.6666666666666666
     },
     "natural": {
       "n": 8,
       "recall3": 0.75,
       "recall8": 1,
-      "mrr": 0.80625,
+      "mrr": 0.7916666666666667,
       "top1": 0.75
     },
     "en_reg": {
       "n": 2,
-      "recall3": 1,
+      "recall3": 0.5,
       "recall8": 1,
-      "mrr": 0.41666666666666663,
+      "mrr": 0.375,
       "top1": 0
     }
   },
@@ -127,8 +127,8 @@
     "n": 9,
     "false_suggestions": [
       {
-        "q": "Excel 数据透视表怎么用",
-        "top": "advanced-web-research"
+        "q": "给猫剪指甲的正确方法",
+        "top": "ai-editing"
       }
     ]
   },
@@ -149,10 +149,12 @@
         "ids": [
           "ai-editing",
           "ai-gen",
+          "video-cut",
+          "prompt-splitting",
           "advanced-web-research",
-          "writing",
-          "wrap-up",
           "work-plan",
+          "wrap-up",
+          "writing",
           "tax-report"
         ]
       },
@@ -168,7 +170,9 @@
         "ids": [
           "writing",
           "tax-report",
-          "ai-gen"
+          "ai-gen",
+          "prompt-splitting",
+          "work-plan"
         ]
       },
       {
@@ -183,9 +187,10 @@
         "ids": [
           "tax-report",
           "advanced-web-research",
+          "ai-gen",
           "wrap-up",
-          "work-plan",
-          "ai-editing"
+          "ai-editing",
+          "work-plan"
         ]
       },
       {
@@ -199,6 +204,7 @@
         "isPrivatePath": true,
         "ids": [
           "pet-grooming",
+          "prompt-splitting",
           "ai-gen",
           "work-plan",
           "advanced-web-research"
@@ -216,7 +222,11 @@
       "top": [
         "ai-editing",
         "writing",
+        "jian-ji-chu-pian",
         "advanced-web-research",
+        "work-plan",
+        "video-cut",
+        "prompt-splitting",
         "wrap-up"
       ]
     },
@@ -229,9 +239,11 @@
       "top": [
         "ai-editing",
         "writing",
+        "jian-ji-chu-pian",
+        "video-cut",
         "ai-gen",
         "wrap-up",
-        "work-plan",
+        "prompt-splitting",
         "advanced-web-research"
       ]
     },
@@ -245,9 +257,11 @@
         "writing",
         "ai-editing",
         "ai-gen",
+        "video-cut",
+        "jian-ji-chu-pian",
+        "prompt-splitting",
         "work-plan",
-        "wrap-up",
-        "advanced-web-research"
+        "wrap-up"
       ]
     },
     {
@@ -260,9 +274,11 @@
         "writing",
         "ai-editing",
         "ai-gen",
-        "wrap-up",
-        "advanced-web-research",
-        "work-plan"
+        "jian-ji-chu-pian",
+        "prompt-splitting",
+        "video-cut",
+        "work-plan",
+        "advanced-web-research"
       ]
     },
     {
@@ -273,10 +289,12 @@
       "lexical": "lexical_strong",
       "top": [
         "writing",
-        "ai-gen",
         "ai-editing",
+        "ai-gen",
+        "prompt-splitting",
+        "video-cut",
+        "jian-ji-chu-pian",
         "advanced-web-research",
-        "wrap-up",
         "work-plan"
       ]
     },
@@ -290,9 +308,11 @@
         "writing",
         "ai-gen",
         "ai-editing",
-        "advanced-web-research",
+        "prompt-splitting",
+        "jian-ji-chu-pian",
+        "video-cut",
         "work-plan",
-        "wrap-up"
+        "advanced-web-research"
       ]
     },
     {
@@ -303,11 +323,13 @@
       "lexical": "lexical_strong",
       "top": [
         "ai-gen",
-        "writing",
+        "prompt-splitting",
+        "video-cut",
         "ai-editing",
+        "writing",
+        "jian-ji-chu-pian",
         "work-plan",
-        "advanced-web-research",
-        "wrap-up"
+        "advanced-web-research"
       ]
     },
     {
@@ -318,10 +340,12 @@
       "lexical": "lexical_strong",
       "top": [
         "ai-gen",
-        "writing",
+        "prompt-splitting",
+        "video-cut",
         "ai-editing",
+        "writing",
         "work-plan",
-        "wrap-up",
+        "jian-ji-chu-pian",
         "advanced-web-research"
       ]
     },
@@ -333,11 +357,13 @@
       "lexical": "lexical_strong",
       "top": [
         "ai-gen",
-        "writing",
+        "prompt-splitting",
+        "video-cut",
         "ai-editing",
-        "wrap-up",
+        "writing",
+        "jian-ji-chu-pian",
         "work-plan",
-        "advanced-web-research"
+        "wrap-up"
       ]
     },
     {
@@ -352,7 +378,9 @@
         "wrap-up",
         "writing",
         "ai-editing",
-        "ai-gen"
+        "ai-gen",
+        "prompt-splitting",
+        "video-cut"
       ]
     },
     {
@@ -367,7 +395,9 @@
         "wrap-up",
         "writing",
         "ai-editing",
-        "ai-gen"
+        "video-cut",
+        "prompt-splitting",
+        "jian-ji-chu-pian"
       ]
     },
     {
@@ -380,9 +410,11 @@
         "work-plan",
         "advanced-web-research",
         "ai-gen",
-        "wrap-up",
         "ai-editing",
-        "writing"
+        "prompt-splitting",
+        "wrap-up",
+        "jian-ji-chu-pian",
+        "video-cut"
       ]
     },
     {
@@ -394,20 +426,24 @@
       "top": [
         "ai-editing",
         "writing",
+        "video-cut",
         "advanced-web-research",
-        "ai-gen"
+        "ai-gen",
+        "prompt-splitting"
       ]
     },
     {
       "q": "cut a talking head video and add subtitles",
       "lang": "en",
       "expect": "ai-editing",
-      "rank": 0,
+      "rank": 1,
       "lexical": "lexical_weak",
       "top": [
+        "video-cut",
         "ai-editing",
         "ai-gen",
-        "writing"
+        "writing",
+        "prompt-splitting"
       ]
     },
     {
@@ -419,7 +455,9 @@
       "top": [
         "writing",
         "ai-editing",
-        "ai-gen"
+        "video-cut",
+        "ai-gen",
+        "prompt-splitting"
       ]
     },
     {
@@ -440,7 +478,9 @@
       "rank": 0,
       "lexical": "lexical_strong",
       "top": [
-        "writing"
+        "writing",
+        "prompt-splitting",
+        "video-cut"
       ]
     },
     {
@@ -450,7 +490,8 @@
       "rank": 0,
       "lexical": "lexical_strong",
       "top": [
-        "ai-gen"
+        "ai-gen",
+        "prompt-splitting"
       ]
     },
     {
@@ -460,7 +501,8 @@
       "rank": 0,
       "lexical": "lexical_strong",
       "top": [
-        "ai-gen"
+        "ai-gen",
+        "prompt-splitting"
       ]
     },
     {
@@ -490,7 +532,8 @@
       "rank": 0,
       "lexical": "lexical_strong",
       "top": [
-        "work-plan"
+        "work-plan",
+        "prompt-splitting"
       ]
     },
     {
@@ -501,8 +544,10 @@
       "lexical": "lexical_strong",
       "top": [
         "ai-editing",
+        "jian-ji-chu-pian",
         "advanced-web-research",
-        "ai-gen"
+        "ai-gen",
+        "video-cut"
       ]
     },
     {
@@ -513,11 +558,11 @@
       "lexical": "lexical_strong",
       "top": [
         "writing",
-        "ai-gen",
-        "advanced-web-research",
+        "prompt-splitting",
+        "video-cut",
         "work-plan",
-        "wrap-up",
-        "ai-editing"
+        "advanced-web-research",
+        "ai-gen"
       ]
     },
     {
@@ -528,11 +573,13 @@
       "lexical": "lexical_strong",
       "top": [
         "ai-gen",
-        "writing",
+        "prompt-splitting",
+        "video-cut",
         "ai-editing",
+        "writing",
         "work-plan",
-        "wrap-up",
-        "advanced-web-research"
+        "advanced-web-research",
+        "wrap-up"
       ]
     },
     {
@@ -546,7 +593,9 @@
         "wrap-up",
         "ai-gen",
         "work-plan",
-        "writing"
+        "writing",
+        "ai-editing",
+        "prompt-splitting"
       ]
     },
     {
@@ -559,9 +608,11 @@
         "work-plan",
         "advanced-web-research",
         "wrap-up",
-        "ai-gen",
         "ai-editing",
-        "writing"
+        "ai-gen",
+        "prompt-splitting",
+        "writing",
+        "video-cut"
       ]
     },
     {
@@ -573,10 +624,12 @@
       "top": [
         "wrap-up",
         "advanced-web-research",
-        "writing",
         "work-plan",
+        "writing",
+        "prompt-splitting",
+        "ai-editing",
         "ai-gen",
-        "ai-editing"
+        "video-cut"
       ]
     },
     {
@@ -588,10 +641,12 @@
       "top": [
         "writing",
         "ai-editing",
+        "video-cut",
         "ai-gen",
-        "wrap-up",
+        "jian-ji-chu-pian",
+        "prompt-splitting",
         "work-plan",
-        "advanced-web-research"
+        "wrap-up"
       ]
     },
     {
@@ -604,9 +659,11 @@
         "writing",
         "ai-editing",
         "ai-gen",
+        "prompt-splitting",
         "wrap-up",
+        "jian-ji-chu-pian",
         "work-plan",
-        "advanced-web-research"
+        "video-cut"
       ]
     },
     {
@@ -617,11 +674,13 @@
       "lexical": "lexical_strong",
       "top": [
         "ai-gen",
-        "writing",
+        "prompt-splitting",
+        "video-cut",
         "ai-editing",
+        "writing",
+        "jian-ji-chu-pian",
         "work-plan",
-        "advanced-web-research",
-        "wrap-up"
+        "advanced-web-research"
       ]
     },
     {
@@ -633,24 +692,28 @@
       "top": [
         "advanced-web-research",
         "writing",
-        "ai-editing",
-        "wrap-up",
         "work-plan",
-        "ai-gen"
+        "wrap-up",
+        "ai-editing",
+        "ai-gen",
+        "prompt-splitting",
+        "video-cut"
       ]
     },
     {
       "q": "手头这摊活有点大，不知从哪下手，先理个条理",
       "lang": "implicit",
       "expect": "work-plan",
-      "rank": 4,
+      "rank": 2,
       "lexical": "lexical_weak",
       "top": [
         "wrap-up",
-        "ai-gen",
-        "ai-editing",
         "advanced-web-research",
         "work-plan",
+        "video-cut",
+        "ai-gen",
+        "prompt-splitting",
+        "ai-editing",
         "writing"
       ]
     },
@@ -665,8 +728,10 @@
         "advanced-web-research",
         "work-plan",
         "ai-gen",
+        "prompt-splitting",
+        "ai-editing",
         "writing",
-        "ai-editing"
+        "video-cut"
       ]
     },
     {
@@ -677,41 +742,47 @@
       "lexical": "lexical_weak",
       "top": [
         "ai-editing",
+        "jian-ji-chu-pian",
+        "video-cut",
         "writing",
         "advanced-web-research",
-        "ai-gen",
+        "work-plan",
         "wrap-up",
-        "work-plan"
+        "ai-gen"
       ]
     },
     {
       "q": "老板让我给新出的饮料写条吆喝的词儿，配着画面念",
       "lang": "natural",
       "expect": "writing",
-      "rank": 3,
+      "rank": 5,
       "lexical": "lexical_weak",
       "top": [
+        "prompt-splitting",
         "ai-gen",
-        "ai-editing",
         "advanced-web-research",
+        "ai-editing",
+        "jian-ji-chu-pian",
         "writing",
-        "wrap-up",
-        "work-plan"
+        "video-cut",
+        "wrap-up"
       ]
     },
     {
       "q": "想给我家小店做个卡通招牌的形象，先让电脑画一张看看",
       "lang": "natural",
       "expect": "ai-gen",
-      "rank": 4,
+      "rank": 5,
       "lexical": "lexical_weak",
       "top": [
         "writing",
-        "ai-editing",
         "work-plan",
         "advanced-web-research",
+        "ai-editing",
+        "jian-ji-chu-pian",
         "ai-gen",
-        "wrap-up"
+        "wrap-up",
+        "prompt-splitting"
       ]
     },
     {
@@ -723,9 +794,11 @@
       "top": [
         "advanced-web-research",
         "work-plan",
+        "prompt-splitting",
         "writing",
         "ai-editing",
         "wrap-up",
+        "jian-ji-chu-pian",
         "ai-gen"
       ]
     },
@@ -737,9 +810,11 @@
       "lexical": "lexical_strong",
       "top": [
         "work-plan",
+        "advanced-web-research",
         "wrap-up",
         "ai-gen",
-        "advanced-web-research",
+        "prompt-splitting",
+        "video-cut",
         "ai-editing",
         "writing"
       ]
@@ -755,8 +830,9 @@
         "writing",
         "work-plan",
         "advanced-web-research",
+        "ai-editing",
         "ai-gen",
-        "ai-editing"
+        "prompt-splitting"
       ]
     },
     {
@@ -767,11 +843,13 @@
       "lexical": "lexical_strong",
       "top": [
         "ai-editing",
+        "jian-ji-chu-pian",
+        "video-cut",
         "ai-gen",
         "writing",
-        "work-plan",
-        "wrap-up",
-        "advanced-web-research"
+        "prompt-splitting",
+        "advanced-web-research",
+        "work-plan"
       ]
     },
     {
@@ -786,6 +864,8 @@
         "ai-editing",
         "work-plan",
         "wrap-up",
+        "prompt-splitting",
+        "video-cut",
         "advanced-web-research"
       ]
     },
@@ -797,19 +877,22 @@
       "lexical": "lexical_weak",
       "top": [
         "writing",
-        "ai-editing"
+        "ai-editing",
+        "prompt-splitting"
       ]
     },
     {
       "q": "can you draft the words someone says over a product video",
       "lang": "en_reg",
       "expect": "writing",
-      "rank": 2,
+      "rank": 3,
       "lexical": "lexical_weak",
       "top": [
         "ai-gen",
+        "video-cut",
         "ai-editing",
-        "writing"
+        "writing",
+        "prompt-splitting"
       ]
     },
     {
@@ -821,7 +904,11 @@
       "top": [
         "work-plan",
         "advanced-web-research",
-        "wrap-up"
+        "wrap-up",
+        "writing",
+        "video-cut",
+        "ai-editing",
+        "prompt-splitting"
       ]
     },
     {
@@ -831,11 +918,13 @@
       "rank": -1,
       "lexical": "lexical_weak",
       "top": [
-        "ai-gen",
         "work-plan",
-        "ai-editing",
-        "writing",
         "advanced-web-research",
+        "ai-gen",
+        "ai-editing",
+        "prompt-splitting",
+        "writing",
+        "jian-ji-chu-pian",
         "wrap-up"
       ]
     },
@@ -848,9 +937,10 @@
       "top": [
         "wrap-up",
         "ai-gen",
+        "prompt-splitting",
         "advanced-web-research",
-        "work-plan",
-        "writing"
+        "writing",
+        "ai-editing"
       ]
     },
     {
@@ -861,7 +951,11 @@
       "lexical": "lexical_weak",
       "top": [
         "work-plan",
-        "advanced-web-research"
+        "advanced-web-research",
+        "video-cut",
+        "prompt-splitting",
+        "wrap-up",
+        "ai-gen"
       ]
     },
     {
@@ -873,7 +967,11 @@
       "top": [
         "work-plan",
         "advanced-web-research",
-        "ai-editing"
+        "ai-editing",
+        "writing",
+        "prompt-splitting",
+        "jian-ji-chu-pian",
+        "wrap-up"
       ]
     },
     {
@@ -881,13 +979,15 @@
       "lang": "noneg",
       "expect": null,
       "rank": -1,
-      "lexical": "lexical_strong",
+      "lexical": "lexical_weak",
       "top": [
-        "advanced-web-research",
         "work-plan",
-        "ai-gen",
-        "writing",
+        "advanced-web-research",
+        "video-cut",
         "ai-editing",
+        "ai-gen",
+        "prompt-splitting",
+        "writing",
         "wrap-up"
       ]
     },
@@ -896,13 +996,15 @@
       "lang": "noneg_distractor",
       "expect": null,
       "rank": -1,
-      "lexical": "lexical_weak",
+      "lexical": "lexical_strong",
       "top": [
         "ai-editing",
+        "jian-ji-chu-pian",
+        "video-cut",
         "wrap-up",
-        "work-plan",
+        "prompt-splitting",
         "ai-gen",
-        "advanced-web-research"
+        "work-plan"
       ]
     },
     {
@@ -914,10 +1016,12 @@
       "top": [
         "advanced-web-research",
         "ai-gen",
-        "work-plan",
-        "writing",
+        "video-cut",
         "wrap-up",
-        "ai-editing"
+        "writing",
+        "work-plan",
+        "ai-editing",
+        "prompt-splitting"
       ]
     },
     {
@@ -928,8 +1032,10 @@
       "lexical": "lexical_weak",
       "top": [
         "work-plan",
-        "wrap-up",
-        "advanced-web-research"
+        "advanced-web-research",
+        "ai-editing",
+        "video-cut",
+        "wrap-up"
       ]
     }
   ]
