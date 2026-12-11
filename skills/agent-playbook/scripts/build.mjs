@@ -60,13 +60,14 @@ const fmtTime = (d) => {
 
 // ── 经验手册渐进披露：解析三层（手册 → ### 类型节 → #### 预设）+ 极简 markdown 渲染 ──
 
-// 行内：转义后转 **粗体** 与 `代码`
+// 行内：转义后转 **粗体**、`代码`、[文字](链接)
 const inlineMd = (s) =>
   esc(s)
+    .replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>')
     .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
     .replace(/`([^`]+)`/g, "<code>$1</code>");
 
-// 把一段 markdown 文本渲染成安全 HTML（段落 / 列表 / 引用 / 粗体行）。只够手册用。
+// 把一段 markdown 文本渲染成安全 HTML（标题 / 段落 / 列表 / 表格 / 引用 / 粗体行 / 分隔线）。只够手册用。
 const mdMini = (text) => {
   const lines = String(text || "").split("\n");
   const out = [];
@@ -74,17 +75,48 @@ const mdMini = (text) => {
   let para = [];
   const flushPara = () => { if (para.length) { out.push(`<p>${inlineMd(para.join(" "))}</p>`); para = []; } };
   const flushList = () => { if (list) { out.push(`</${list}>`); list = null; } };
-  for (const raw of lines) {
-    const line = raw.replace(/\s+$/, "");
+  const tableCells = (r) => r.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map((c) => c.trim());
+  const isSep = (r) => {
+    const cs = tableCells(r);
+    return cs.length > 0 && cs.every((c) => /^:?-{2,}:?$/.test(c));
+  };
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i].replace(/\s+$/, "");
     if (!line.trim()) { flushPara(); flushList(); continue; }
     let m;
-    if ((m = /^[-*]\s+(.*)$/.exec(line))) {
+    if (/^#{1,6}\s+/.test(line)) {
+      flushPara(); flushList();
+      const lv = line.match(/^#+/)[0].length;
+      const tag = lv <= 2 ? "h3" : "h4";
+      out.push(`<${tag} class="doc-h">${inlineMd(line.replace(/^#{1,6}\s+/, ""))}</${tag}>`);
+      continue;
+    }
+    if (/^\|.*\|\s*$/.test(line)) {
+      flushPara(); flushList();
+      const rows = [];
+      while (i < lines.length && /^\|.*\|\s*$/.test(lines[i].replace(/\s+$/, ""))) {
+        rows.push(lines[i].replace(/\s+$/, ""));
+        i++;
+      }
+      i--;
+      const sepAt = rows.findIndex(isSep);
+      let head = null;
+      let body = rows;
+      if (sepAt === 1) { head = tableCells(rows[0]); body = rows.slice(2); }
+      else if (sepAt > 1) { body = rows.filter((_, k) => k !== sepAt); }
+      const th = head ? `<thead><tr>${head.map((c) => `<th>${inlineMd(c)}</th>`).join("")}</tr></thead>` : "";
+      const tb = body.length ? `<tbody>${body.map((r) => `<tr>${tableCells(r).map((c) => `<td>${inlineMd(c)}</td>`).join("")}</tr>`).join("")}</tbody>` : "";
+      if (th || tb) out.push(`<div class="doc-table"><table>${th}${tb}</table></div>`);
+      continue;
+    }
+    if (/^(-{3,}|\*{3,}|_{3,})$/.test(line.trim())) { flushPara(); flushList(); out.push("<hr>"); continue; }
+    if ((m = /^[-*+]\s+(.*)$/.exec(line))) {
       flushPara();
       if (list !== "ul") { flushList(); out.push("<ul>"); list = "ul"; }
       out.push(`<li>${inlineMd(m[1])}</li>`);
       continue;
     }
-    if ((m = /^\d+\.\s+(.*)$/.exec(line))) {
+    if ((m = /^\d+[.)]\s+(.*)$/.exec(line))) {
       flushPara();
       if (list !== "ol") { flushList(); out.push("<ol>"); list = "ol"; }
       out.push(`<li>${inlineMd(m[1])}</li>`);
@@ -198,13 +230,13 @@ const renderExpBook = (e) => {
           const purpose = firstLineSummary(pre.bodyLines);
           const full = mdMini(pre.bodyLines.join("\n"));
           return `<div class="exp-pre-row"><span class="exp-title">${esc(pre.title)}</span><span class="exp-preview">${esc(purpose)}</span><button type="button" class="exp-detail" data-title="${esc(pre.title)}" data-target="${pId}-src">详情</button></div>
-  <div class="exp-detail-src" id="${pId}-src" hidden>${full}</div>`;
+  <div class="exp-detail-src" id="${pId}-src" hidden="until-found">${full}</div>`;
         })
         .join("");
       const secDetail = introHasText
         ? `<button type="button" class="exp-detail" data-title="${esc(sec.title)}" data-target="${sId}-src">详情</button>`
         : "";
-      const secSrc = introHasText ? `<div class="exp-detail-src" id="${sId}-src" hidden>${introHtml}</div>` : "";
+      const secSrc = introHasText ? `<div class="exp-detail-src" id="${sId}-src" hidden="until-found">${introHtml}</div>` : "";
       return `<details class="exp-node exp-sec" data-key="${sId}">
   <summary class="exp-summary"><span class="exp-title">${esc(sec.title)}</span><span class="exp-preview">${esc(firstParaSummary(sec.introLines))}</span>${secDetail}</summary>
   <div class="exp-node-body" id="${sId}-body">${skeleton}${presetRows}</div>
@@ -226,6 +258,51 @@ const renderExpBook = (e) => {
 </div>`;
 };
 
+// 大致步骤骨架：先找「做法 / 步骤 / 怎么」那一节，取里面的编号步骤名；没有就退回该节的小标题；
+// 再没有才退回全篇小节名（跳过何时用 / 前置 / 验收这类通用节）。
+const stepSkeleton = (body) => {
+  const lines = String(body || "").split(/\r?\n/);
+  const clean = (s) => clip(stripMdInline(s.replace(/[〔（(].*$/, "").replace(/[：:，,。;；]$/, "")).trim(), 24);
+  let start = -1;
+  let end = lines.length;
+  for (let i = 0; i < lines.length; i++) {
+    const t = lines[i].trim();
+    if (/^##\s+/.test(t) && /(做法|步骤|怎么)/.test(t)) { start = i; break; }
+  }
+  if (start >= 0) {
+    for (let j = start + 1; j < lines.length; j++) { if (/^##\s+/.test(lines[j].trim())) { end = j; break; } }
+  }
+  const scope = start >= 0 ? lines.slice(start + 1, end) : lines;
+  const push = (list, s) => { const c = clean(s); if (c) list.push(c); };
+  let steps = [];
+  for (const raw of scope) {
+    const t = raw.trim();
+    let m = /^\*\*\d+[.)]?\s*([^*]{1,40})\*\*/.exec(t);
+    if (m) { push(steps, m[1]); if (steps.length >= 6) break; continue; }
+    m = /^\d+[.)]\s+\*\*([^*]{1,40})\*\*/.exec(t);
+    if (m) { push(steps, m[1]); if (steps.length >= 6) break; continue; }
+  }
+  if (steps.length < 2) {
+    steps = [];
+    for (const raw of scope) {
+      const m = /^###\s+(.+)$/.exec(raw.trim());
+      if (m) push(steps, m[1].replace(/^[①②③④⑤⑥⑦⑧⑨⑩]\s*/, ""));
+      if (steps.length >= 6) break;
+    }
+  }
+  if (steps.length < 2) {
+    steps = [];
+    const skip = /何时用|何时不用|前置|验收|交付|贯穿|尾|关联|适合|不适合|定位/;
+    for (const raw of lines) {
+      const m = /^##\s+(.+)$/.exec(raw.trim());
+      if (m) { const name = m[1].replace(/^[一二三四五六七八九十]+、\s*/, ""); if (!skip.test(name)) push(steps, name); }
+      if (steps.length >= 6) break;
+    }
+  }
+  return steps;
+};
+
+let __docNode = 0;
 const row = (b, source) => {
   const hay = esc([b.name, b.title, b.description, b.body.slice(0, 6000)].join(" ")).toLowerCase();
   const rel = esc(source === "共享" && libDir ? b.rel : toPosix(path.relative(root, b.file)));
@@ -234,10 +311,16 @@ const row = (b, source) => {
   const attached = expByParent.get(String(b.name || "").toLowerCase()) || [];
   const expBlock = attached.length ? attached.map((e) => renderExpBook(e)).join("") : "";
   const meta = [b.name, source === "共享" && b.updated ? `更新于 ${esc(b.updated)}` : ""].filter(Boolean).join(" · ");
+  // 卡片上只留大概：一句话定位（description）+ 何时用 + 大致步骤骨架；细节 / 边界 / 验收 / 命令全进详情抽屉。
+  const when = b.when ? clip(cleanSummary(b.when), 130) : "";
+  const steps = stepSkeleton(b.body);
+  const srcId = `doc-${__docNode++}-src`;
   return `<article class="sheet" data-hay="${hay}">
 <div class="row-top"><h3 class="row-title">${esc(b.title)}</h3><span class="row-meta mono">${esc(meta)}</span></div>
 <p class="desc">${esc(b.description)}</p>
-<div class="row-foot"><span class="mono path">${rel}</span>${legacy}${dup}<details><summary>展开原文</summary><pre>${esc(b.body.trim())}</pre></details></div>${expBlock}
+${when ? `<p class="row-when"><span class="lbl">何时用</span>${esc(when)}</p>` : ""}
+${steps.length ? `<p class="row-steps"><span class="lbl">大致步骤</span>${steps.map((s) => esc(s)).join('<span class="arrow">→</span>')}</p>` : ""}
+<div class="row-foot"><span class="mono path">${rel}</span>${legacy}${dup}<button type="button" class="exp-detail doc-detail" data-title="${esc(b.title)}" data-target="${srcId}">详情</button></div><div class="doc-src" id="${srcId}" hidden="until-found">${mdMini(b.body)}</div>${expBlock}
 </article>`;
 };
 
@@ -345,7 +428,22 @@ h1{font-size:34px;line-height:1.06;letter-spacing:-.03em;font-weight:700;margin:
 .exp-node-body blockquote{margin:6px 0;padding:2px 10px;border-left:3px solid var(--hair);color:var(--muted);font-size:12px}
 .exp-node-body strong{font-weight:650}
 .exp-node-body .exp-sub{margin:8px 0 2px;font-weight:650;font-size:12.5px}
-.exp-detail-src{display:none}
+.exp-detail-src,.doc-src{position:relative}
+.doc-src:not([hidden]),.exp-detail-src:not([hidden]){padding:2px 12px 10px;font-size:12.5px;line-height:1.62;color:var(--ink)}
+.row-when,.row-steps{margin:4px 0 0;font-size:12.5px;line-height:1.55;color:var(--ink);opacity:.8}
+.row-when{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.row-steps{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.lbl{display:inline-block;margin-right:7px;font-size:10.5px;letter-spacing:.02em;color:var(--muted);opacity:.95}
+.row-steps .arrow{margin:0 5px;color:var(--muted)}
+.doc-h{margin:12px 0 4px;font-size:13px;font-weight:650;letter-spacing:-.01em}
+.drawer-body h3.doc-h:first-child{margin-top:0}
+.doc-table{overflow-x:auto;margin:8px 0}
+.doc-table table{border-collapse:collapse;width:100%;font-size:12px}
+.doc-table th,.doc-table td{border:1px solid var(--hair);padding:5px 8px;text-align:left;vertical-align:top}
+.doc-table th{background:var(--tint);font-weight:650;white-space:nowrap}
+.drawer-body hr{border:0;border-top:1px solid var(--hair);margin:14px 0}
+.drawer-body code{font-family:ui-monospace,"SF Mono",SFMono-Regular,Consolas,monospace;font-size:11.5px;background:var(--tint);border-radius:4px;padding:1px 4px}
+.drawer-body a{color:var(--accent)}
 .exp-skel{margin:6px 0 2px;padding-left:18px}
 .exp-skel li{margin:1px 0;font-size:12px;color:var(--ink);opacity:.82}
 .exp-pre-row{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;padding:6px 0;border-top:1px dashed var(--hair)}
@@ -448,6 +546,15 @@ ${body}
     if(b){e.preventDefault();e.stopPropagation();openDrawer(b.getAttribute('data-title'),b.getAttribute('data-target'));return;}
     if(e.target.closest&&(e.target.closest('.drawer-close')||e.target.closest('.drawer-scrim'))){closeDrawer();}
   });
+  // Ctrl+F 命中折叠/抽屉里的文字时（hidden="until-found" → beforematch）：直接打开详情抽屉，
+  // 再把源节点恢复成「仅搜索可见」，保证页内查找不失效、又不会把正文摊在卡片上。
+  document.addEventListener('beforematch', function(e){
+    var el=e.target;
+    if(!el||!el.id)return;
+    var b=document.querySelector('.exp-detail[data-target="'+el.id+'"]');
+    if(b)openDrawer(b.getAttribute('data-title'),el.id);
+    requestAnimationFrame(function(){el.hidden=false;el.setAttribute('hidden','until-found');});
+  },true);
   document.addEventListener('keydown',function(e){if(e.key==='Escape')closeDrawer();});
 })();
 </script>
