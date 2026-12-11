@@ -39,4 +39,4 @@ skills/agent-playbook/library/
 └── <场景名>/<id>-exp.md      ← 作业手册的附属经验手册（kind: experience，不进常规检索）
 ```
 
-当前共享手册：AI剪辑（ai-editing）、写作（writing）、AI生成（ai-gen）、高级联网搜索（advanced-web-research）、工作计划（work-plan）、收尾与回流（wrap-up）、视频切分（video-cut）。附属经验手册：AI生成（ai-gen-exp）、视频切分（video-cut-exp）。
+当前共享手册：AI剪辑（ai-editing）、写作（writing）、AI生成（ai-gen）、高级搜索（advanced-web-research）、工作计划（work-plan）、收尾与回流（wrap-up）、视频切分（video-cut）。附属经验手册：AI生成（ai-gen-exp）、视频切分（video-cut-exp）。
