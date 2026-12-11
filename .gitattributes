@@ -1,0 +1,12 @@
+# 生成物按字节存：脚本写什么就存什么（否则 CRLF 转换会让它们永远显示为已修改）
+看板.html -text
+skills/agent-playbook/generated/catalog.shared.json -text
+
+# 其余正常文本文件，仓库里统一 LF
+* text=auto
+*.mjs text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+*.html text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
