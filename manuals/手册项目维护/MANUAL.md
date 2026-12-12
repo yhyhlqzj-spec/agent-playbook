@@ -3,7 +3,7 @@ name: agent-playbook-maintenance
 description: 维护 Agent Playbook 系统本身（脚本、手册格式、看板、发布、多端同步）或排查系统行为时使用。当要改这个仓库、升级版本、换机器、或系统行为不对时，先读这本。
 keywords: 改仓库, 维护系统, 升版本, 发版, 打 tag, 发布 Release, 换机器, 多端同步, 同步安装, 安装副本, 看板重建, 自检, 冒烟测试, 检索回归, 问题池, 私有手册, 共享手册, repository maintenance, release, version bump, multi-machine sync, install skill
 when: 要动 Agent Playbook 的代码 / 脚本 / 手册格式 / 看板，要发版或对外发布，要把系统装到另一台机器或同步本机安装副本，或者系统行为不对要排查时。
-updated: 2026-12-11
+updated: 2026-12-12
 ---
 
 # 手册项目维护 · 作业手册
@@ -35,7 +35,7 @@ updated: 2026-12-11
 开发源目录：
 
 ```
-D:\AAAAAIIIII\Agent Playbook\          ← 仓库根；脚本在这里跑，resolveRoot 找到的就是它
+<仓库根>（例：D:\...\Agent Playbook）  ← 本机 clone 位置；脚本在这里跑，resolveRoot 找到的就是它；盘符/路径每台机可不同
   skills/agent-playbook/               ← 系统本体（SKILL.md / scripts / templates / library / version.json）
   skills/agent-playbook/library/       ← 共享书库（随技能发）
   manuals/                             ← 私有手册（含本手册；进私有仓库、不进公开仓库）
@@ -137,7 +137,7 @@ magpie 安装形态（用户端）：
 
 ## 五、设计决定（不要轻易改回去）
 
-- **两个仓库分工，开发只进私有**：私有 `origin`（`agent-playbook-src`）是唯一开发源，含私有手册；公开 `public`（`agent-playbook`）只做发布渠道，只在发版时推、不含私有内容。多端统一同一路径 `D:/AAAAAIIIII/Agent Playbook`（Orca 项目同名同路径）；**现在只有一个仓库，不需要项目树 / 多级项目**，真拆多仓库再考虑。
+- **两个仓库分工，开发只进私有**：私有 `origin`（`agent-playbook-src`）是唯一开发源，含私有手册；公开 `public`（`agent-playbook`）只做发布渠道，只在发版时推、不含私有内容。多端不写死路径：每台机 clone 到自己的固定位置，脚本按自身位置找仓库根，文档 / 记忆 / SOUL 用「仓库根」指代（Orca 项目同名、路径填本机仓库根）；**现在只有一个仓库，不需要项目树 / 多级项目**，真拆多仓库再考虑。
 - **本机安装靠仓库内脚本、不靠 magpie 拉取**：`magpie library skill update agent-playbook` 从公开仓库拉，会把开发版覆盖成旧发布版——更新本机一律 `node tools/install.mjs`（或 `--sync`）。- 只有一个技能：书库内置在 library 目录，不拆第二个 skill。
 - **手册是普通 .md 文件（`<英文id>.md`，兼容旧 MANUAL.md），不是平台技能**：文件名 = frontmatter `name`（稳定 id，改显示名 / 目录不影响检索）；平台不会直接触发，agent 用手册必须经过系统（检索、验收、回流）。
 - 手册只写「方法 + 验收」：不写坑、参数、工具选择；不写「关联」。
@@ -224,7 +224,7 @@ node skills/agent-playbook/scripts/check.mjs --fix
 
 ## 十、运维手册核心文件（OB 运行图）
 
-- 文件：C:\Users\Administrator\Documents\默认\Agent Playbook\运行图\用户端运行逻辑.canvas
+- 文件：维护机本地的 Obsidian 库 `…/Agent Playbook/运行图/用户端运行逻辑.canvas`（路径随机器不同，不写死）
 - 内容：用户端使用系统的全过程——入口判断、检索、命中 / 没命中、执行 / 验收、记手册、改手册、共享 / 私有、面板、系统边界、常见情况。
 - 形态：**单张连通图**（不是多张分组图）：用 / 记 / 改 / 看 / 共享私有全串起来，中心是手册库。
 - 定位：**这是系统运维手册的核心文件**；系统设计、运行逻辑以这张图为准。
