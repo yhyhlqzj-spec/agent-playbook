@@ -1,7 +1,7 @@
 ---
 name: ai-gen
-description: 产出 AI 生成类成果：屏幕内容（文生图 / 图生图 / 文生视频 / 图生视频的提示词）的方法与验收——能写、能改、能扩写压缩；从成品 / 参考图逆向出可再生成的**生图**结构，走《提示词逆向》（`prompt-splitting`）。实体产品设计稿的结构与检查项见附属经验手册 `ai-gen-exp`（D03）。
-keywords: 生图, 生视频, 文生图, 图生图, 文生视频, 图生视频, 提示词, 出图, 冰箱贴, 文创, 包装, 周边, 产品设计, 设计稿, image generation, text to image, image to image, text to video, image to video, prompt, product design, sticker, packaging
+description: 产出 AI 生成类成果：屏幕内容（文生图 / 图生图 / 文生视频 / 图生视频的提示词）的方法与验收——能写、能改、能扩写压缩；从成品 / 参考图逆向出可再生成的**生图**结构，走《提示词逆向》（`prompt-splitting`）。
+keywords: 生图, 生视频, 文生图, 图生图, 文生视频, 图生视频, 提示词, 出图, image generation, text to image, image to image, text to video, image to video, prompt
 when: 要写或改生图 / 生视频的提示词时。
 category: AI生成
 updated: 2026-12-13
@@ -22,7 +22,6 @@ updated: 2026-12-13
 ## 一、何时用
 
 - **屏幕内容**：写文生图 / 图生图 / 文生视频 / 图生视频的提示词，或改稿、扩写、压缩。
-- **实体产品设计稿**：九段结构、每段用途与检查项都在附属经验手册 `ai-gen-exp` 的 D03，按 D03 走；正文不展开产品。
 
 ## 二、何时不用
 
@@ -66,7 +65,7 @@ updated: 2026-12-13
 | 写画风锁 | G01 |
 | 人像、定妆资产 | H、P |
 | 多主体同框 | M |
-| 商品图、电商头图、产品设计稿 | D（D01 资产图 / D02 头图 / D03 交工厂） |
+| 商品图、电商头图 | D（D01 资产图 / D02 头图） |
 | 海报、信息流封面、纸本拼贴 | A |
 | 强透视、画面组织 | I |
 | 分镜与时长 | V01 |
