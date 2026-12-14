@@ -1,0 +1,6 @@
+{
+  "name": "agent-playbook",
+  "version": "0.28.14",
+  "updated": "2026-12-14",
+  "notes": "v0.28.14（工程 + 内容）：① 新增 tools/export-public.mjs——对外发布改成白名单导出，导出后自动校验（白名单外文件 / 私有路径 / 本机绝对路径），校验不过退出码 1，不再手动 git rm 私有目录；② 全新 clone 里没有 看板.html 只作提示、不再算问题（--fix 仍会生成），公开仓库 clone 后自检结论「正常」、退出码 0；③ CI 增加 retrieval 作业：catalog 快照 --check + test/retrieval.mjs，改坏共享手册 description 会让 CI 红；④ 检索强命中加覆盖率下限 0.5、领先幅度 0.12，「帮我订机票」降为弱命中，「反推提示词」改归《提示词逆向》，原有正例不变；⑤ 共享手册去个人化（去掉「老板」与私有 skill 名），正文行数上限 60→150 并在 docs 写明理由；⑥ 手册加「阶段 → SKILL」桥接层（模板 / docs 规范 / SKILL 说明，3 列表：阶段 / 优先用的 SKILL 或工具 / 装·调用看哪），《AI剪辑》改 3 行工具清单（Remotion / OpenFilm / ffmpeg 分工）、《AI生成》试点阶段表。"
+}
