@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  smoke:
+    name: smoke (${{ matrix.os }} · node ${{ matrix.node }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        node: [18, 20, 22]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Run smoke test
+        run: node test/smoke.mjs
+
+  retrieval:
+    name: retrieval + catalog snapshot
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # 改了共享手册却忘了重建快照 → 这里红（描述/关键词/正文任何变化都会被哈希抓到）
+      - name: Catalog snapshot is fresh
+        run: node skills/agent-playbook/scripts/build-catalog.mjs --check
+      - name: Retrieval regression
+        run: node test/retrieval.mjs
