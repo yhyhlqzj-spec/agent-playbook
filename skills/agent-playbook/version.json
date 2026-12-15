@@ -1,0 +1,6 @@
+{
+  "name": "agent-playbook",
+  "version": "0.28.20",
+  "updated": "2026-12-15",
+  "notes": "v0.28.20（DBS 流媒体商业内容方法轻薄索引 + 三本手册瘦身）：① 新增共享手册《流媒体商业内容方法》（streaming-content-method）——轻薄索引定位：只讲 DBS（dontbesilent2025/dbskill）能做什么、怎么判断装没装与怎么装（magpie Library 技能页从 GitHub 添加或官方 npx skills add）、怎么用 /dbs 触发，不做 39 个命令逐一映射；平台作品数据走 DBS 的 TikHub 路线（/dbs-video-extract），语音转写优先 magpie 内置网关、不可用再走轻抖；原《短视频平台信息抓取》（short-video-extract）的五类字段、提示词线索、对标拆解、边界与交付并入新手册后删除该手册并清理引用。② 三本手册瘦身（只留索引指路 + 真坑、删模型常识、不抑制模型）：提示词逆向 prompt-splitting 161→92 行（节号重排并同步引用）、AI生成经验 ai-gen-exp 216→150 行、AI剪辑经验 ai-editing-exp 195→112 行（私有副本同步瘦身并保留本机竖屏校准值）；全部已验证参数与硬交付规格保留。"
+}
