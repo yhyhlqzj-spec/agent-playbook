@@ -1,0 +1,6 @@
+{
+  "name": "agent-playbook",
+  "version": "0.28.29",
+  "updated": "2026-12-17",
+  "notes": "v0.28.29（常驻指令 v6 能力发现阶梯 + v7 Claude Code 壳说法；AI剪辑行业工具地图 + 动效质量标准；全手册工具地图补齐；缺工具口径统一）：① 常驻指令 v5→v6→v7——新增「能力发现阶梯」：手册/skill 没写明工具、或工具用不了时，按这条查一次：list.mjs --search → magpie tools（看参数 magpie tools <名>，调用 magpie tool <名> ...）→ 环境自带（Claude Code：系统提示列了名字的延迟 MCP 工具用 ToolSearch 拉 schema 再调；Skill 工具调用已装 skill；Agent / Workflow 派子代理；别的壳 orca skills installed / CLI --help）→ 仍没有、不可用或拿不准就停下告诉用户缺什么、影响什么，等用户定；不自造轮子、不绕过、不静默降级。v7 把「环境自带」写成 Claude Code 说法，并补「disable-model-invocation 的 skill 在 Claude Code 里不在列表、Skill 工具也拒调——直接告诉用户自己输入 /<name>」。② 裸名 skill：宿主列表很多 skill 只有名字没有描述时，别凭名字猜，先 list.mjs --search 看简介（SKILL.md / references 与 5 本手册的「技能列表」措辞加括注）。③《AI剪辑》：行业工具地图（★必须用 / ○可选 / △替代方案）+ 4 条通用动效质量标准（禁 1 帧跳变 / 缓动统一 / 时长档位与节奏基线 / 逐帧检查法）+ 参考站登录流程与复用标签 + 素材与授权 + 配音与字级时间戳缺口 + G13 程序化检查 + 转场 / 设计美感 / 音效配合校准 + 8 阶段工具列与 Remotion skill 路由。④ 缺工具口径统一：缺工具 / 不可用 / 拿不准 → 停下说清缺什么 + 建议 + 影响，等用户同意后再装或换路；未经同意不自装、不自造轮子、不绕过、不硬凑（AI剪辑主手册、references/现场找工具、流媒体商业内容方法、MANUAL）。⑤ 全手册工具地图审计补齐：写作 / 调研手册 / 工作计划 / 提示词拆分 / 流媒体商业内容方法 / 收尾与回流 / 视频切分 / AI生成 / 触发配置 补 ★/○/△ 工具地图或档位；调研手册补国外论坛检索；交付口径纠偏（未定版不算交付、生成类不等生成、不自审）。"
+}
