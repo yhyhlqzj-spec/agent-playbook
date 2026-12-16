@@ -1,0 +1,6 @@
+{
+  "name": "agent-playbook",
+  "version": "0.28.30",
+  "updated": "2026-12-17",
+  "notes": "v0.28.30（仓库全面收拾 + 项目介绍小白化 + 置顶插入 + 目录改名）：① 过期处对齐：docs/系统总览发版流程改「先私有源 → 大秘书核对 → 发公开仓」；测试数 98→101 并补 test/routing.mjs（12 项）；CI 说明补 routing；§六 脚本表补 skill-search.mjs；② 入口瘦身：AGENTS.md 瘦成 7 行指路薄壳（与 CLAUDE.md / GEMINI.md 同文），规则统一在 docs/系统总览.md；③ .github/PULL_REQUEST_TEMPLATE.md 按 library/README 现行准入标准重写；④ README 小白向重写（这是什么 / 解决什么问题 / 怎么开始 / 共享手册 / 为什么值得试 / 怎么用 / 怎么更新），写入按需更新口令「帮我检查并更新 Agent Playbook 工作手册到最新版」；《使用说明》补「八、怎么更新」；docs/安装与排错 命令块补 list.mjs --search；⑤ 目录改名 library/提示词拆分 → library/提示词逆向（与手册名一致）；tools/install.mjs syncSkill 删完旧文件后自底向上清空目录（不动 . 开头隐藏标记）；⑥ trigger-check 提议文案：「置顶插入（放文件最前面，原有内容原样不动）」/「原地升级」/「原地替换」；触发配置 §7、安装与排错、smoke 同步；⑦ test/eval 重跑（共享库 10 本，计数动态）；_维护/问题池 若干条标闭环；用户端使用画像标日期；⑧ 能力发现阶梯落到 references/现场找工具.md（能力发现阶梯节）+ SKILL.md 按需读句 + 系统总览 §三；新增 docs/Claude-Code与DeepSeek.md（怎么接 / Claude Code 能力怎么用 / DeepSeek 侧已知差异 / 自检清单），README 文档表加一行。"
+}
