@@ -1,0 +1,6 @@
+{
+  "name": "agent-playbook",
+  "version": "0.28.28",
+  "updated": "2026-12-16",
+  "notes": "v0.28.28（路由 v5 + 调研手册简化 + 5 例探针记录）：① 常驻指令升 v5——只动第二条，加「用 skill 前先看它 SKILL.md 的 frontmatter：标了 disable-model-invocation: true / autoinvoke: false / allow_implicit_invocation: false 的，只等用户点名或斜杠，不自行调用」。② 《调研手册》模型选择简化：网页模型先开 GPT，打不开 / 不通就按没有 VPN 处理、直接用 DeepSeek（不再先试 Gemini / 豆包）；能打开但要登录就停下让用户登录，不静默换下一个；删掉「不先测网络」。③ 四路第三路统一叫 **SKILL**（先看本机已装的 skill：技能列表 / magpie 库 / list.mjs 检索；没有再 find-skills 找可装的），不再写「find skill」。④ 嵌套调用写实（输入 / 输出 / 调用方别重复）+ 通用并行一句（大任务可拆独立子问题并行、结果再交叉核对，具体工具由执行 Agent 自定，不点名 arena）；写作 / 工作计划 / 系统总览同步。⑤ test/eval/routing-probe.md 填入 5 例对抗探针实跑记录（P1 登录墙 / P2 需显式触发 / P3 斜杠别名 / P4 无结果 / P5 只说不做，全过）+ 防污染提示与经验。"
+}
