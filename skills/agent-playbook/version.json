@@ -1,0 +1,6 @@
+{
+  "name": "agent-playbook",
+  "version": "0.28.27",
+  "updated": "2026-12-16",
+  "notes": "v0.28.27（Skill 自动路由与兜底第一版）：① 新增 `list.mjs --search \"<关键词>\"`——现场扫四个安装根的已装 skill（按名去重、maxdepth 3、只读前 8KB），给 name + 路径 + 安装根 + 一句命中理由，不塞正文；英文整词 / 中文 bigram 才算真命中（name ×3、description ×1），单字须已有真命中才微调；作者关掉自动触发的标 `[需显式触发]`；`--json` 的 mode 是 `skill_search`。② 常驻指令升 **v4**＝老板拍板的 4 条逐字 + 首尾标记，同时扩 SIMILAR_RE 认新版（不扩会判 unmarked 并叠第二份）。③ AI剪辑「七、指路」与《流媒体商业内容方法》新增「九、指路」补 skill 检索与兜底（斜杠 /dbs 走同一条第一步、不许只回「请用 DBS」、登录墙停下报域名）。④ 新增 test/routing.mjs（12 项自动断言，挂 CI 第 8 组）与 test/eval/routing-probe.md（5 个对抗例人工跑）。⑤ 修 trigger-check 行首 BOM 误判：magpie sync 会把源文件 BOM 带到目标文件块首，原正则不认行首 BOM，导致已配好被判「没有这段」并重复提议。"
+}
