@@ -1,0 +1,6 @@
+{
+  "name": "agent-playbook",
+  "version": "0.28.36",
+  "updated": "2026-12-17",
+  "notes": "v0.28.36（复测后的两处小改，老板批）：① 常驻指令 v8 → v9：第 1 条补 list.mjs 定位提示（一两秒，别凭「有把握」跳过；list.mjs 不在 PATH 上：在已装 agent-playbook skill 的 scripts/list.mjs，用 node <路径> 跑）；trigger-check.mjs CURRENT_VERSION 9、BLOCK 换 v9、SIMILAR_RE 保留 v8 特征并加「list.mjs 不在 PATH」「scripts/list.mjs」；trigger-config §七、docs/安装与排错、docs/系统总览（冒烟 110）、references/现场找工具 同步；smoke 109 → 110 项（v8 无标记断言保留，新增 v9 式无标记文字判同类）。② 视频切分经验手册 P01 适用场景补「定格后叠加新卡片 / 片尾参数卡也按新段」，G01 与软过渡补刀说明、主手册 video-cut 第 3 步括注同步补「渐隐 / 叠化 / 定格后叠新卡 / 片尾卡」。③ 看板 / catalog 重建；check、smoke 110、retrieval 34、catalog 22、real-tasks 第一道门（100% / 0.848 / 100% / 0%）全过；本机常驻指令已升 v9 并 sync。"
+}
