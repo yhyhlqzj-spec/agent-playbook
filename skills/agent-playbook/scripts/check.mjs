@@ -1,0 +1,282 @@
+#!/usr/bin/env node
+/**
+ * 自检：跑一遍就知道手册库是否健康。
+ *
+ *   node scripts/check.mjs          只检查
+ *   node scripts/check.mjs --fix    顺手把能修的修掉（重建看板）
+ *
+ * 退出码 0 = 正常，1 = 有需要处理的问题。
+ */
+import fs from "node:fs";
+import path from "node:path";
+import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import { NAME_RE, REF_RE, assessBilingual, findCatalogPath, readManuals, readManualsFrom, resolveLibraryDir, resolveRoot, skillVersion, toPosix } from "./lib.mjs";
+import { checkSnapshotConsistency } from "./build-catalog.mjs";
+
+const root = resolveRoot();
+const fix = process.argv.includes("--fix");
+const problems = [];
+const notes = [];
+
+const manualsDir = path.join(root, "manuals");
+const books = readManuals(root);
+const isExp = (b) => String(b.kind || "").toLowerCase() === "experience";
+
+const scriptDir = path.dirname(fileURLToPath(import.meta.url));
+const skillDir = path.resolve(scriptDir, "..");
+const libDir = resolveLibraryDir(skillDir, root);
+const packagedLib = path.join(skillDir, "library");
+const libIsPackaged = !!libDir && path.resolve(libDir) === path.resolve(packagedLib);
+/** 共享手册库：只读、不校验内容（由 PR 审核把关），只用来统计和提示同名 */
+const shared = libDir ? readManualsFrom(libDir, libDir, { skipTopLevelFiles: true }).filter((b) => !b.error) : [];
+/** 打印一条能直接粘去跑的脚本命令（相对当前目录，带空格时加引号） */
+const cmd = (name) => {
+  let rel = toPosix(path.relative(process.cwd(), path.join(scriptDir, name)));
+  if (/^[\w./-]+$/.test(rel)) return `node ${rel}`;
+  return `node "${rel}"`;
+};
+
+if (!fs.existsSync(manualsDir)) {
+  notes.push(`还没有 manuals/ 目录，用 \`${cmd("new.mjs")} <场景名> --id <英文id>\` 建第一本`);
+} else if (books.length === 0) {
+  notes.push("manuals/ 里还没有手册");
+}
+
+const seen = new Map();
+for (const book of books) {
+  const { rel, name, description, body, mtime } = book;
+
+  if (book.error) {
+    problems.push(`${rel}：读不出来 → ${book.error}`);
+    continue;
+  }
+
+  if (book.format === "legacy") {
+    notes.push(`${rel}：还是旧格式 SKILL.md，建议改名为 <id>.md（或 MANUAL.md）（这样平台不会把它当独立技能）`);
+  }
+
+  if (!name) problems.push(`${rel}：frontmatter 缺 name`);
+  else if (!NAME_RE.test(name)) problems.push(`${rel}：name 只能用小写字母/数字/连字符 → ${name}`);
+  else if (name.startsWith("todo-")) problems.push(`${rel}：name 还是占位值 ${name}，改成有意义的英文 id`);
+  else if (seen.has(name)) problems.push(`${rel}：name 与 ${seen.get(name)} 重复 → ${name}`);
+  else seen.set(name, rel);
+  if (name && /-\d+$/.test(name)) {
+    notes.push(`${rel}：name 以数字结尾（${name}），可能是副本——考虑合并或删掉一份`);
+  }
+
+  if (!description) problems.push(`${rel}：frontmatter 缺 description（机器列表和检索要用）`);
+  else if (description.includes("【") || /TODO/.test(description))
+    notes.push(`${rel}：description 还是占位文字，建议写清场景、用户会怎么说（不卡交付）`);
+  else if (description.length < 10) notes.push(`${rel}：description 太短，机器可能匹配不上`);
+
+  // 双语 lint（决策 C）：私有手册只警告，不卡交付；经验手册豁免
+  if (!isExp(book)) {
+    const bi = assessBilingual(book);
+    if (!bi.ok) for (const p of bi.problems) notes.push(`${rel}：${p}（私有手册只警告；建议补中英双语 keywords + 任务情境 when）`);
+  }
+
+  // 经验手册：附属资源，轻检查（parent 在、被附属的作业手册存在），不查做法/交付要求/体量
+  if (isExp(book)) {
+    if (!book.parent) problems.push(`${rel}：经验手册（kind: experience）缺 parent（要写它附属的作业手册 id）`);
+    else {
+      const known = new Set([...books, ...shared].filter((b) => !isExp(b)).map((b) => String(b.name || "").toLowerCase()));
+      if (!known.has(String(book.parent).toLowerCase())) {
+        notes.push(`${rel}：parent「${book.parent}」没找到对应的作业手册（共享库还没更新时也会这样；确认一下 id）`);
+      }
+    }
+    if (!/^#{1,6}\s/m.test(body)) notes.push(`${rel}：正文没分类型块（建议按类型「## 海报」分组，一条经验一个三级标题）`);
+    // 索引区间软提示：目录 / 摘要 / 开头写的「G01–G10」等区间，与正文实际标题编号对不上时提醒（不阻断）
+    checkExpIndexRange(rel, body, notes);
+    continue;
+  }
+  if (book.kind && !isExp(book)) notes.push(`${rel}：kind=${book.kind} 不认识（目前只认 experience，其余按作业手册处理）`);
+
+  const missing = ["何时用", "前置条件", "步骤"].filter((s) => !body.includes(s));
+  if (missing.length >= 2) notes.push(`${rel}：正文少了 ${missing.map((s) => `「${s}」`).join("")}（若是工具类手册可忽略）`);
+
+  if (/^#{1,6}\s.*步骤/m.test(body) && !/交付|成品|结果|怎么算成功/.test(body)) {
+    notes.push(`${rel}：步骤里没说做完交付什么（成品 / 路径 / 结果），下一个 agent 不知道做到哪交`);
+  }
+
+  // 体量上限：只提示，不卡交付（实测主手册 35–123 行、经验手册 137–139 行，才把早期 60 行的口子放到 150）
+  const bodyLines = body.split(/\r?\n/).filter((l) => l.trim() !== "").length;
+  if (bodyLines > 150) {
+    notes.push(`${rel}：正文 ${bodyLines} 行，超过 150 行上限——先压缩，或拆成多本手册`);
+  }
+  const stepCount = countSteps(body);
+  if (stepCount > 7) {
+    notes.push(`${rel}：步骤 ${stepCount} 步，超过 7 步上限——先合并，或拆成多本手册`);
+  }
+
+  if (/⚠️\s*(未验证|状态：未验证)/.test(body) && !description.includes("未验证")) {
+    notes.push(`${rel}：正文标了「未验证」，description 末尾也该加「（未验证）」，免得下一个 agent 直接照做`);
+  }
+  REF_RE.lastIndex = 0;
+  let m;
+  while ((m = REF_RE.exec(body))) {
+    let ref = m[1].trim();
+    // 反引号里常见「命令 + 路径」写法（如 node tools/install.mjs）：先剥命令行前缀，只查路径本身
+    ref = ref.replace(/^(?:(?:node|npx|python3?|npm|pnpm|yarn|bun|deno|uv)\s+)+/i, "").trim();
+    if (!ref || /^(https?:)?\/\//.test(ref) || ref.startsWith("mailto:")) continue;
+    // 占位符/通配符不算真引用（如 data/<日期>/x.json、assets/*.mp4）
+    if (/[<>*{}…$]/.test(ref)) continue;
+    // 只由扩展名组成的串（如 `.mjs/.md/.json`）是列举，不是文件路径
+    if (ref.split(/[\\/]+/).every((seg) => /^\.[A-Za-z0-9]+$/.test(seg))) continue;
+    // 引用可能相对手册自己，也可能相对项目根（两种写法都常见），任一存在就算对
+    const candidates = [path.resolve(path.dirname(book.file), ref), path.resolve(root, ref)];
+    if (!candidates.some((p) => fs.existsSync(p))) {
+      notes.push(`${rel}：引用的文件不存在（若是示例可写占位符）→ ${ref}`);
+    }
+  }
+  void mtime;
+}
+
+// 私有与共享同名：用私有那本，共享版作参考（只提示，不合并、不判问题）
+if (shared.length) {
+  const sharedByName = new Map(shared.map((b) => [b.name, b]));
+  for (const book of books) {
+    const hit = sharedByName.get(book.name);
+    if (hit) {
+      notes.push(`${book.rel}：与共享手册同名（${toPosix(path.join(libDir, hit.rel))}）——用私有这本，共享版作参考；需要时把共享的更新并进私有`);
+    }
+  }
+}
+
+// 双语 lint：只对「随技能包发的那份共享库」强制（决策 C）；外部指定的共享库（测试/自定义）不强制，避免误伤
+if (libIsPackaged) {
+  for (const s of shared) {
+    if (isExp(s)) continue;
+    const bi = assessBilingual(s);
+    if (!bi.ok) for (const p of bi.problems) problems.push(`共享手册 ${s.rel}：${p}（共享库强制中英双语 keywords + 任务情境 when）`);
+  }
+}
+
+// 共享目录快照一致性（fresh / stale / invalid）：只查不自动改；过期/损坏提示重建 build-catalog
+if (libIsPackaged) {
+  const catalogPath = findCatalogPath(skillDir);
+  const res = checkSnapshotConsistency({ skillDir, libDir, catalogPath });
+  if (res.state === "stale") problems.push(`共享目录快照已过期（${res.problems.slice(0, 3).join("；")}）——跑 ${cmd("build-catalog.mjs")} 重建`);
+  else if (res.state === "invalid") problems.push(`共享目录快照损坏/版本不符（${res.problems.slice(0, 3).join("；")}）——跑 ${cmd("build-catalog.mjs")} 重建`);
+  else if (res.state === "absent") notes.push(`没有共享目录快照，跑 ${cmd("build-catalog.mjs")} 生成（检索会回退实时扫描共享库）`);
+}
+
+// 看板是否过期（--fix 时重建；修好了就不再算问题）
+const panel = path.join(root, "看板.html");
+if (books.length + shared.length > 0) {
+  const newest = Math.max(...[...books, ...shared].map((b) => b.mtime.getTime()));
+  const panelTime = fs.existsSync(panel) ? fs.statSync(panel).mtime.getTime() : 0;
+  const stale = !panelTime
+    ? ""
+    : panelTime < newest
+      ? "看板.html 比手册旧（忘了收尾回流？）"
+      : "";
+  if (!panelTime) {
+    if (fix) {
+      try {
+        run("build.mjs");
+        notes.push("已生成看板.html");
+      } catch (err) {
+        problems.push(`看板.html 不存在；生成失败：${err.message}`);
+      }
+    } else {
+      notes.push(`没有看板.html（新装/新克隆常见），需要时跑 ${cmd("build.mjs")} 生成`);
+    }
+  }
+  if (stale) {
+    if (fix) {
+      try {
+        run("build.mjs");
+        notes.push(`已重建看板（原来：${stale}）`);
+      } catch (err) {
+        problems.push(`${stale}；重建失败：${err.message}`);
+      }
+    } else {
+      problems.push(stale);
+    }
+  }
+} else if (fs.existsSync(panel) && fs.readFileSync(panel, "utf8").includes('class="sheet"')) {
+  // 手册删光了，看板里还留着旧卡片
+  if (fix) {
+    run("build.mjs");
+    notes.push("当前没有手册，已清空看板");
+  } else {
+    notes.push("看板.html 里还有旧手册（当前 0 本），跑 build.mjs 清空");
+  }
+}
+
+/**
+ * 经验手册索引区间软提示：正文标题里的编号（如 ### G11、#### A01）实际范围，
+ * 与文字里写的区间（如「G01–G10」「G11–G16」）取每个字母最宽的那段比对，不一致就提示（不阻断）。
+ */
+function checkExpIndexRange(rel, body, notes) {
+  const actual = new Map();
+  for (const line of body.split(/\r?\n/)) {
+    const hm = /^#{1,6}\s+([A-Z])(\d{1,2})\b/.exec(line);
+    if (!hm) continue;
+    const letter = hm[1];
+    const n = Number(hm[2]);
+    const cur = actual.get(letter);
+    if (!cur) actual.set(letter, { min: n, max: n });
+    else {
+      cur.min = Math.min(cur.min, n);
+      cur.max = Math.max(cur.max, n);
+    }
+  }
+  if (!actual.size) return;
+  const declared = new Map();
+  const re = /\b([A-Z])(\d{1,2})\s*[–—~～-]\s*(?:\1)?(\d{1,2})\b/g;
+  let m;
+  while ((m = re.exec(body))) {
+    const letter = m[1];
+    const a = Number(m[2]);
+    const b = Number(m[3]);
+    if (b < a || !actual.has(letter)) continue;
+    const cur = declared.get(letter);
+    if (!cur) declared.set(letter, { min: a, max: b });
+    else {
+      cur.min = Math.min(cur.min, a);
+      cur.max = Math.max(cur.max, b);
+    }
+  }
+  for (const [letter, d] of declared) {
+    const act = actual.get(letter);
+    if (d.min !== act.min || d.max !== act.max) {
+      const fmt = (x) => `${letter}${String(x).padStart(2, "0")}`;
+      notes.push(`${rel}：索引区间写 ${fmt(d.min)}–${fmt(d.max)}，正文实际 ${fmt(act.min)}–${fmt(act.max)}（软提示：核对目录 / 摘要的编号区间）`);
+    }
+  }
+}
+
+/** 数「步骤」节里的顶层编号条目；没有步骤节就返回 0 */
+function countSteps(body) {
+  const lines = body.split(/\r?\n/);
+  const start = lines.findIndex((l) => /^#{1,6}\s.*步骤/.test(l));
+  if (start < 0) return 0;
+  let n = 0;
+  for (let i = start + 1; i < lines.length; i++) {
+    if (/^#{1,6}\s/.test(lines[i])) break;
+    if (/^\d+\.\s/.test(lines[i])) n++;
+  }
+  return n;
+}
+
+function run(script) {
+  const here = path.dirname(fileURLToPath(import.meta.url));
+  execFileSync(process.execPath, [path.join(here, script)], { cwd: root, stdio: "inherit" });
+}
+
+const stamp = new Date().toLocaleString("zh-CN", { hour12: false });
+console.log(`Agent Playbook 自检  ${stamp}${skillVersion(scriptDir) ? `  (v${skillVersion(scriptDir)})` : ""}`);
+console.log(`项目：${toPosix(root)}`);
+const expCount = [...books, ...shared].filter(isExp).length;
+const docBooks = books.filter((b) => !isExp(b)).length;
+const docShared = shared.filter((b) => !isExp(b)).length;
+console.log(`手册：私有 ${docBooks} 本 · 共享 ${docShared} 本${expCount ? ` · 经验手册 ${expCount} 本` : ""}${libDir ? `（${toPosix(libDir)}）` : "（未挂共享库）"}`);
+for (const p of problems) console.log(`  [!!] ${p}`);
+for (const n of notes) console.log(`  [..] ${n}`);
+if (problems.length === 0) console.log("  [OK] 结构、frontmatter、引用、看板均正常");
+console.log("-".repeat(48));
+console.log(`结论：${problems.length === 0 ? "正常" : `有 ${problems.length} 处需要处理`}`);
+
+process.exit(problems.length === 0 ? 0 : 1);

@@ -1,0 +1,6 @@
+{
+  "name": "agent-playbook",
+  "version": "0.28.37",
+  "updated": "2026-12-17",
+  "notes": "v0.28.37（第 2 轮试跑判分后的改法）：① 检索（S4）——tokenize.mjs 别名组去掉泛词/回声（写作组去「短视频脚本」，规划组去「方案」「评估」「拆解」），work-plan.md keywords 补独立「拆解」；test/retrieval.mjs 加 3 条排序断言（34 → 37）：「短视频分镜方案 素材评估」top1=ai-editing、「参考片拆解 视频拉片 拆解」top1=streaming-content-method 且「把参考片拆解成六维度」top3 含 streaming、「帮我拆解一下这个需求」top1=work-plan；docs/系统总览.md、私有 MANUAL.md 计数同步；real-tasks 第一道门 MRR 0.848 → 0.904（Recall@3 100%、触发 100%、误触发 0%）。② ai-gen.md 加硬边界——未授权只读、不写账号（不建画布/草稿节点、不上传、不保存工程、不改已有项目；要建草稿才能报价先问用户；未授权不发画布链接，获授权后引用原话留痕）。③ prompt-splitting.md §十四 加「交付硬步骤」、§五 8K 口径补「拆已有提示词同样适用」。④ work-plan.md 交付三条补半句（三样写齐标「初步、待推翻」；资源清单每项落有用/沾边/没有；关键事实与选型带三档）。⑤ 看板 / catalog 重建；check、smoke 110、retrieval 37、catalog 22、real-tasks 全过。"
+}
