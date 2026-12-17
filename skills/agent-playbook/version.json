@@ -1,0 +1,6 @@
+{
+  "name": "agent-playbook",
+  "version": "0.28.35",
+  "updated": "2026-12-17",
+  "notes": "v0.28.35（干净会话试跑后的触发修正：常驻指令 v8 + SKILL 描述扩触发口径 + 检索 / 手册小补）：① 常驻指令 v7 → v8：第 1 条改为「要交东西（文案、口播、调研、方案、成片、拆解、计划等）之前，先跑一次 list.mjs 看有没有对口手册（一两秒，别凭有把握跳过）；有就照着做，没有按常规方法做」，并写明「环境里别的通用同名 skill 可以配合用，但先看手册有没有更对口的口径」「纯闲聊、百科式简单问答不用查」；trigger-check.mjs CURRENT_VERSION 8、BLOCK 换新文案、SIMILAR_RE 加 v8 特征句；trigger-config §七、docs/安装与排错、docs/系统总览、相关文档计数同步；smoke 108 → 109 项（含无标记 v8 式文字判同类）。② SKILL.md description 与「何时进来」改为「要交东西（文案、口播、调研结论、方案、成片、拆解、改手册）时进来，哪怕只做一次；闲聊、纯常识顺口一问不用进来」。③ 检索：ai-editing.md keywords 补 分镜 / 分镜方案 / 素材评估 / 竖屏科普 / 口误 / 废话；retrieval 33 → 34 项（「竖屏科普短视频 素材评估 分镜方案 30秒」top3 含 ai-editing）。④ 手册小补：research-manual.md 加「环境里自带的通用研究 / 搜索 skill 可借检索工具找来源，但交付口径按本手册（分档 / 两条独立来源或标存疑 / 结论先行；只见摘要标存疑并注明只见摘要）」；references/检索与选用.md 加「同名 / 近名 skill 可配合用、agent-playbook 有对口手册时以手册口径为准」。⑤ 看板 / catalog 重建；check、smoke 109、retrieval 34、catalog 22、real-tasks 第一道门（100% / 0.848 / 100% / 0%）全过；本机常驻指令已升 v8 并 sync。"
+}
