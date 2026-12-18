@@ -1,0 +1,6 @@
+{
+  "name": "agent-playbook",
+  "version": "0.28.40",
+  "updated": "2026-12-18",
+  "notes": "v0.28.40（item 277 P1：《写作》手册瘦改 + 检索触发）：① 检索：tokenize.mjs 加转写意图 guard（转写 / 提取口播文案查询不再扩展写作别名组）；streaming-content-method keywords 补 15 词，writing keywords 补 13 词；test/retrieval.mjs 增 8 项断言（38→46），同步 docs/系统总览与私有维护手册计数。② 《写作》76→88 行：§二何时不用补转写与选题 / 标题封面 / 风险（+2 条）；§三补「先判改写距离」；§四类型清单补品牌口播行、社媒帖举例、信息流口播收尾刹车（没让卖货、没给购买信息就不自己加购买引导）、最常见错补参数表式罗列 / 场景堆砌 / 模板收尾与表后结构注；§一何时用补演讲稿；§五补三条判断原则（钩子是承诺、套话删了回事实重写、多条硬事实先立核心主张 / 画面挑着织）；工具地图按 4 个场景列 skill 搜索词并写清 dbs-speak-human 定位（不处理短视频文稿、只借口语检查项），只指路不写死清单；写作记忆指针改「本 agent 有则读」。③ 自检：finish / check 正常、smoke 110、retrieval 46、catalog 22、real-tasks exit 0（Recall@3 100% · MRR 0.965 · 触发 100% · 误触发 0%）；catalog / 看板重建。"
+}
