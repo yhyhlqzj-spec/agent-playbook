@@ -1,0 +1,6 @@
+{
+  "name": "agent-playbook",
+  "version": "0.28.39",
+  "updated": "2026-12-18",
+  "notes": "v0.28.39（item 277 第一步：《写作》手册补说人话 / 去 AI 味 skill 触发入口 + 搜索词）：① library/写作/writing.md 工具地图新增一行（○ 说人话 / 口语类 skill，用 `list.mjs --search \"说人话\"` 找；也可搜「口语」；说明文类可搜 `plain-writing`），命中就这一轮读它 SKILL.md、自己挑着用，搜不到按本手册做；英文 `humanizer` 中文稿基本用不上、最多作参考。② 五、做法新增「说人话 / 去 AI 味」一段：口播、口语稿、文案在写初稿前和定稿前先搜一次；搜「说人话 / 口语」比搜「去AI味」准。按手册定位只指路 + 搜索词，不写必走某 skill 清单。③ updated 改 2026-12-18；catalog / 看板重建；check、smoke 110、retrieval 38、catalog 22、real-tasks 全过。"
+}
