@@ -1,0 +1,6 @@
+{
+  "name": "agent-playbook",
+  "version": "0.28.51",
+  "updated": "2026-12-21",
+  "notes": "v0.28.51（手册项目整体盘点 310 · 武器库闸 309 · 找方法层两节重排 + 开放探索层 · 全量体检 v2 P0–P2 · 《AI剪辑》3D 与制作期断言；v0.28.50 之后）：① 310 整体盘点：257 条「让 AI 知道 / 会用工具」措施逐条判完（留-不动 210 · 留-改 6 · 并 37 · 留-并（主写）2 · 删 2 · 未定 0）；SKILL.md 入口按「找方法层 / 手册库层」两节重排 + description 改「找方法、找工具、找手册」；新增开放探索层（新颖度 / stakes / 不确定性任二高就外搜，≤3 查询 / ≤5 分钟 / ≤1 轻量 subagent，验过才写回）；触发口径收拢到《触发配置》第七节唯一主写；--all 收成 --catalog 兼容别名；CN_EN_TASK_BRIDGE 补 11 个代码 / 工程词（43→54）；系统总览新增「环境开关」总表 11 个；模板收成「占位 + 一行指针」；删 manuals/_archive 两本作废手册；同屏重复并一处。② 武器库闸 309：list.mjs --weapons「用户原话」合并检索（手册 ≤3 + skill ≤2、弱信号标注、与 --search 等互斥）；口语词桥补 11 词（配音 / 旁白 / 宣传片 / 片头 / 响度 / 混音 / 配乐 等）；新增 weapon-gate.mjs（UserPromptSubmit hook，本机 opt-in，公开版不默认启用，fail-open，AP_NO_WEAPON_HOOK=1 可关）+ hook-manager.mjs（--install / --uninstall / --status）；skill 强候选门槛 = 名称证据 + 描述证据（只认第 1 名）。③ 《AI剪辑》：加 3D 内容能力（Three.js / Blender，需装先问；G11 手段顺序 2D 仿相机 → CSS 3D → Three.js → Blender）；两条制作期断言（帧序列不许残留旧帧、续跑不许跳同名已存在；音效放自然全长不写死截断秒）；两片复盘（素材选窗整窗三查、字幕安全区按字宽算、渲染前资源存在性）。④ 全量体检 v2 P0–P2：发版序列改显式 stage + 导出二选一；文档补 --log / availability 五值 / 显式触发三字段 / 软链 FAQ / 体量口径。⑤ 自检：finish 0 / check 正常 / smoke 188 / retrieval 51 / catalog 22 / build-catalog --check fresh / real-tasks exit 0（Recall@3 100.0% · MRR 0.985 · Top1 97.0% · 触发 100% · 误触发 0%）。"
+}
