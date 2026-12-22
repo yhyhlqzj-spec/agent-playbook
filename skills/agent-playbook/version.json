@@ -1,0 +1,6 @@
+{
+  "name": "agent-playbook",
+  "version": "0.28.54",
+  "updated": "2026-12-22",
+  "notes": "v0.28.54（v0.28.53 之后）：① 新增《视觉设计》共享手册（第 11 本共享手册）：先定交付形态（网页 / 原型稿 / 可编辑 PPTX / HTML 演示 / 静态图），再按一类活选一个主导 SKILL 出稿——新网页 / 落地页用 frontend-design 或 design-taste-frontend（二选一）；已有界面打磨 / 审查用 impeccable 或 unslop-ui；PPTX 用 pptx；HTML 演示用 guizang-ppt-skill；中文原型 / 幻灯片 / 海报候选 huashu-design（仅用户指定或需求模糊时用）；静态海报 / 封面用 canvas-design；配色 theme-factory；移动端 design-mobile-apps（需 SLEEK_API_KEY，没配先停下说明）；图示 diagram-design（相关补充，不算主导 SKILL）。工具装法、参数、模板看各自 SKILL.md，成品交用户看；不含视频剪辑、纯文案与后端开发。② 做法卡与可选参考预设改成「只作候选、不默认套用」：命中做法卡先只报卡名、范围和推荐理由，问用户要不要用；用户点头或已明确指定片种 / 打法才读卡参考；经验卡的底线与判据照旧照用。规范、模板、《AI剪辑》主手册与经验手册、流媒体手册的口径同步改，卡体内容没重写。③ 看板恢复旧版排版：撤掉 v0.28.53 的「案头索引」版式，回到之前的旧版布局；v0.28.53 的其它内容（手册统一架构、README 定位、常驻指令 v11、脱敏面板图）不变。④ 检索修两处：「做落地页」不再被规划别名组抢去《工作计划》；「网页设计稿 / UI设计稿」归《视觉设计》，不再被生图别名组抢去《AI生成》（「画个冰箱贴的设计稿」仍归《AI生成》）。自检：finish 0 / check 正常 / smoke 207 / retrieval 63 / catalog 22。"
+}
