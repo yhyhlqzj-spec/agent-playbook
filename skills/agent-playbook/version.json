@@ -1,0 +1,6 @@
+{
+  "name": "agent-playbook",
+  "version": "0.28.52",
+  "updated": "2026-12-22",
+  "notes": "v0.28.52（v0.28.51 之后）：① 第一次命中提议常驻指令：README 与使用说明补上「让 AI 以后更常想起它（可选）」——第一次命中 agent-playbook 时，只读检测全局指令配置：已有常驻指令就安静，没有就问你要不要加一段「常驻指令」；同意才写（已有文件先备份、可回退；不想要时把带标记的那段整段删掉即可；拒绝一次以后不再问）。加上以后，每次要做多步任务或要交东西（文案、口播、调研结论、方案、成片、拆解、改手册）前会先被提醒查手册。② 全新 Claude Code 也能提议新建：三处默认落点（Claude Code 的 ~/.claude/CLAUDE.md、Codex 的 ~/.codex/AGENTS.md、magpie 的 Instructions 源文件）都不存在、但本机在用 Claude Code 时，不再静默跳过，改为提议新建 ~/.claude/CLAUDE.md、只写常驻指令这一段（同意才新建；不想要时整个文件删掉即可；宿主都不在才保持静默）。③ 安装命令改全局装：README 主命令改为 npx skills add yhyhlqzj-spec/agent-playbook -g，并写明不加 -g 只装当前目录、只有那个项目能用；文档写明自动检测只看 Claude Code、Codex、magpie 三处，OpenCode、Gemini 等其它助手可用 --file 指定全局规则文件或手动贴一段。④ 拒绝记状态：trigger-check.mjs 新增 --refuse <全局指令文件>，把拒绝写进数据目录的「触发配置状态.md」（数据目录不存在会自动建、重复执行不会写重复行）；拒绝后检测和检索不再提议，SKILL.md 附录改成调用这个命令，不再靠手写状态文件。⑤ 文档对账与《工作计划》小借：文档补齐 --weapons 与武器库闸 hook 的说明，脚本清单与测试项数对齐到现状；《工作计划》「待确认的问题」补一行——有就整批编号、每题带一个推荐答案、只问要用户拍板的决策、答案依赖未决问题的留到下一轮。自检：finish 0 / check 正常 / smoke 205 / retrieval 51 / catalog 22。"
+}
