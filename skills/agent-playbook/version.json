@@ -1,0 +1,6 @@
+{
+  "name": "agent-playbook",
+  "version": "0.30.0",
+  "updated": "2026-12-23",
+  "notes": "v0.30.0（v0.29.0 之后）：① 新增共享手册《Chrome浏览器操控》（chrome-browser）——用 Playwright CLI + Playwright Extension 连日常已登录的 Chrome，沿用现有窗口、登录状态和标签页，不另起自动化浏览器；武器库含 P01 首次连接与授权 / P02 日常操作 / P03 保持连接与收尾 / P04 自动重连（未配置），按官方 CLI / Extension / MCP README 核对过；CLI 优先、MCP（--extension）仅作备选。② 《AI剪辑》武器库修了 3 处删改残留的语病。自检：finish 0 / check 正常 / smoke 208 / retrieval 63 / catalog 22 / real-tasks 100%。"
+}
