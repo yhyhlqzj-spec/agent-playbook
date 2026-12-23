@@ -1,0 +1,6 @@
+{
+  "name": "agent-playbook",
+  "version": "0.30.11",
+  "updated": "2026-12-24",
+  "notes": "v0.30.11（v0.30.10 之后，只整理文档、无行为改动）：手册格式权威合并成一份（references/手册规范.md 为唯一全文，docs/手册格式.md 只留指针）；README 武器库描述与看板截图更新；武器库模板和《收尾与回流》、library README 里过时的旧骨架说法改正；PR 模板与公开示例手册改成现行四步 SOP；_维护 笔记加入忽略。自检：finish 0 / check 正常 / smoke 227 / retrieval 63 / catalog 22 / 评测达标。"
+}
