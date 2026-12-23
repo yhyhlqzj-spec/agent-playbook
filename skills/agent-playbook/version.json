@@ -1,0 +1,6 @@
+{
+  "name": "agent-playbook",
+  "version": "0.30.7",
+  "updated": "2026-12-23",
+  "notes": "v0.30.7（v0.30.6 之后）：① 其余 10 本武器库全部换成新骨架「能力×工具矩阵 + 各工具配套 + 预设」（预设正文未动；《AI生成》保留「二、通用结构（必用）」→「三、预设」），主手册 ai-gen / writing / visual-design 旧节名同步；② 《AI剪辑》第 4 步删掉「画面文字 / 贴纸 / 事实以方案定稿为准，依据没核实先别上画面」——怕 AI 懒得问人直接删字、画面干巴，恢复成「按方案做；定版才交付」。自检：finish 0 / check 正常 / smoke 209 / retrieval 63 / catalog 22 / real-tasks Recall@3 100% · MRR 0.980。"
+}
