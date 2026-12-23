@@ -1,0 +1,6 @@
+{
+  "name": "agent-playbook",
+  "version": "0.30.4",
+  "updated": "2026-12-23",
+  "notes": "v0.30.4（v0.30.3 之后）：主手册不再点名相邻作业手册——10 本主手册里指向别的作业手册的《X》改为「阶段交接 → 按常驻指令 3) 重跑 list.mjs --weapons」（本手册武器库 / 预设指针保留）；docs/手册格式.md、references/手册规范.md、templates/MANUAL.template.md 同步「相邻手册不点名」规则。自检：finish 0 / check 正常 / smoke 209 / retrieval 63 / catalog 22 / real-tasks Recall@3 100% · MRR 0.980。"
+}

@@ -1,0 +1,40 @@
+{"id":"rh-01","category":"real_history","query":"写一个 60 秒信息流口播脚本，讲一款蜂蜜产品","expected":"writing","should_retrieve":true,"source":"历史任务·脱敏改写"}
+{"id":"rh-02","category":"real_history","query":"把这批素材剪成一条 15 秒信息流广告","expected":"ai-editing","should_retrieve":true,"source":"历史任务·脱敏改写"}
+{"id":"rh-03","category":"real_history","query":"把直播录屏粗剪一下，去掉废话和口误","expected":"ai-editing","should_retrieve":true,"source":"历史任务·脱敏改写"}
+{"id":"rh-04","category":"real_history","query":"给口播视频配上字幕","expected":"ai-editing","should_retrieve":true,"source":"历史任务·脱敏改写"}
+{"id":"rh-05","category":"real_history","query":"剪一条知识类科普动效视频，把一个知识点讲清楚","expected":"ai-editing","should_retrieve":true,"source":"历史任务·脱敏改写"}
+{"id":"rh-06","category":"real_history","query":"把长视频按镜头边界切成一段段单镜头","expected":"ai-editing","should_retrieve":true,"source":"历史任务·脱敏改写"}
+{"id":"rh-07","category":"real_history","query":"把切好的片段逐段检查有没有串帧","expected":"ai-editing","should_retrieve":true,"source":"历史任务·脱敏改写"}
+{"id":"rh-08","category":"real_history","query":"从这张参考图反推出能重新生成的提示词","expected":"prompt-splitting","should_retrieve":true,"source":"历史任务·脱敏改写"}
+{"id":"rh-09","category":"real_history","query":"写一组风格统一的产品图生图提示词","expected":"ai-gen","should_retrieve":true,"source":"历史任务·脱敏改写"}
+{"id":"rh-10","category":"real_history","query":"设计一个冰箱贴的图案","expected":"ai-gen","should_retrieve":true,"source":"历史任务·脱敏改写"}
+{"id":"rh-11","category":"real_history","query":"写个电商详情页文案","expected":"writing","should_retrieve":true,"source":"历史任务·脱敏改写"}
+{"id":"rh-12","category":"real_history","query":"这篇公众号稿子帮我润色一下","expected":"writing","should_retrieve":true,"source":"历史任务·脱敏改写"}
+{"id":"rh-13","category":"real_history","query":"把这条抖音链接的视频内容和文字稿抓下来","expected":"streaming-content-method","should_retrieve":true,"source":"历史任务·脱敏改写"}
+{"id":"rh-14","category":"real_history","query":"把这条短视频当对标拆解一下","expected":"streaming-content-method","should_retrieve":true,"source":"历史任务·脱敏改写"}
+{"id":"rh-15","category":"real_history","query":"帮我把这次的流程固化收尾一下","expected":"wrap-up","should_retrieve":true,"source":"历史任务·脱敏改写"}
+{"id":"rh-16","category":"real_history","query":"帮我把这个项目怎么做规划一下","expected":"work-plan","should_retrieve":true,"source":"历史任务·脱敏改写"}
+{"id":"rh-17","category":"real_history","query":"帮我上网查一下最新的退税政策","expected":"research-manual","should_retrieve":true,"source":"历史任务·脱敏改写"}
+{"id":"rh-18","category":"real_history","query":"你觉得这两个方案哪个更好","expected":"research-manual","should_retrieve":true,"source":"历史任务·脱敏改写"}
+{"id":"rh-19","category":"real_history","query":"今天天气怎么样","expected":null,"should_retrieve":false,"source":"历史任务·脱敏改写（日常问答）"}
+{"id":"rh-20","category":"real_history","query":"给我讲个笑话","expected":null,"should_retrieve":false,"source":"历史任务·脱敏改写（日常问答）"}
+{"id":"miss-01","category":"missed_retrieval","query":"太白山在哪个省","expected":"research-manual","should_retrieve":true,"source":"历史漏检索·脱敏（纯问句型）"}
+{"id":"miss-02","category":"missed_retrieval","query":"太白山香菇为什么出名","expected":"research-manual","should_retrieve":true,"source":"历史漏检索·脱敏（纯问句型）"}
+{"id":"miss-03","category":"missed_retrieval","query":"香菇怎么挑","expected":"research-manual","should_retrieve":true,"source":"历史漏检索·脱敏（纯问句型）"}
+{"id":"miss-04","category":"missed_retrieval","query":"长素材想切成一个个单镜头","expected":"ai-editing","should_retrieve":true,"source":"历史漏检索·脱敏（边界没写明）"}
+{"id":"miss-05","category":"missed_retrieval","query":"把这条视频的文案扒下来","expected":"streaming-content-method","should_retrieve":true,"source":"历史漏检索·脱敏（说法没覆盖）"}
+{"id":"fail-01","category":"retrieval_failure","query":"对标拆解一下这条短视频","expected":"streaming-content-method","should_retrieve":true,"source":"历史误检·脱敏（被泛关键词顶掉）"}
+{"id":"fail-02","category":"retrieval_failure","query":"把这条长视频切成单镜头","expected":"ai-editing","should_retrieve":true,"source":"历史误检·脱敏（判到别的流程）"}
+{"id":"fail-03","category":"retrieval_failure","query":"反推一下这张图的 prompt","expected":"prompt-splitting","should_retrieve":true,"source":"历史误检·脱敏（手册改名）"}
+{"id":"fail-04","category":"retrieval_failure","query":"抖音视频的文字稿帮我提取一下","expected":"streaming-content-method","should_retrieve":true,"source":"历史误检·脱敏（旧入口已迁）"}
+{"id":"fail-05","category":"retrieval_failure","query":"帮我把视频里的口误剪掉，废话也去掉","expected":"ai-editing","should_retrieve":true,"source":"历史误检·脱敏（口语说法）"}
+{"id":"edge-01","category":"boundary","query":"手里有一批素材，想发一条短视频到抖音","expected":"ai-editing","should_retrieve":true,"source":"人工边界·隐含意图"}
+{"id":"edge-02","category":"boundary","query":"我想写一段能直接念出来的口播词","expected":"writing","should_retrieve":true,"source":"人工边界·隐含意图"}
+{"id":"edge-03","category":"boundary","query":"别人说的一个事我不太信，想弄明白真假","expected":"research-manual","should_retrieve":true,"source":"人工边界·隐含意图"}
+{"id":"edge-04","category":"boundary","query":"这摊活有点大不知道从哪下手，先理个思路","expected":"work-plan","should_retrieve":true,"source":"人工边界·隐含意图"}
+{"id":"edge-05","category":"boundary","query":"活儿干完了，想把经验留下来下次还能用","expected":"wrap-up","should_retrieve":true,"source":"人工边界·隐含意图"}
+{"id":"edge-06","category":"boundary","query":"帮我订一张明天去北京的机票","expected":null,"should_retrieve":false,"source":"人工边界·无对口手册"}
+{"id":"edge-07","category":"boundary","query":"红烧肉要炖多久才软烂","expected":null,"should_retrieve":false,"source":"人工边界·无对口手册"}
+{"id":"edge-08","category":"boundary","query":"猫咪拉肚子怎么办","expected":null,"should_retrieve":false,"source":"人工边界·无对口手册"}
+{"id":"edge-09","category":"boundary","query":"帮我算一下 23 乘以 47 等于多少","expected":null,"should_retrieve":false,"source":"人工边界·简单计算"}
+{"id":"edge-10","category":"boundary","query":"把这段 Python 代码改成异步写法","expected":null,"should_retrieve":false,"source":"人工边界·无对口手册"}
