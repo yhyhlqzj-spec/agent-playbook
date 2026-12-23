@@ -1,0 +1,6 @@
+{
+  "name": "agent-playbook",
+  "version": "0.30.10",
+  "updated": "2026-12-24",
+  "notes": "v0.30.10（v0.30.9 之后）：武器库闸 hook 加 Stop 回执门——本轮开工候选块带强候选、动过手、最后回复没写回执（用了什么 / 影响哪个决定 / 无对口 / 配套 SKILL / 升级配件）就拦一次让补一行；hook-manager 两个事件同装同删、旧版单事件报漂移可原地补齐；仍 opt-in、可 --uninstall / AP_NO_STOP_GATE=1 关。手册内容无改动。"
+}
