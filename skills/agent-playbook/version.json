@@ -1,0 +1,6 @@
+{
+  "name": "agent-playbook",
+  "version": "0.30.1",
+  "updated": "2026-12-23",
+  "notes": "v0.30.1（v0.30.0 之后）：① README 同步共享手册表（去掉已删的《视频切分》、补《Chrome浏览器操控》）与武器库说明；② retrieval 回归补上 chrome-browser 目录断言；③ 去掉 tools/install.mjs 开头的 UTF-8 BOM；④ 刷新离线检索评测基线（共享库 11 本后）：Recall@3 88.6%、MRR 0.849、Top1 77.3%、词法强命中率 22.2%，三项未达阈值（报告里已如实标注；合成放大语料与快照路径仍 100%）。自检：finish 0 / check 正常 / smoke 208 / retrieval 63 / catalog 22 / real-tasks 100%。"
+}
