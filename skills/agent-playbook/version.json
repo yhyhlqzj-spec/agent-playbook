@@ -1,0 +1,6 @@
+{
+  "name": "agent-playbook",
+  "version": "0.30.12",
+  "updated": "2026-12-24",
+  "notes": "v0.30.12（v0.30.11 之后，只整理文档、无行为改动）：删除共享手册《Chrome浏览器操控》（改用 Orca 内置浏览器，共享手册减为 10 本）；README 预览图 docs/panel.png 按脱敏重截（共享 10 本、无私有、去本地路径 footer）。自检：finish 0 / check 正常 / smoke 227 / retrieval 63 / catalog 22 / 评测达标（Recall@3 100%·MRR 0.980·Top1 97%·误触发 0%）；routing 命中类断言依赖本机已装 skill，本机 7/12（缺 lark-base、convert-pdf-to-md 等，以 CI 为准）。"
+}
