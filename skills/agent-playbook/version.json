@@ -1,0 +1,6 @@
+{
+  "name": "agent-playbook",
+  "version": "0.30.13",
+  "updated": "2026-12-24",
+  "notes": "v0.30.13（公开仓补齐审查修复；无共享手册变更）：修复 Stop 回执正则（只写「配套 SKILL」不再被拦）并补独立用例；修复看板里私有与共享同名主手册共用 id 导致一起展开的问题；--weapons 配额口径统一为「手册常规 ≤3、已装 skill 硬上限 2、不足时手册回填」；test/routing.mjs 改为自包含夹具（临时 HOME + 5 个最小 skill），本机与 CI 跑同一套 13 项断言；文档补充武器库闸 hook 固定从技能目录检索、不合并项目 manuals/ 的边界。自检：finish 0 / check 正常 / smoke 229 / retrieval 63 / catalog 22 / real-tasks 达标 / routing 13 项。"
+}
