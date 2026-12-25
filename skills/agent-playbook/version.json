@@ -1,0 +1,6 @@
+{
+  "name": "agent-playbook",
+  "version": "0.30.16",
+  "updated": "2026-12-25",
+  "notes": "v0.30.16（v0.30.15 之后）：《AI剪辑》武器库「其它（不进矩阵，按需取）」加入 OpenMotion 备选——Agent 驱动的全栈视频工作室（参考视频 / 链接→Motion.md 拆解并可复刻成可编辑工程、模板改编、原创动效片导演、Studio 改时间线 / 字幕 / 素材并导出 MP4、Model Gateway + BYOK；核心工作流 skill / 接入形态 / 文档 / 待验证）；标 △ 换线先问 + ⚠️ 未验证，先不进矩阵，测完再定是否升列。自检：finish 0 / check 正常 / smoke 231 / retrieval 63 / catalog 22 / routing 13 项 / real-tasks 达标。"
+}
