@@ -1,0 +1,48 @@
+# 《AI剪辑》流水线清单 · 模板（照这份写新流水线：复制另存 pipelines/<id>.yaml 再改）
+# 一条 YAML = 一个片种 / 需求；字段可按项目增，本模板是底线。
+# 清单只是参考流程：可按当次项目增删 / 合并 / 调序，跳过的阶段在汇报里说一句。
+
+id: <英文短 id>            # 与文件名一致
+title: <中文名>
+status: candidate          # default（默认参考流程，没点名片的先走它）| candidate（片种候选：先说一声，用户点头再照它走）
+summary: <一句话：这是什么片、给谁看>
+when: <什么时候走这条线>
+not_for: <不适用 → 去哪条线 / 哪类手册>
+openmontage: <对口 OpenMontage 流水线 id>   # 照它的 pipeline_defs 清单里的名字写；没有对口写 null（参考分析可借）
+
+# 阶段：按顺序排；id 用统一阶段名，chapter 指到 stages/ 里的副手册章
+stages:
+  - id: research          # 阶段 id（统一用：research / proposal / script / scene_plan / assets / edit / compose / deliver）
+    name: 调研             # 给人看的阶段名
+    chapter: stages/01-research.md   # 这一阶段的副手册章（开头前置表：吃上一步产物 / 读哪个风格包 / 用哪个附加 skill）
+    produces: research_brief         # 这一阶段交的产物（对应 artifacts 里的键）
+    weapons: [openmontage]           # 可用武器：照武器库 ai-editing-exp 的合同卡名写
+    skills: []                       # 附加 skill（list.mjs --weapons 查得到的；没有就空）
+    stop: confirm                    # 停点：confirm 停下给用户拍板 | report 做完说一声就过 | none 不用停
+    budget: 0                        # 这一阶段允许的花费（元）；0 = 零密钥默认路线
+    note: <这一阶段的要点一句>
+
+# 产物：阶段交什么、用哪个格式模板（键 = produces 写的名字）
+artifacts:
+  research_brief: formats/research_brief.md
+
+# 停点：哪些阶段必须停下等用户确认（= stages 里 stop: confirm 的 id）
+stops: [research]
+
+# 预算：默认与要问用户的门槛
+budget:
+  default: 0        # 整条线默认花费（元）；零密钥默认路线 = 0
+  ask_over: 0       # 超过这个数就停下来问用户（元）
+  note: 要花钱（付费 API / 生成额度 / 买素材）先问用户，同意再花；遇到要 API key / 登录 / 付费的节点不绕过、不默默降级，停下说清区别（见 references/现场找工具.md「遇门槛」）
+
+# 扩展位：这条线在哪些地方可以按项目扩展 / 替换
+extensions:
+  stages: 可增删 / 合并 / 调序；新阶段照本模板补一条 stage，并在 stages/ 里配章
+  styles: styles/            # 风格包目录（模板 styles/_template.md）
+  weapons: ai-editing-exp    # 武器库合同卡（可加 / 可换，按当次任务说明理由）
+  skills: list.mjs --weapons # 附加 skill 现场查
+  new_pipeline: 复制本模板另存 pipelines/<id>.yaml
+
+# 可选：迁移来的口径 / 参考来源
+notes:
+  - <补充口径一句>

@@ -1,0 +1,68 @@
+id: reference-teardown
+title: 参考片体检（拉片 / 拆解）
+status: candidate
+summary: 给一条片子做体检 / 拉片拆解（参考片、要对标或复刻的成片）——不是「一键拆解表」，是三层分工 + 人工复核。
+when: 参考片 / 要对标或复刻的成片的拉片拆解。
+not_for: 直接出成片 → explainer 等；只是「把短视频文案扒下来」→ 流媒体商业内容方法。
+openmontage: null
+
+stages:
+  - id: research
+    name: 调研（量测层）
+    chapter: stages/01-research.md
+    produces: research_brief
+    weapons: [openmontage, ffmpeg, whisper]
+    skills: []
+    stop: confirm
+    budget: 0
+    note: 量测层（切点 / 时长 / 字幕文字 + 时间轴 / 音效时点 / 色值 / bbox / 关键帧 / 节拍节奏）→ 机器量 + 人复核切点。
+  - id: scene_plan
+    name: 分镜（语义层 + 重建层）
+    chapter: stages/04-scene-plan.md
+    produces: scene_plan
+    weapons: [openmontage, popost]
+    skills: [video-director]
+    stop: confirm
+    budget: 0
+    note: 语义层（景别 / 机位 / 运镜意图 / 钩子 / 叙事作用 / 打光）→ VLM 或人拉片（就算接了 VLM，景别 / 机位 / 运镜也只是辅助、还得人复核）；重建层（镜头表 + 关键帧 + 时间线 → 分镜 / 工程 / 成片）→ 人 / 强代码模型；时间码 / 时长 / 色值 / bbox 可直接转成工程参数，语义字段不能自动变代码；人工复核点见 notes。
+  - id: deliver
+    name: 交付
+    chapter: stages/08-deliver.md
+    produces: publish_log
+    weapons: [openmontage]
+    skills: []
+    stop: confirm
+    budget: 0
+    note: 交付 = 逐镜镜头表 + 关键帧 + 时间线（喂分镜 / 工程 / 成片）；可见证据与解读分开。
+
+artifacts:
+  research_brief: formats/research_brief.md
+  scene_plan: formats/scene_plan.md
+  publish_log: formats/publish_log.md
+
+stops: [research, scene_plan, deliver]
+
+budget:
+  default: 0
+  ask_over: 0
+  note: 默认 0 元；要花钱（云端解析 / VLM 额度）先问用户
+
+extensions:
+  stages: 可增删 / 合并 / 调序；只有量测 → 语义 → 重建三层，不走制作阶段
+  styles: 拆解时不套风格包；拆出来的风格另写进 styles/ 或提案
+  weapons: ai-editing-exp
+  skills: list.mjs --weapons 现场查
+  new_pipeline: 复制 pipelines/_template.yaml 另存 pipelines/<id>.yaml
+
+notes:
+  - 迁移自旧预设 P07（三层分工 + 人工复核点）。
+  - 适用：参考片 / 要对标或复刻的成片的拉片拆解。
+  - 三层分工：量测层（切点 / 时长 / 字幕文字 + 时间轴 / 音效时点 / 色值 / bbox / 关键帧 / 节拍节奏）→ 机器量 + 人复核切点；语义层（景别 / 机位 / 运镜意图 / 钩子 / 叙事作用 / 打光）→ VLM 或人拉片——就算接了 VLM，景别 / 机位 / 运镜也只是辅助、还得人复核；重建层（镜头表 + 关键帧 + 时间线 → 分镜 / 工程 / 成片）→ 人 / 强代码模型；时间码 / 时长 / 色值 / bbox 可直接转成工程参数，语义字段不能自动变代码。
+  - 人工复核点 ①：自动分割只是「索引」不是最终结果，低置信度标「待人工确认」、不强行自动切。
+  - 人工复核点 ②：每镜查开头 / 中间 / 结尾。
+  - 人工复核点 ③：区分「直接观察」与「推测」，不捏造未经测量的数字。
+  - 人工复核点 ④：声音要回放听，不能从静帧推断。
+  - 人工复核点 ⑤：切点「三画面」核对（切点前一帧、后两帧：不同 → 相同 → 相同 才是真切点）。
+  - 人工复核点 ⑥：没看过画面就不答「实拍还是 AI」；VLM 判的景别 / 运镜 / 制作方式要抽核（它会有把握地错）；可见证据与解读分开。
+  - 人工复核点 ⑦：重建后逐帧 diff 原片（漏切 / 多切 / 时长 / 声音偏移）。
+  - OpenMontage 没有专门的对口流水线（参考分析可借它的分析工具 / 元技能）；Popost 的量测 / 重建与这里重叠，但替代不了人工复核。

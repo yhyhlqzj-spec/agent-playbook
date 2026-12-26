@@ -1,0 +1,113 @@
+id: explainer
+title: 知识讲解 · 默认参考标准流程
+status: default
+summary: 讲清一个知识点 / 原理 / 现象 / 结论，观众是外行；口播为时间基准，先内容后画面。
+when: 用户要做视频但没点名片种；或知识讲解、知识类科普、原理讲解、动画解说。
+not_for: 投流卖货 → feed-ad；纯口播 / 采访长剪 → talking-head / interview-long；只切段 / 只加字幕这类单项活 → 直接按武器库矩阵对应行挑工具。
+openmontage: animated-explainer
+
+stages:
+  - id: research
+    name: 调研（需求简报）
+    chapter: stages/01-research.md
+    produces: research_brief
+    weapons: [openmontage]
+    skills: []
+    stop: confirm
+    budget: 0
+    note: 需求全貌（给谁看 / 达成什么效果 / 素材与缺口 / 规格）；素材形态三选一（原素材叠加动效 / 纯动效 / 混合）；素材分型；立「一句结论」+ 观众原有误解或疑问。
+  - id: proposal
+    name: 提案（多版风格帧）
+    chapter: stages/02-proposal.md
+    produces: proposal_packet
+    weapons: [openmontage, openfilm, video-shotcraft]
+    skills: [motion-designer, video-director]
+    stop: confirm
+    budget: 0
+    note: 概念方向 + 多版风格帧（建议 2–3 版，直接用现有素材快速出图，不先盘点缺口）+ 推荐与理由 + 路径与备选 + 成本与门槛（要 key / 登录 / 付费写清区别）+ 音乐方案 + 分阶段计划 + 待拍板；风格包从 styles/ 选；风格帧里带字幕样式与 AI 标识样式（底部居中胶囊，按 90-taste 固定口径）。
+  - id: script
+    name: 脚本（文案与配音）
+    chapter: stages/03-script.md
+    produces: script
+    weapons: [openmontage, moss, tts]
+    skills: []
+    stop: confirm
+    budget: 0
+    note: 先按内容想该表达什么，再看素材能承载什么；切节拍三栏表「说什么｜什么证明｜怎么画」；不锁时长与版本；配音方式（用户 / AI）写明；AI 配音不默认用谁——候选（MOSS / 豆包 / 即梦 / Fish Audio / 本地 Piper 等）摆给用户挑，选定再走（见 stages/03-script.md 配音挑选停点）。
+  - id: scene_plan
+    name: 分镜
+    chapter: stages/04-scene-plan.md
+    produces: scene_plan
+    weapons: [openmontage, video-shotcraft]
+    skills: [video-director, motion-designer]
+    stop: confirm
+    budget: 0
+    note: 分镜表最低三列「口播文案 / 展示内容 / 要表现的点」，不写时长时间码，可按项目加列；逐镜标素材来源；写清接法与转场；对照配方表配展示方式、相机动作、音效。
+  - id: assets
+    name: 素材
+    chapter: stages/05-assets.md
+    produces: asset_manifest
+    weapons: [openmontage, assets]
+    skills: [remotion-elements]
+    stop: confirm
+    budget: 0
+    note: 先实拍 / 现有素材，补不上再录屏 / 图表 / 动效，最后 AI 生成（显式 + 隐式标识，不当实证）；素材清单与缺口；字体图标音效核授权。
+  - id: edit
+    name: 剪辑与分段制作
+    chapter: stages/06-edit.md
+    produces: edit_decisions
+    weapons: [openmontage, remotion]
+    skills: [remotion-best-practices]
+    stop: report
+    budget: 0
+    note: 按确认的分镜逐段做；动态分镜（animatic）可并入这一步；按分镜实现真实转场；录屏 / 口播出镜画中画 / 生成段按口径做；渲染即验。
+  - id: compose
+    name: 合成（声音与导出）
+    chapter: stages/07-compose.md
+    produces: render_report
+    weapons: [openmontage, moss, tts, whisper, ffmpeg]
+    skills: []
+    stop: none
+    budget: 0
+    note: 先把声音点表单独交用户确认，再配声 / 合成；配音照脚本阶段选定的来、这里不重问（到这一步才选 / 要换照 stages/03-script.md 配音挑选停点）；TTS 先出纯人声试听；响度只在规格写了目标或用户要求时做；按当次规格渲染导出，渲染后做技术自检。
+  - id: deliver
+    name: 交付
+    chapter: stages/08-deliver.md
+    produces: publish_log
+    weapons: [openmontage, ffmpeg]
+    skills: []
+    stop: confirm
+    budget: 0
+    note: 成品 + 路径 / 链接；交付说明分两层（结果 + 已知未决项）；AI 标识两处到位；交付抽帧（首帧 + 全显中段一帧 + 片尾定格段内一帧，不取末帧）。
+
+artifacts:
+  research_brief: formats/research_brief.md
+  proposal_packet: formats/proposal_packet.md
+  script: formats/script.md
+  scene_plan: formats/scene_plan.md
+  asset_manifest: formats/asset_manifest.md
+  edit_decisions: formats/edit_decisions.md
+  render_report: formats/render_report.md
+  publish_log: formats/publish_log.md
+
+stops: [research, proposal, script, scene_plan, assets, deliver]
+
+budget:
+  default: 0
+  ask_over: 0
+  note: 默认 0 元（零密钥路线）；要花钱（付费 API / 生成额度 / 买素材）先问用户，同意再花；遇到要 API key / 登录 / 付费的节点不绕过、不默默降级，停下说清区别（见 references/现场找工具.md「遇门槛」）
+
+extensions:
+  stages: 可增删 / 合并 / 调序；新阶段照 pipelines/_template.yaml 补一条 stage，并在 stages/ 里配章
+  styles: styles/
+  weapons: ai-editing-exp
+  skills: list.mjs --weapons 现场查
+  new_pipeline: 复制 pipelines/_template.yaml 另存 pipelines/<id>.yaml
+
+notes:
+  - 8 阶段对应 OpenMontage animated-explainer 的 research → proposal → script → scene_plan → assets → edit → compose → publish（我们的 deliver = 它的 publish）。
+  - 本表阶段顺序是知识类的一种参考排法（先内容后风格）；可按当次项目增删、合并或调序。
+  - 已有实拍口播的活：原声作时间基准、用转写取词级时间戳，未经用户要求不重写文案、不另做 AI 配音（跳过配音步）。
+  - AI 配音不默认用谁：声音阶段按 stages/03-script.md 配音挑选停点把候选（MOSS / 豆包 / 即梦 / Fish Audio / 本地 Piper 等）摆给用户挑，选定再走；工具门槛（API key / 登录 / 付费）停下问用户（见 references/现场找工具.md「遇门槛」）。
+  - 确认节奏：每阶段停下汇报、等用户拍板（用户原话「你定 / 一口气做完」才可合并，须原话留痕）。
+  - 迁移自旧预设 P05（知识讲解 / 知识类科普制作）与 P08（风格帧驱动成片，并入本默认流程）；配方表见 stages/04-scene-plan.md，制作口径见 stages/06-edit.md，口味规矩见 stages/90-taste.md。

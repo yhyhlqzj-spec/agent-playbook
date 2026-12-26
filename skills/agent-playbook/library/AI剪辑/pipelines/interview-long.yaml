@@ -1,0 +1,88 @@
+id: interview-long
+title: 实拍采访 / 单机位口播长剪
+status: candidate
+summary: 主体是说话人，把动效全拿掉片子还站得住（单机位 / 采访 / 长口播，逐句 EDL + 字幕包装）。
+when: 单机位 / 采访 / 长口播，需要逐句 EDL 逐句修。
+not_for: 单人口播短片 → talking-head；直播录屏粗剪 → live-clip。
+openmontage: clip-factory
+
+stages:
+  - id: research
+    name: 调研（只读盘点出方案）
+    chapter: stages/01-research.md
+    produces: research_brief
+    weapons: [openmontage, openfilm, ffmpeg, whisper]
+    skills: []
+    stop: confirm
+    budget: 0
+    note: 先只读盘点出方案（O05 逐句 EDL + O06–O08 判据 + 包装方案 + 待定项带推荐）给用户拍板；O04 路线四选一，策划阶段定一条写进阶段报告；O05 逐句 EDL 先出表——源文件｜起止｜保留 / 删除｜理由；删采访者提问、口吃、假起音、重复；句间停顿压缩；句尾轻读留余量（切点不把句尾轻读削掉，切片逐句回听）。
+  - id: scene_plan
+    name: 分镜（画面与字幕方案）
+    chapter: stages/04-scene-plan.md
+    produces: scene_plan
+    weapons: [openmontage]
+    skills: []
+    stop: confirm
+    budget: 0
+    note: O06 单机位画面——原视频是主素材之一（全屏原视频、切分原视频段都可用，不是整片只有字卡 / 动效 / 静帧头像；整片 0 秒原视频须是有意决定并经用户确认）；无 B-roll 时句界跳切 + 小幅逐句推近 + 字卡 / 信息卡划段（字卡是包装层，不能顶掉原视频主体）；人像窗 / 脸部蒙版里是动的原视频（逐帧裁切）、不是静态选帧；不硬插无关空镜；不默认硬切——用字卡 / 景别跳 / 气口做软过渡；O07 字幕与重对轴（字幕拆单行短块，关键词可高亮；剪后音轨重新出时间戳）；O08 声音（BGM / SFX 全片铺开、宁缺毋滥；真人原声 / 配音按原样用、默认不做音量 / 混音）；O09 待定字（听不清 / 两套 ASR 不一致 / 拿不准的，列给用户拍板，不猜）。
+  - id: edit
+    name: 剪辑（按路线做）
+    chapter: stages/06-edit.md
+    produces: edit_decisions
+    weapons: [openmontage, openfilm, ffmpeg]
+    skills: []
+    stop: report
+    budget: 0
+    note: 按 O04 选定的路线做；工作区写一次性脚本不用等批准，路线在阶段报告里说明；一般一条线做到底、不两边各做一半；每步停下给用户拍板；字幕样式按所选路线做（OpenMontage 走它的字幕阶段；ffmpeg-skill / 手写脚本才走 caption.py 预设）。
+  - id: compose
+    name: 合成（声音与导出）
+    chapter: stages/07-compose.md
+    produces: render_report
+    weapons: [openmontage, ffmpeg]
+    skills: []
+    stop: none
+    budget: 0
+    note: 声音按 O08；响度只在用户要求或规格写了目标时做，按当次规格。
+  - id: deliver
+    name: 交付
+    chapter: stages/08-deliver.md
+    produces: publish_log
+    weapons: [openmontage, ffmpeg]
+    skills: []
+    stop: confirm
+    budget: 0
+    note: 成品 + 路径 / 链接；交付说明两层。
+
+artifacts:
+  research_brief: formats/research_brief.md
+  scene_plan: formats/scene_plan.md
+  edit_decisions: formats/edit_decisions.md
+  render_report: formats/render_report.md
+  publish_log: formats/publish_log.md
+
+stops: [research, scene_plan, deliver]
+
+budget:
+  default: 0
+  ask_over: 0
+  note: 默认 0 元；要花钱先问用户
+
+extensions:
+  stages: 可增删 / 合并 / 调序；没有 proposal / script / assets 阶段（长剪重逐句修）
+  styles: styles/minimalist-diagram.md（字卡 / 信息卡）或按当次风格
+  weapons: ai-editing-exp
+  skills: list.mjs --weapons 现场查
+  new_pipeline: 复制 pipelines/_template.yaml 另存 pipelines/<id>.yaml
+
+notes:
+  - 迁移自旧预设 P04（O04–O09）。
+  - 适用：单机位 / 采访 / 长口播，需要逐句 EDL 逐句修。
+  - O04 路线四选一（策划阶段定一条，写进阶段报告）：① OpenMontage（核心主线：整线按它的流水线 + 阶段导演 skill 走，审批门照它的流程；对口流水线按当次片型在它的清单里挑）；② OpenFilm（时间线总装 / 字幕 / 声音 / 终版走它）；③ ffmpeg-skill（现成工具，一条链：切段 → 去气口 → 压字幕〔转写另装本地语音引擎、不是默认开〕→ 导出 → check；整片响度默认不做——用户要求或规格写了响度目标才做）；④ 手写 ffmpeg 切段 + 逐帧合成（脚本合成画面 / 字幕 / 包装）。一般一条线做到底，不两边各做一半；选好写进阶段报告。
+  - 怎么选（默认先看 OpenMontage；按当次任务也可挑其它三条，在阶段报告里说明理由）：要整线交出去、按流水线走完 → OpenMontage（默认）；要反复改字幕、要快、要精细控字幕样式与音轨 → 手写脚本；要一条链省心、一次成片 → ffmpeg-skill；要时间线总装 / 真人窗 / 现成包装 → OpenFilm。
+  - 字幕样式与入场动效是单独一层——走哪条线就在哪条线里做，不绑死某条路线：OpenMontage 用它的字幕阶段（逐词字幕 / 烧录）；OpenFilm 用它的字幕轨；ffmpeg-skill 用 caption.py 的预设从 SRT 生成（--animate / --karaoke 等，参数看它自己文档）；手写脚本可用 caption.py --write-ass 生成 ASS 再烧，或在合成层自己做；Remotion 知识类用 remotion-captions 在代码里做、借预设思路、不拿 caption.py 烧。手写 ASS 传 --ass 是按 ASS 内容原样烧录、不会自动套上 caption.py 的动效预设（静态 ASS 就没有动效；ASS 自己写了动画标签才动）——只在有明确理由时手写，并在交付里写为什么没走预设。
+  - 预设是起点、不是整套照搬：字体、字号、位置、高亮色按本片 tokens / 安全边距调；字幕样式与入场动效按当次风格定；分层只在确有收益时拆。
+  - ffmpeg-skill 的偏向 / 代价：整片多次重编码、慢（改一条字幕要重烧字幕 + 重新导出）；转写需显式开（本地引擎另装）、同音错字偏多；默认字幕是黄字 karaoke + 粗描边（换自家样式要调参数）；preset 有时长上限、超了会裁片（按工具文档选 preset）；导出后响度有漂移（用户要求做响度时按当次规格核）。
+  - 手写脚本要自己写切段 / 合成各步（响度默认不做，用户要求才做）；写一次性脚本不用等批准（见全局 references/现场找工具.md 的「装工具、更新与改环境的边界」）。
+  - 适配规则：路线从四条里挑（O04），在阶段报告里说明理由；一般一条线做到底、不两边各做一半（确实要混用，就把时间轴 / 字幕 / 音轨的衔接自己接好）。
+  - OpenMontage 参考：clip-factory（长素材切条）或 hybrid（素材 + 叠加混合）。
+  - 不适用：单人口播短片 → talking-head；直播录屏粗剪 → live-clip。

@@ -1,0 +1,79 @@
+id: montage
+title: 混剪卡点
+status: candidate
+summary: 按曲目节拍剪素材、字幕只落重点的混剪卡点片。
+when: 按曲目节拍剪的素材混剪 / 卡点片。
+not_for: 信息流广告 → feed-ad；知识讲解 → explainer。
+openmontage: documentary-montage
+
+stages:
+  - id: research
+    name: 调研（定曲与落点）
+    chapter: stages/01-research.md
+    produces: research_brief
+    weapons: [openmontage]
+    skills: [motion-designer]
+    stop: confirm
+    budget: 0
+    note: 先定曲；M01 节拍落点——找强拍 / 小节强拍 → 切换优先落强拍，不是每拍都切，高潮处才加密；BPM 半倍 / 双倍歧义与帧网格误差按当次曲目回测。
+  - id: scene_plan
+    name: 分镜（镜头表与转场）
+    chapter: stages/04-scene-plan.md
+    produces: scene_plan
+    weapons: [openmontage]
+    skills: [video-director]
+    stop: confirm
+    budget: 0
+    note: M02 转场强度分级——默认用动效做成转场（同元素延续 / 形变 / 匹配剪辑 / 连续运镜 / 遮罩擦除 / 缩放过渡）→ 段落 / 情绪转折处做明显软过渡 → 花式转场只在高潮点；硬切只限同段内节奏点或用户明确要求并写明理由；转场不掩盖素材接不上或证据缺口；M03 少字幕落点——只在主题句 / 转折 / 结尾落字幕，与强拍对齐，跨多个短切镜不重复；全量字幕场景不用。
+  - id: edit
+    name: 剪辑
+    chapter: stages/06-edit.md
+    produces: edit_decisions
+    weapons: [openmontage, remotion]
+    skills: [remotion-best-practices]
+    stop: report
+    budget: 0
+    note: 按节拍剪、按 M02 做转场、按 M03 落字幕。
+  - id: compose
+    name: 合成（音乐与导出）
+    chapter: stages/07-compose.md
+    produces: render_report
+    weapons: [openmontage]
+    skills: []
+    stop: none
+    budget: 0
+    note: 音乐与画面合成，按当次规格导出。
+  - id: deliver
+    name: 交付
+    chapter: stages/08-deliver.md
+    produces: publish_log
+    weapons: [openmontage]
+    skills: []
+    stop: confirm
+    budget: 0
+    note: 成品 + 路径 / 链接。
+
+artifacts:
+  research_brief: formats/research_brief.md
+  scene_plan: formats/scene_plan.md
+  edit_decisions: formats/edit_decisions.md
+  render_report: formats/render_report.md
+  publish_log: formats/publish_log.md
+
+stops: [research, scene_plan, deliver]
+
+budget:
+  default: 0
+  ask_over: 0
+  note: 默认 0 元；要买曲目 / 授权先问用户
+
+extensions:
+  stages: 可增删 / 合并 / 调序
+  styles: styles/flat-motion-graphics.md 或按当次曲风
+  weapons: ai-editing-exp
+  skills: list.mjs --weapons 现场查
+  new_pipeline: 复制 pipelines/_template.yaml 另存 pipelines/<id>.yaml
+
+notes:
+  - 迁移自旧预设 P06（M01–M03）。
+  - 适用：按曲目节拍剪的素材混剪 / 卡点片。

@@ -1,0 +1,79 @@
+id: live-clip
+title: 直播录屏粗剪
+status: candidate
+summary: 直播录屏长素材里挑出语义完整的高光段落，粗剪成片。
+when: 直播录屏长素材粗剪（口播为主）。
+not_for: 单人口播短片 → talking-head；单机位 / 采访长剪 → interview-long；信息流 → feed-ad。
+openmontage: clip-factory
+
+stages:
+  - id: research
+    name: 调研（选段盘点）
+    chapter: stages/01-research.md
+    produces: research_brief
+    weapons: [openmontage, whisper]
+    skills: []
+    stop: confirm
+    budget: 0
+    note: L01 语义完整高光提取——按 问题 → 回答 → 结论 闭环圈单元、整体保留；去空挡口误前先判是否影响闭环；无可靠文字稿时只做候选片段整理，不做激进语义删减。
+  - id: scene_plan
+    name: 分镜（时间线规划）
+    chapter: stages/04-scene-plan.md
+    produces: scene_plan
+    weapons: [openmontage]
+    skills: []
+    stop: confirm
+    budget: 0
+    note: L02 无旁白时间线——原声事件为时间基准 → 画面切换对齐话题 / 动作边界 → 声画同步归档段落；L03 听不清处补字幕的决策——仅内部 / 受限投放用，保留原声 + 只在关键处补字幕并对齐发声；需无障碍达标（WCAG 1.2.2 / 1.2.4）或公开分发时须全量准确字幕 + 人工逐字校对。
+  - id: edit
+    name: 剪辑
+    chapter: stages/06-edit.md
+    produces: edit_decisions
+    weapons: [openmontage, ffmpeg]
+    skills: []
+    stop: report
+    budget: 0
+    note: 按选定段落粗剪；字幕按 L03 决策做；气口按 O02（分清空等与呼吸 / 转折，不把气口全剪成机器）。
+  - id: compose
+    name: 合成（声音与导出）
+    chapter: stages/07-compose.md
+    produces: render_report
+    weapons: [openmontage]
+    skills: []
+    stop: none
+    budget: 0
+    note: 按当次规格导出；声音默认原声照原样用。
+  - id: deliver
+    name: 交付
+    chapter: stages/08-deliver.md
+    produces: publish_log
+    weapons: [openmontage]
+    skills: []
+    stop: confirm
+    budget: 0
+    note: 逐条成片 + 路径；候选段落与取舍说明。
+
+artifacts:
+  research_brief: formats/research_brief.md
+  scene_plan: formats/scene_plan.md
+  edit_decisions: formats/edit_decisions.md
+  render_report: formats/render_report.md
+  publish_log: formats/publish_log.md
+
+stops: [research, scene_plan, deliver]
+
+budget:
+  default: 0
+  ask_over: 0
+  note: 默认 0 元；要花钱先问用户
+
+extensions:
+  stages: 可增删 / 合并 / 调序；没有 proposal / script / assets 阶段（粗剪为主，文案与素材在调研里定）
+  styles: styles/（常借 clean-professional 或 minimalist-diagram）
+  weapons: ai-editing-exp
+  skills: list.mjs --weapons 现场查
+  new_pipeline: 复制 pipelines/_template.yaml 另存 pipelines/<id>.yaml
+
+notes:
+  - 迁移自旧预设 P02（L01–L03）。
+  - 适用：直播录屏长素材粗剪（口播为主）。

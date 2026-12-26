@@ -1,0 +1,118 @@
+id: feed-ad
+title: 信息流广告短视频
+status: candidate
+summary: 投流信息流广告短片——钩子—卖点—转化结构，口播配中英两行字幕、产品角标与 AI 标识。
+when: 投流信息流广告短视频（钩子—卖点—转化；一条一卖点）。
+not_for: 纯知识讲解 → explainer；长口播 / 采访 → interview-long；只切段 / 只加字幕这类单项活 → 直接按武器库矩阵对应行挑工具。
+openmontage: hybrid
+
+stages:
+  - id: research
+    name: 需求简报
+    chapter: stages/01-research.md
+    produces: research_brief
+    weapons: [openmontage]
+    skills: []
+    stop: confirm
+    budget: 0
+    note: 对齐投放目标；一条一卖点；写清钩子—卖点—转化；合规清单（绝对化用语 / 虚假宣传 / 引证出处 / 广告标识 / 素材授权，按当次投放要求核）。
+  - id: proposal
+    name: 提案（多版风格帧）
+    chapter: stages/02-proposal.md
+    produces: proposal_packet
+    weapons: [openmontage, openfilm]
+    skills: [motion-designer]
+    stop: confirm
+    budget: 0
+    note: 读 styles/feed-ad.md（信息流字幕 · 包装风）；多版风格帧 + 推荐与理由；风格帧里带上字幕、产品角标与 AI 标识样式。
+  - id: script
+    name: 脚本（写作与配音）
+    chapter: stages/03-script.md
+    produces: script
+    weapons: [openmontage, moss, tts]
+    skills: []
+    stop: confirm
+    budget: 0
+    note: 写作按 A01 钩子—卖点—转化三段结构 + A02 信息密度分层；AI 配音不默认用谁——候选（MOSS / 豆包 / 即梦 / Fish Audio / 本地 Piper 等）摆给用户挑，选定再走；整篇一段 text 一次出；带 transcript 的优先，不带就另配转写（见 stages/03-script.md 配音挑选停点）；已有实拍口播的活原声作时间基准、转写取词级时间戳，未经用户要求不重写文案、不另做 AI 配音。
+  - id: scene_plan
+    name: 分镜与剪辑脚本
+    chapter: stages/04-scene-plan.md
+    produces: scene_plan
+    weapons: [openmontage]
+    skills: [video-director]
+    stop: confirm
+    budget: 0
+    note: 按配音写剪辑脚本；分镜表最低三列；A05 节奏与卡点——在句子和卖点节点上切，转折 / 卖点落地处给卡点，前紧后收，不是每拍都切。
+  - id: assets
+    name: 素材
+    chapter: stages/05-assets.md
+    produces: asset_manifest
+    weapons: [openmontage]
+    skills: []
+    stop: confirm
+    budget: 0
+    note: 产品素材 / 实拍 / 包装元素 / 音效清单；缺口列清楚。
+  - id: edit
+    name: 剪辑画面
+    chapter: stages/06-edit.md
+    produces: edit_decisions
+    weapons: [openmontage, remotion, openfilm]
+    skills: [remotion-captions]
+    stop: report
+    budget: 0
+    note: 定语速定气口（默认不改速；要快只在 clip speed 一次定，禁手写 atempo、禁对同条音轨叠两次变速；动过配音按实际时长重算字幕）；时间轴一份数据（配音带 transcript 优先，没有就转写出词级时间戳落一份 timeline，画面 / 字幕 / 混音都读它）；变速用非线性缓动；黑帧从剪辑点 / 转场 / 静帧 / 素材头尾 / 分层切换里清掉；字幕按 A04（见 styles/feed-ad.md）。
+  - id: compose
+    name: 包装与合成
+    chapter: stages/07-compose.md
+    produces: render_report
+    weapons: [openmontage, moss, tts, whisper, ffmpeg]
+    skills: []
+    stop: none
+    budget: 0
+    note: 包装只标三层（钩子标题 / 主卖点 / 转化动作），层级越重要动效越重、一屏一个包装重心；配音照脚本阶段选定的来、这里不重问（到这一步才选 / 要换照 stages/03-script.md 配音挑选停点）；音效按全片前 / 中 / 后逐段看，值得给声的才给、跟画面事件对位、不硬塞；按当次投放规格导出。
+  - id: deliver
+    name: 交付
+    chapter: stages/08-deliver.md
+    produces: publish_log
+    weapons: [openmontage, ffmpeg]
+    skills: []
+    stop: confirm
+    budget: 0
+    note: 中英两行字幕；产品角标（常驻小角标，一行点分隔产品信息、前带圆点，不压主体）；AI 标识（底部居中灰色胶囊底、白字，常驻全片，不放到角上、不并进产品角标行）；合规复核。
+
+artifacts:
+  research_brief: formats/research_brief.md
+  proposal_packet: formats/proposal_packet.md
+  script: formats/script.md
+  scene_plan: formats/scene_plan.md
+  asset_manifest: formats/asset_manifest.md
+  edit_decisions: formats/edit_decisions.md
+  render_report: formats/render_report.md
+  publish_log: formats/publish_log.md
+
+stops: [research, proposal, script, scene_plan, assets, deliver]
+
+budget:
+  default: 0
+  ask_over: 0
+  note: 默认 0 元；要花钱（付费 TTS / 生成额度）先问用户，同意再花；遇到要 API key / 登录 / 付费的节点不绕过、不默默降级，停下说清区别（见 references/现场找工具.md「遇门槛」）
+
+extensions:
+  stages: 可增删 / 合并 / 调序
+  styles: styles/feed-ad.md
+  weapons: ai-editing-exp
+  skills: list.mjs --weapons 现场查
+  new_pipeline: 复制 pipelines/_template.yaml 另存 pipelines/<id>.yaml
+
+notes:
+  - OpenMontage 没有专门的信息流流水线，可参考 hybrid（素材 + 叠加混合）；整条实拍信息流也可走 OpenFilm（补充武器）。
+  - 迁移自旧预设 P01（A01–A05）；字幕版式与包装细节见 styles/feed-ad.md 与 stages/06-edit.md。
+  - AI 配音不默认用谁：声音阶段按 stages/03-script.md 配音挑选停点把候选（MOSS / 豆包 / 即梦 / Fish Audio / 本地 Piper 等）摆给用户挑，选定再走；工具门槛（API key / 登录 / 付费）停下问用户（见 references/现场找工具.md「遇门槛」）。
+  - A01 钩子—卖点—转化三段结构：钩子（痛点 / 利益点）→ 卖点（主卖点 + 可见证据）→ 转化动作（明确、对齐投放目标）；短效果片一条一卖点；参数当钩子效果差；没有可见证据就换说法或换镜头。
+  - A02 信息密度分层：钩子只给一个利益 / 痛点 → 主体逐层给证据 / 功能 / 场景，一层一屏 → 尾部只留转化；各层用段落切换，不同屏并列。
+  - A03 包装与转化层级：包装只标三层——钩子标题 / 主卖点 / 转化动作；层级越重要动效越重、一屏一个包装重心；只标已能证明的卖点；安全区按当次平台模板核。
+  - A04 信息流字幕：两行一组——上行中文关键词短语（短、抓这句的钩），下行英文方括号；中文大字重、英文小一号，无底框；与口播发声对齐、按语义断句；字号与版式数值按当次规格与工具现算（细节见 styles/feed-ad.md）。
+  - A05 节奏与卡点：在句子和卖点节点上切；转折 / 卖点落地处给卡点（画面切换、动效顿点、快速推拉），前紧后收；不是每拍都切。
+  - 这类片应有的交付元素：中英两行字幕（每条都配英文）、产品角标、AI 标识（见 styles/feed-ad.md）。
+  - 合规 / 注意：绝对化用语 / 虚假宣传 / 引证出处 / 广告标识 / 素材授权，按当次投放要求核。
+  - 不适用：纯知识讲解 → explainer；长口播 / 采访 → interview-long；只切段 / 只加字幕这类单项活 → 直接按武器库矩阵对应行挑工具。

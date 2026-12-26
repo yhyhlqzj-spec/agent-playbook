@@ -1,0 +1,6 @@
+{
+  "name": "agent-playbook",
+  "version": "0.30.17",
+  "updated": "2026-12-26",
+  "notes": "v0.30.17（v0.30.16 之后）：《AI剪辑》结构升级——主手册改调度表，新增 pipelines / stages / styles / formats 层与武器库合同卡，OpenMontage 升为武器库核心主线（默认先看它，重叠工具标已被覆盖、其余标补充），补 MOSS 配音候选与工具门槛口径；全手册统一——10 本共享武器库 62 张合同卡（武器 id / 干什么 / 最佳用法 / 入口 / 成本 / 门槛 / 何时选 / 配套 skill / 定位），`list.mjs --weapons` 升三通道（手册 + 合同卡 + 已装 skill），武器库闸按底线打分选型并留选择日志，手册规范 / 模板 / README / SKILL 同步；《调研手册》keywords 去通用疑问词（纯问句直接回答、不再硬命中）；《AI剪辑》按测试片回流调整（AI 标识前置风格帧、内置 TTS 不可用走外部、授权与 HyperFrames 口径）；流媒体 / 视觉设计审计小修；触发配置常驻指令 v16（编排触发）。自检：finish 0 / check 正常 / smoke 253 / retrieval 64 / catalog 22 / routing 13 项 / real-tasks 达标（100%）；合成 eval 88.6%（低于上一版 90.9% 基线，系关键词口径变更所致，非 CI 门禁）。"
+}

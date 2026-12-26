@@ -1,0 +1,90 @@
+id: talking-head
+title: 口播成片
+status: candidate
+summary: 单人口播短片成片——按句选能作证的镜头、气口删留、包装分层。
+when: 单人口播短片成片（非投流、无卖点转化结构）。
+not_for: 投流广告 → feed-ad；单机位 / 采访长口播 → interview-long。
+openmontage: talking-head
+
+stages:
+  - id: research
+    name: 调研（需求简报）
+    chapter: stages/01-research.md
+    produces: research_brief
+    weapons: [openmontage]
+    skills: []
+    stop: confirm
+    budget: 0
+    note: 需求与素材清点；确认是单人口播短片（非投流、无卖点转化结构）；素材形态与分型。
+  - id: script
+    name: 脚本（文案）
+    chapter: stages/03-script.md
+    produces: script
+    weapons: [openmontage, moss, tts]
+    skills: []
+    stop: confirm
+    budget: 0
+    note: 口播文案 / 文案方向；已有口播素材时原声作时间基准，未经用户要求不重写文案、不另做 AI 配音；要 AI 配音时按 stages/03-script.md 配音挑选停点把候选（MOSS / 豆包 / 即梦 / Fish Audio / 本地 Piper 等）摆给用户挑，不默认谁。
+  - id: scene_plan
+    name: 分镜
+    chapter: stages/04-scene-plan.md
+    produces: scene_plan
+    weapons: [openmontage, video-shotcraft]
+    skills: [video-director]
+    stop: confirm
+    budget: 0
+    note: O01 跟拍画面组织——按句选能直接作证的镜头；主镜头讲述 + 插入镜头补证据 / 场景；切换落在句子边界；切镜答不出「靠哪个镜头作证」就改文案或删句；O02 气口删留——分清空等（无信息、可删）与呼吸 / 转折（保留）；不把气口全剪成机器；O03 包装层级——一个主标题 + 必要证据角标；与字幕分层不抢同一屏；动效只在段落切换处；去掉后信息层级仍成立就去掉。
+  - id: edit
+    name: 剪辑
+    chapter: stages/06-edit.md
+    produces: edit_decisions
+    weapons: [openmontage, remotion, openfilm]
+    skills: [remotion-captions]
+    stop: report
+    budget: 0
+    note: 按 O01–O03 判据剪：按句选镜头 → 气口删留 → 包装层级 → 交付成片。
+  - id: compose
+    name: 合成（声音与导出）
+    chapter: stages/07-compose.md
+    produces: render_report
+    weapons: [openmontage, moss, tts, whisper, ffmpeg]
+    skills: []
+    stop: none
+    budget: 0
+    note: 配音照脚本阶段选定的来、这里不重问（到这一步才选 / 要换照 stages/03-script.md 配音挑选停点）；按当次规格导出。
+  - id: deliver
+    name: 交付
+    chapter: stages/08-deliver.md
+    produces: publish_log
+    weapons: [openmontage]
+    skills: []
+    stop: confirm
+    budget: 0
+    note: 成品 + 路径 / 链接；交付说明两层。
+
+artifacts:
+  research_brief: formats/research_brief.md
+  script: formats/script.md
+  scene_plan: formats/scene_plan.md
+  edit_decisions: formats/edit_decisions.md
+  render_report: formats/render_report.md
+  publish_log: formats/publish_log.md
+
+stops: [research, script, scene_plan, deliver]
+
+budget:
+  default: 0
+  ask_over: 0
+  note: 默认 0 元；要花钱先问用户；遇到要 API key / 登录 / 付费的节点不绕过、不默默降级，停下说清区别（见 references/现场找工具.md「遇门槛」）
+
+extensions:
+  stages: 可增删 / 合并 / 调序；没有 proposal / assets 阶段（按需补）
+  styles: styles/
+  weapons: ai-editing-exp
+  skills: list.mjs --weapons 现场查
+  new_pipeline: 复制 pipelines/_template.yaml 另存 pipelines/<id>.yaml
+
+notes:
+  - 迁移自旧预设 P03（O01–O03）。
+  - OpenMontage 里也常走 avatar-spokesperson（数字人口播）或 clip-factory（长素材切条）；有数字人 / 长素材切条需求时按它的对口流水线走。
+  - 不适用：投流广告 → feed-ad；单机位 / 采访长口播 → interview-long。
