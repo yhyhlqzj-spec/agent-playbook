@@ -1,0 +1,6 @@
+{
+  "name": "agent-playbook",
+  "version": "0.30.19",
+  "updated": "2026-12-28",
+  "notes": "v0.30.19（v0.30.18 之后）：① 转写迁《AI语音》——《AI剪辑》武器库的转写两列（本地转写 / 词级时间戳、云端转写）与 4 个工具（faster-whisper / WhisperX、Azure Speech、DashScope ASR、Mistral）整体迁到《AI语音》武器库（Azure Speech 并入 azure-tts 卡），两本主手册与检索测试同步；《AI语音》keywords 补「录音转成文字」，录音转文字类说法 top1 归《AI语音》。② 能力测试优化批——常驻指令 v20→v21（选型咨询「用什么工具 / 怎么选 / 哪家好」也算任务、先查手册；候选卡按「去处」路径读 SKILL.md / 手册）；《AI剪辑》《AI语音》「何时用」与「用」行补选型咨询，SOP 每步开头写本步 list.mjs --weapons --parent 查询、每步末补「阶段回执（照抄一行）」，SKILL.md 快速通道同步；检索《AI剪辑》keywords 补「推广短视频」「竖屏短视频」（3 条探针，红线不回归）；docs/安装与排错 FAQ 补「别在仓库目录里跑安装位 list.mjs（共享 0）」，《手册项目维护》补「能力测试 / 回放用中性目录」。自检：finish 0 / check 正常 / smoke 306 / retrieval 153 / catalog 26 / routing 13 项 / real-tasks 达标（Recall@3 100.0% · MRR 0.965 · 触发率 100.0% · 误触发 0.0%）。"
+}
