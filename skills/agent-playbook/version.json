@@ -1,0 +1,6 @@
+{
+  "name": "agent-playbook",
+  "version": "0.30.20",
+  "updated": "2026-12-29",
+  "notes": "v0.30.20（v0.30.19 之后）：① 承托大量手册·第一步——元数据治理 + 渐进披露目录 + 评测补强：主手册 frontmatter 加受控字段 domain（一级大类）/ status / superseded_by（category 定为受控二级类目，13 本补齐）；list.mjs --catalog 按大类 → 类目分组、新增 --domain / --category 收窄、候选标 domain / status；check.mjs 增治理校验（status 错 / deprecated 缺替补 id 拦；词表外 / 关键词撞车 / 疑似重复手册软提示）；build-catalog 快照带新字段；real-tasks 评测集 42 → 76 条（歧义 19 / 口语 8 / 负例 7），smoke 321。② 回放后小改：list.mjs --weapons 武器卡摘要加印「最佳用法」+ 收尾句改「命中候选先按去处打开卡原文再定用不用」。③《AI剪辑》第 2 步「多版风格帧」两批改动：补「风格帧只用来选风格方向」定义；武器检索改按正经制作检索词（--weapons --parent ai-editing，示例 3D 立体 / 知识讲解动效 / 电影感）；每版 1 张样张；出样张手段不限一种。④《AI生成》口径句「AI生成模型是设计师，咱写提示词是表达需求和引导」同步《提示词逆向》。⑤ 全面审查 P2 收口批：功能 × 武器矩阵措辞、画风锁 G03 口径、空武器库提示、smoke 加 --parent / 回执断言。⑥ 文档与清理：README / 系统总览 / 手册规范 / 检索与选用 / 安装与排错 / SKILL.md 同步；library/README frontmatter 说明、示例分类、CI 注释 / PR 模板 / .gitattributes（jsonl）、去 2 处 BOM；根入口加私有知识库一行指针。自检：finish 0 / check 正常 / smoke 321 / retrieval 153 / catalog 26 / routing 13 项 / real-tasks 达标（Recall@3 100.0% · MRR 0.961 · 触发率 100.0% · 误触发 0.0%）。"
+}
