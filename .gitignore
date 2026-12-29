@@ -1,0 +1,28 @@
+# 依赖与缓存
+node_modules/
+__pycache__/
+*.pyc
+.skills/
+skills-lock.json
+
+# 系统噪音 / 临时文件
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+*.swp
+~$*
+
+# 凭据：永不进库（私有仓库也一样）
+.env
+.env.*
+*.pem
+*.key
+credentials.json
+secrets.json
+
+# 看板是生成物，但**要进库**（另一台机器 clone 下来直接能开）；
+# 它由 tools/install.mjs 或 finish.mjs 重建，别手改。
+
+# 维护笔记目录不跟踪（7 个已跟踪的旧文件仍在库里；新写的笔记别误提交）
+_维护/
