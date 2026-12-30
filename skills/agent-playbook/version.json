@@ -1,0 +1,6 @@
+{
+  "name": "agent-playbook",
+  "version": "0.31.2",
+  "updated": "2026-12-30",
+  "notes": "v0.31.2：把「同级 ○ 候选摆出来」升到系统层并覆盖全部手册——SKILL.md 新增全局条（多个 ○ 同级候选连同各自门槛摆给用户挑；用户授权自主时自己选定并写明选谁、没选谁、为什么；别默认沿用上一次用过的）；references/现场找工具.md「○ 同级可选」同步；references/手册规范.md、templates/EXPERIENCE.template.md 与 8 本共享武器库的档位读法句同步改写（不再只写「摆给用户挑」）。自检：finish / check 正常；smoke 328 / retrieval 144 / catalog 26 / routing 13 项 / real-tasks / eval/run 达标。"
+}
