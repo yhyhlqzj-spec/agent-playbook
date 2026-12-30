@@ -1,0 +1,6 @@
+{
+  "name": "agent-playbook",
+  "version": "0.31.0",
+  "updated": "2026-12-30",
+  "notes": "v0.31.0（v0.30.25 之后）：① 删《触发配置》《收尾与回流》两本共享手册（共享 10 → 8 本）；触发配置自检规则归系统层 references/检测提示与面板.md；SKILL 触发描述去掉配定时/自动化触发。② 关闭用户端「复制共享手册到私有 / 回流」：删 copy.mjs 与 references/收尾与回流.md，收尾 finish/check 归维护者；同名改共享优先，私有同名手册 / 武器库不生效；《AI生成》个人画风锁 G03 改存私有扩展武器库（id 不与共享同名）。③ 新增 update-check.mjs 隐性更新检查：Skill 命中时 24h 缓存只读查新版，有新版只提示一行、同意才更新。④ 词法强命中加最低分门槛 16；同步使用说明 / 看板文案 / 文档 / 截图。自检：finish / check 正常；smoke 328 / retrieval 144 / catalog 26 / routing 13 项 / real-tasks 达标（Recall@3 100.0% · MRR 0.964 · 触发率 100.0% · 误触发 0.0%）/ 自造回归全门槛达标。"
+}
