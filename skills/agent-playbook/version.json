@@ -1,0 +1,6 @@
+{
+  "name": "agent-playbook",
+  "version": "0.30.23",
+  "updated": "2026-12-30",
+  "notes": "v0.30.23（v0.30.22 之后）：① 手册模板 v3 落地：11 本共享主手册统一槽位（每步「做什么 / 交付」、通用规则合一、回执带检索词、§四 统一叫交付前对表）+ 校验软提示 + 画布同步。② 删除「交付前挑刺」这一步（模板 / 《AI剪辑》/ 规范 / 组件表 / 运行图 / 删 references/交付前挑刺.md）。③ 删除共享手册《工作计划》及其武器库、检索专用逻辑、测试与评测同步。④ 根基调研 P0/P1/P2：模板 v3 全校验、口径统一、失败 / 返工路径、画布异常边。⑤ 《AI剪辑》武器库配套深化：38 张卡与通用配套补官方 / 活跃配套、修过期链接；清理低星 / 停更 / 无上游项；追加社区第三方优质配套（video-use、backgroundremover、Three.js 社区 skill、OBS 插件、Freeze、HyperFrames 社区 skill 等）；武器表配套卡列同步。⑥ 看板不再展示武器库「选型（…）」句（只留手册文件），公开 README 按简单易懂重写；按 ADR-002 清理《AI剪辑》中 OpenMontage 提及。自检：finish / check 正常；smoke 322 / retrieval 148 / catalog 26 / routing 13 项 / real-tasks 达标（Recall@3 100.0% · MRR 0.967 · 触发率 100.0% · 误触发 0.0%）。"
+}
