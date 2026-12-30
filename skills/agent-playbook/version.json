@@ -1,0 +1,6 @@
+{
+  "name": "agent-playbook",
+  "version": "0.30.24",
+  "updated": "2026-12-30",
+  "notes": "v0.30.24（v0.30.23 之后）：① 看板武器库顶部只给用户一句大白话简介，不再显示 rootIntro / 武器表上方长说明与技术性结构说明（源文件保留）；工具配套卡改为可折叠，点开看用法与门槛。② 《AI剪辑》武器库：把 remocn / remotionlab / bencho 从通用配套移进 Remotion 卡「专属资源」，补齐 RemotionUI / Remotion Bits / snapcn / Onda 等组件站用法，并统一门槛口径（要登录 → 停下请用户自己登录；要付费 → 告知用户但不强迫；打不开 / 限流 → 说清卡在哪等处理）。③ 手册规范同步：只服务某一个工具的组件站 / 参考站 / 模板站放该工具卡「专属资源」，每条写清使用方法与门槛。④ 《AI剪辑》武器库补 Sculta（AI 用 3D 建模引擎：文字脚本建静态 3D 物件，自动几何校验 / 预览图 / 导 GLB·STL·STEP，免 key）。自检：finish / check 正常；smoke 322 / retrieval 148 / catalog 26 / routing 13 项 / real-tasks 达标（Recall@3 100.0% · MRR 0.967 · 触发率 100.0% · 误触发 0.0%）。"
+}
