@@ -1,0 +1,6 @@
+{
+  "name": "agent-playbook",
+  "version": "0.30.22",
+  "updated": "2026-12-30",
+  "notes": "v0.30.22（v0.30.21 之后）：① 《AI语音》第 3 步补「AI 听不到声音 → 默认不做 AI 检测、不替用户挑版」：整篇一段 text 一次合成一条（别拆段拼接），音色 / 平台已定就跳过试听直接合成，音频交用户听；用户话里明确要求才做检测（只报读数、选哪版归用户）；字幕轴 / 切点取时间戳仍可转写 / 分析。② 《AI剪辑》武器库加 Cinetic（Cinetic Studio 动效设计 SKILL / Cinetic 2 Remotion 套件）：武器表加 1 行（看片/抽帧/出片校验、配乐、音效、纯动效、产品片镜头语言 5 列 ○）+ 5 条选型句 + 武器卡（id: cinetic；配套 skill：cinetic-studio / cinetic）。③ 11 本共享武器库全面升级：武器表 93→137 行（新增 51、降级备选 7、0 删），带 id 武器卡 88→132 张并补齐配套（文档 / 配套 skill 全覆盖）；新增 OBS Studio / Auto-Editor / PySceneDetect / ACE-Step / 混元 3D / Tripo / Bang Motion / whisper.cpp / FunASR / Deepgram / AssemblyAI / Firecrawl / Exa MCP / ui-ux-pro-max / hallmark 等；易变数字 / 本机状态改定性或「以官网为准」；《AI剪辑》仍不含 OpenMontage。④ 中文组件显示层 + 常驻指令 v24 + SKILL 描述按触发评测迭代：新增 references/组件表.md（十个中文组件：① 入口 ② 找手册 ③ 主手册 ④ 武器库 ⑤ 武器卡·配套 ⑥ 门槛·换线 ⑦ 回执 ⑧ 交付·挑刺 ⑨ 收尾·回流 ⑩ 维护；机制名不动）；SKILL.md / 11 本共享主手册 / 模板加「每步 / 每阶段汇报开头用中文组件名抬头」（如〔② 找手册〕）；SKILL description 加中文标题、祈使句与 when_to_use，隔离环境实跑（无全局指令 / 无 hook）：旧描述应触发 66.7% → 补网页 / 周报 / 定时触发词后 100%（正例 36/36、负例 0/24，单模型小样本）；常驻指令 v24 语言条加中文组件名抬头（正文 1361 / 含头尾 1462）。自检：finish 0 / check 正常 / smoke 321 / retrieval 153 / catalog 26 / routing 13 项 / real-tasks 达标（Recall@3 100.0% · MRR 0.961 · 触发率 100.0% · 误触发 0.0%）。"
+}
