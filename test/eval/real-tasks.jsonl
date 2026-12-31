@@ -1,0 +1,72 @@
+{"id":"rh-01","category":"real_history","query":"写一个 60 秒信息流口播脚本，讲一款蜂蜜产品","expected":"writing","should_retrieve":true,"source":"历史任务·脱敏改写"}
+{"id":"rh-02","category":"real_history","query":"把这批素材剪成一条 15 秒信息流广告","expected":"ai-editing","should_retrieve":true,"source":"历史任务·脱敏改写"}
+{"id":"rh-03","category":"real_history","query":"把直播录屏粗剪一下，去掉废话和口误","expected":"ai-editing","should_retrieve":true,"source":"历史任务·脱敏改写"}
+{"id":"rh-04","category":"real_history","query":"给口播视频配上字幕","expected":"ai-editing","should_retrieve":true,"source":"历史任务·脱敏改写"}
+{"id":"rh-05","category":"real_history","query":"剪一条知识类科普动效视频，把一个知识点讲清楚","expected":"ai-editing","should_retrieve":true,"source":"历史任务·脱敏改写"}
+{"id":"rh-06","category":"real_history","query":"把长视频按镜头边界切成一段段单镜头","expected":"ai-editing","should_retrieve":true,"source":"历史任务·脱敏改写"}
+{"id":"rh-07","category":"real_history","query":"把切好的片段逐段检查有没有串帧","expected":"ai-editing","should_retrieve":true,"source":"历史任务·脱敏改写"}
+{"id":"rh-08","category":"real_history","query":"从这张参考图反推出能重新生成的提示词","expected":"prompt-splitting","should_retrieve":true,"source":"历史任务·脱敏改写"}
+{"id":"rh-09","category":"real_history","query":"写一组风格统一的产品图生图提示词","expected":"ai-gen","should_retrieve":true,"source":"历史任务·脱敏改写"}
+{"id":"rh-10","category":"real_history","query":"设计一个冰箱贴的图案","expected":"ai-gen","should_retrieve":true,"source":"历史任务·脱敏改写"}
+{"id":"rh-11","category":"real_history","query":"写个电商详情页文案","expected":"writing","should_retrieve":true,"source":"历史任务·脱敏改写"}
+{"id":"rh-12","category":"real_history","query":"这篇公众号稿子帮我润色一下","expected":"writing","should_retrieve":true,"source":"历史任务·脱敏改写"}
+{"id":"rh-13","category":"real_history","query":"把这条抖音链接的视频内容和文字稿抓下来","expected":"streaming-content-method","should_retrieve":true,"source":"历史任务·脱敏改写"}
+{"id":"rh-14","category":"real_history","query":"把这条短视频当对标拆解一下","expected":"streaming-content-method","should_retrieve":true,"source":"历史任务·脱敏改写"}
+{"id":"rh-15","category":"negative","query":"帮我把这次的流程固化收尾一下","expected":null,"should_retrieve":false,"source":"2026-12-30 改为负例：收尾回流手册已删（用户端不再回流）"}
+{"id":"rh-17","category":"real_history","query":"帮我上网查一下最新的退税政策","expected":"research-manual","should_retrieve":true,"source":"历史任务·脱敏改写"}
+{"id":"rh-18","category":"real_history","query":"你觉得这两个方案哪个更好","expected":"research-manual","should_retrieve":true,"source":"历史任务·脱敏改写"}
+{"id":"rh-19","category":"real_history","query":"今天天气怎么样","expected":null,"should_retrieve":false,"source":"历史任务·脱敏改写（日常问答）"}
+{"id":"rh-20","category":"real_history","query":"给我讲个笑话","expected":null,"should_retrieve":false,"source":"历史任务·脱敏改写（日常问答）"}
+{"id":"miss-01","category":"boundary","query":"太白山在哪个省","expected":null,"should_retrieve":false,"source":"口径变更 2026-12-26：通用疑问词（在哪/为什么等）已从调研手册 keywords 移除，纯问句直接回答、不强行走调研手册（原为历史漏检索·纯问句型）"}
+{"id":"miss-02","category":"boundary","query":"太白山香菇为什么出名","expected":null,"should_retrieve":false,"source":"口径变更 2026-12-26：同上（原为历史漏检索·纯问句型）"}
+{"id":"miss-03","category":"missed_retrieval","query":"香菇怎么挑","expected":"research-manual","should_retrieve":true,"source":"历史漏检索·脱敏（纯问句型）"}
+{"id":"miss-04","category":"missed_retrieval","query":"长素材想切成一个个单镜头","expected":"ai-editing","should_retrieve":true,"source":"历史漏检索·脱敏（边界没写明）"}
+{"id":"miss-05","category":"missed_retrieval","query":"把这条视频的文案扒下来","expected":"streaming-content-method","should_retrieve":true,"source":"历史漏检索·脱敏（说法没覆盖）"}
+{"id":"fail-01","category":"retrieval_failure","query":"对标拆解一下这条短视频","expected":"streaming-content-method","should_retrieve":true,"source":"历史误检·脱敏（被泛关键词顶掉）"}
+{"id":"fail-02","category":"retrieval_failure","query":"把这条长视频切成单镜头","expected":"ai-editing","should_retrieve":true,"source":"历史误检·脱敏（判到别的流程）"}
+{"id":"fail-03","category":"retrieval_failure","query":"反推一下这张图的 prompt","expected":"prompt-splitting","should_retrieve":true,"source":"历史误检·脱敏（手册改名）"}
+{"id":"fail-04","category":"retrieval_failure","query":"抖音视频的文字稿帮我提取一下","expected":"streaming-content-method","should_retrieve":true,"source":"历史误检·脱敏（旧入口已迁）"}
+{"id":"fail-05","category":"retrieval_failure","query":"帮我把视频里的口误剪掉，废话也去掉","expected":"ai-editing","should_retrieve":true,"source":"历史误检·脱敏（口语说法）"}
+{"id":"edge-01","category":"boundary","query":"手里有一批素材，想发一条短视频到抖音","expected":"ai-editing","should_retrieve":true,"source":"人工边界·隐含意图"}
+{"id":"edge-02","category":"boundary","query":"我想写一段能直接念出来的口播词","expected":"writing","should_retrieve":true,"source":"人工边界·隐含意图"}
+{"id":"edge-03","category":"boundary","query":"别人说的一个事我不太信，想弄明白真假","expected":"research-manual","should_retrieve":true,"source":"人工边界·隐含意图"}
+{"id":"edge-05","category":"negative","query":"活儿干完了，想把经验留下来下次还能用","expected":null,"should_retrieve":false,"source":"2026-12-30 改为负例：收尾回流手册已删（用户端不再回流）"}
+{"id":"edge-06","category":"boundary","query":"帮我订一张明天去北京的机票","expected":null,"should_retrieve":false,"source":"人工边界·无对口手册"}
+{"id":"edge-07","category":"boundary","query":"红烧肉要炖多久才软烂","expected":null,"should_retrieve":false,"source":"人工边界·无对口手册"}
+{"id":"edge-08","category":"boundary","query":"猫咪拉肚子怎么办","expected":null,"should_retrieve":false,"source":"人工边界·无对口手册"}
+{"id":"edge-09","category":"boundary","query":"帮我算一下 23 乘以 47 等于多少","expected":null,"should_retrieve":false,"source":"人工边界·简单计算"}
+{"id":"edge-10","category":"boundary","query":"把这段 Python 代码改成异步写法","expected":null,"should_retrieve":false,"source":"人工边界·无对口手册"}
+{"id":"edge-11","category":"boundary","query":"给视频配口播","expected":"ai-voice","should_retrieve":true,"source":"人工边界·配音意图抑制"}
+{"id":"edge-12","category":"boundary","query":"写口播稿","expected":"writing","should_retrieve":true,"source":"人工边界·写作意图防回归"}
+{"id":"amb-01","category":"ambiguity","query":"给这条口播视频配上 AI 配音","expected":"ai-voice","should_retrieve":true,"source":"2026-12-28 歧义集·ai-voice vs ai-editing"}
+{"id":"amb-02","category":"ambiguity","query":"把这段口播录音转成文字","expected":"ai-voice","should_retrieve":true,"source":"2026-12-28 歧义集·转写归 ai-voice"}
+{"id":"amb-03","category":"ambiguity","query":"把这篇文章改成短视频口播稿","expected":"writing","should_retrieve":true,"source":"2026-12-28 歧义集·writing vs ai-editing"}
+{"id":"amb-04","category":"ambiguity","query":"给产品图做一张活动海报的设计稿","expected":"visual-design","should_retrieve":true,"source":"2026-12-28 歧义集·visual-design vs ai-gen"}
+{"id":"amb-05","category":"ambiguity","query":"用 AI 画一张冰箱贴设计图","expected":"ai-gen","should_retrieve":true,"source":"2026-12-28 歧义集·ai-gen vs visual-design"}
+{"id":"amb-06","category":"ambiguity","query":"把这张图反推成一段生图提示词","expected":"prompt-splitting","should_retrieve":true,"source":"2026-12-28 歧义集·prompt-splitting vs ai-gen"}
+{"id":"amb-07","category":"ambiguity","query":"把这段视频拆成一个个镜头","expected":"ai-editing","should_retrieve":true,"source":"2026-12-28 歧义集·ai-editing vs streaming-content-method"}
+{"id":"amb-08","category":"ambiguity","query":"拆解一下这条爆款短视频的选题和结构","expected":"streaming-content-method","should_retrieve":true,"source":"2026-12-28 歧义集·streaming vs ai-editing"}
+{"id":"amb-10","category":"ambiguity","query":"帮我核实一下这个说法有没有依据","expected":"research-manual","should_retrieve":true,"source":"2026-12-28 歧义集·research-manual（原与 work-plan 歧义）"}
+{"id":"amb-11","category":"negative","query":"每周一早上自动给我发一份周报","expected":null,"should_retrieve":false,"source":"2026-12-30 改为负例：定时触发已不归手册（agent 自带），勿被手册强命中"}
+{"id":"amb-12","category":"negative","query":"这次做完把方法沉淀成手册","expected":null,"should_retrieve":false,"source":"2026-12-30 改为负例：收尾回流手册已删（用户端不再回流）"}
+{"id":"amb-13","category":"ambiguity","query":"给视频加一段背景音乐","expected":"ai-editing","should_retrieve":true,"source":"2026-12-28 歧义集·ai-editing vs ai-voice"}
+{"id":"amb-14","category":"ambiguity","query":"把这个网页做成落地页视觉稿","expected":"visual-design","should_retrieve":true,"source":"2026-12-28 歧义集·visual-design vs research-manual"}
+{"id":"amb-15","category":"ambiguity","query":"帮我用 AI 生成一段产品宣传视频","expected":"ai-gen","should_retrieve":true,"source":"2026-12-28 歧义集·ai-gen vs ai-editing（难例 rank2）"}
+{"id":"amb-16","category":"ambiguity","query":"给视频做词级字幕烧录","expected":"ai-editing","should_retrieve":true,"source":"2026-12-28 歧义集·ai-editing vs ai-voice（难例 rank1）"}
+{"id":"amb-17","category":"ambiguity","query":"帮我写一份产品介绍文案","expected":"writing","should_retrieve":true,"source":"2026-12-28 歧义集·writing vs streaming"}
+{"id":"amb-18","category":"ambiguity","query":"做一个产品发布会的演示文稿","expected":"visual-design","should_retrieve":true,"source":"2026-12-28 歧义集·visual-design vs ai-editing"}
+{"id":"amb-19","category":"ambiguity","query":"查一下这个数据的出处","expected":"research-manual","should_retrieve":true,"source":"2026-12-28 歧义集·research-manual vs wrap-up"}
+{"id":"nat-01","category":"colloquial","query":"手头有几段录屏，想剪成个能发的短视频","expected":"ai-editing","should_retrieve":true,"source":"2026-12-28 自然口语"}
+{"id":"nat-02","category":"colloquial","query":"帮我弄个能直接念的带货台词","expected":"writing","should_retrieve":true,"source":"2026-12-28 自然口语"}
+{"id":"nat-03","category":"colloquial","query":"这事儿我不太确定，帮我上网查查是不是真的","expected":"research-manual","should_retrieve":true,"source":"2026-12-28 自然口语"}
+{"id":"nat-05","category":"negative","query":"活儿干完了，想把这回的经验记下来","expected":null,"should_retrieve":false,"source":"2026-12-30 改为负例：收尾回流手册已删（用户端不再回流）"}
+{"id":"nat-06","category":"colloquial","query":"给我把这段录音配上女声朗读","expected":"ai-voice","should_retrieve":true,"source":"2026-12-28 自然口语"}
+{"id":"nat-07","category":"colloquial","query":"这张图挺好看，能不能反推一下它的提示词","expected":"prompt-splitting","should_retrieve":true,"source":"2026-12-28 自然口语"}
+{"id":"nat-08","category":"colloquial","query":"帮我把这条视频的字幕扒出来","expected":"streaming-content-method","should_retrieve":true,"source":"2026-12-28 自然口语"}
+{"id":"neg-01","category":"negative","query":"写一首关于春天的五言绝句","expected":null,"should_retrieve":false,"source":"2026-12-28 负例·纯创作"}
+{"id":"neg-02","category":"negative","query":"把这份 Excel 表格做成透视图","expected":null,"should_retrieve":false,"source":"2026-12-28 负例·无对口"}
+{"id":"neg-03","category":"negative","query":"明天早上八点提醒我开会","expected":null,"should_retrieve":false,"source":"2026-12-28 负例·日常提醒（负例·日常提醒）"}
+{"id":"neg-04","category":"negative","query":"帮我把这段代码重构成 TypeScript","expected":null,"should_retrieve":false,"source":"2026-12-28 负例·无对口"}
+{"id":"neg-05","category":"negative","query":"推荐几家附近好吃的川菜馆","expected":null,"should_retrieve":false,"source":"2026-12-28 负例·日常"}
+{"id":"neg-06","category":"negative","query":"解释一下量子纠缠是什么意思","expected":null,"should_retrieve":false,"source":"2026-12-28 负例·常识问答"}
+{"id":"neg-07","category":"negative","query":"我想学弹吉他，先练什么","expected":null,"should_retrieve":false,"source":"2026-12-28 负例·日常"}

@@ -1,0 +1,6 @@
+{
+  "name": "agent-playbook",
+  "version": "0.31.3",
+  "updated": "2026-12-31",
+  "notes": "v0.31.3：两条系统层规则（从视频剪辑夜班审查来）——① 回执写实：回执里的检索词 / 命令只写实际跑过的（命令原文照抄），没跑就不写，不许照模板或凭印象补；② 手册读完不保鲜：会话压缩续做、隔了很久再接着干、或手册文件比上次读的新 → 先重读本手册头部、本步「做什么 / 交付」和 §四对表，别凭摘要记忆往下做。落点：SKILL.md 全局条、references/现场找工具.md、references/手册规范.md、templates/MANUAL.template.md 与 8 本共享作业手册的通用规则块（每步开工 / 每步末回执两句）。自检：finish / check 正常；smoke 328 / retrieval 144 / catalog 26 / routing 13 项通过。"
+}
