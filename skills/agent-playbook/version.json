@@ -1,0 +1,6 @@
+{
+  "name": "agent-playbook",
+  "version": "0.31.5",
+  "updated": "2026-12-31",
+  "notes": "v0.31.5：触发词口语化拓宽 + 常驻指令 v25——① 8 本共享手册 + SKILL.md description / when_to_use 补口语触发词（做图 / 头图 / 商品图 / 详情图 / 主图 / 配图、剪视频 / 加背景音乐、生成语音 / 朗读、写文案 / 带货台词、仿写提示词、视频链接 / 播放量 / 起标题、靠谱吗 / 哪家好…）；《视觉设计》接住做图与电商图（头图 / 商品图 / 详情图），《AI生成》改 AI 限定词（AI商品图 / AI电商头图 / AI海报 / AI画图 / 生成图片 / 生成视频…）；tokenize.mjs 别名匹配把「详情图」从写作组摘掉（同演示文稿的保护）；② 常驻指令升 v25：中途新增一类要交的东西（图、文案、视频、音频、PPT、网页、调研…；顺手做、自己做也算）也先跑 list.mjs（正文 1391 / 含头尾 1492；三处同步；用户下次命中会被提议从 v24 升级）；③ test/eval 基线报告刷新。落点：library 8 本共享手册 frontmatter 与 §一、SKILL.md、tokenize.mjs / trigger-check.mjs、references/检测提示与面板.md、docs、test/smoke.mjs。自检：finish / check 正常；smoke 328 / retrieval 144 / catalog 26 / routing 13 项通过；real-tasks 达标（Recall@3 100% · MRR 0.980 · Top1 96.1% · 误触发 0%）。"
+}
