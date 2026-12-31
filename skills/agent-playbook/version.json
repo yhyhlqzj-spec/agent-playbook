@@ -1,0 +1,6 @@
+{
+  "name": "agent-playbook",
+  "version": "0.31.4",
+  "updated": "2026-12-31",
+  "notes": "v0.31.4：《AI剪辑》武器库 3D 路线以 Three.js 为主——Three.js 在「3D 世界 / 地形飞越」「资产库 / GLTF 导入」「视频里用 3D / 渲染」三列由 ○ 升为 ★ 首选，对应 3 条选型句改为「首选 Three.js」；Blender 保留 ○（建模 / 渲染素材）不动，不加新工具。落点：library/AI剪辑/ai-editing-exp.md 武器表 Three.js 行 3 格与对应 3 条选型句。自检：finish / check 正常；smoke 328 / retrieval 144 / catalog 26 / routing 13 项通过。"
+}
