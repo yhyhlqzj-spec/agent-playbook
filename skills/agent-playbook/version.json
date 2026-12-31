@@ -1,0 +1,6 @@
+{
+  "name": "agent-playbook",
+  "version": "0.31.6",
+  "updated": "2026-12-31",
+  "notes": "v0.31.6：手册分两类 + 通用规则单源 + 常驻指令 v28 + 新增《自媒体运营》——① 常驻指令升到 v28（v25 之后陆续加入主动用子代理编排、按创意 / 时间和成本分工、明确安装权限；v28 减重为 8 行 6 条、正文 1021 字（含头尾 1120），触发句改为「先读 agent-playbook 的 SKILL.md…按里面的流程做——第一步查手册 / 已装 skill」并覆盖选型咨询，细则下沉 SKILL.md，预算收紧为正文 ≤1100 / 含头尾 ≤1200，三处同步）；② 手册减负 + 通用规则单源：9 本共享手册共用的「通用规则」块改为只写在 SKILL.md 一处，新增 `sync-rules.mjs` 在 finish 时自动同步进 9 本共享手册 + 两份模板，块重写为 6 条（听谁的 / 每步开工 / 用武器 / 每步末当场写回执 / 停点与自主 / 失败与返工）；头部 4→2 行、§三 §四 去重；「你定」只放行眼前这一个选择，明说「全程自主 / 不用问我」才整件免停；新增第三条底色「给 AI 用（引导、赋能优先）」；修复在仓库目录里跑 list.mjs 时共享书库识别为 0；③ 手册分两类：基础功能手册 / 整包手册（frontmatter `type`），两份同骨架模板 MANUAL.basic / MANUAL.bundle 取代旧模板，候选卡 / `--catalog` / 看板按类型显示与分组，`new.mjs --type` 可选；④ 新增共享手册《自媒体运营》（self-media-ops，整包手册）+ 武器库（21 行 × 12 列矩阵，预设 P01《选题早报》），新增受控类目「账号运营」；《流媒体商业内容方法》改名《平台内容与数据抓取》（id platform-content-fetch，旧名留关键词）；《AI剪辑》补多版探索 / 素材分批盘点与三条 SOP 口径。落点：SKILL.md、library 9 本共享手册（新增 1 本、改名 1 本）、templates/、scripts（sync-rules.mjs 等）、references/、docs、test/。自检：finish / check 正常；smoke 348 / retrieval 145 / catalog 27 / routing 13 项通过；real-tasks 达标（Recall@3 100.0% · MRR 0.980 · Top1 96.1% · 触发率 100.0% · 误触发 0.0%）。"
+}
