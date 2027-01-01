@@ -1,0 +1,6 @@
+{
+  "name": "agent-playbook",
+  "version": "0.31.7",
+  "updated": "2027-01-01",
+  "notes": "v0.31.7：放开按需审查 + 《AI剪辑》武器库补工具自带审查入口——① 交付口径同一处放宽（SKILL.md / references/手册规范.md / 两份 MANUAL 模板 / 《AI剪辑》第 5 步 / docs/系统总览 / 维护 MANUAL）：默认不写审核报告、不做逐页逐张全面自查，好坏交用户看；需要时按需看关键处（用户要求、拿不准、怀疑一闪而过的遮挡 / 落位 / 错位、声音被盖等）——用工具自带的预览 / 回放 / 抽帧 / 联系表 / 试听 / 导出校验 / 时间线批注等，已有检查证据够用就复用；不设固定审片门禁；保留定版才交付、未定版不落交付路径、成品 + 路径、§四 对表、机器硬指标导出按规格设好、导出失败 / 文件明显损坏等硬故障照常停下说明；② 同族对齐：《AI生成》「不自审——不逐张核对」→「不做逐张全面自查 + 按需看关键处」；《AI语音》「默认不做 AI 检测」→「默认不做全面检测」，检测按需做（只报客观读数、不替用户挑版，多版 / 挑版仍要用户明确要求）；③ 《AI剪辑》武器库补经本机文档 / CLI 核对的工具自带审查能力与入口（新字段「看关键处（按需）」）：ffmpeg / ffprobe（blackdetect / freezedetect / silencedetect / volumedetect / ebur128 / scdet / select+tile 等）、Remotion（Studio 预览 + Marker 时间线批注、still、render --frames）、HyperFrames（preview、check、snapshot --review、measure probe）、Cinetic（review.py / study.py / tempo.py / listen.py / rhythm.py、frames.mjs check / strip）、备选 OpenMotion（预览、版本、导出校验报告、Design Studio 批注仅 HTML 设计项目）；选型（看片 / 抽帧 / 出片校验）补指针；矩阵 39 行 × 36 列未改；未新增工具、未改上游实现；老板 2027-01-01 批准「放开按需审查、先用工具自带的审查能力」。自检：finish / check 正常；smoke 348 / retrieval 145 / catalog 27 / routing 13 项通过；real-tasks 达标（Recall@3 100.0% · MRR 0.980 · 触发率 100.0% · 误触发 0.0%）。"
+}

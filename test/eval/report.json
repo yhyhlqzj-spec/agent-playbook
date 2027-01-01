@@ -1,0 +1,1029 @@
+{
+  "overall": {
+    "n": 36,
+    "recall3": 0.9722222222222222,
+    "recall8": 1,
+    "mrr": 0.8805555555555555,
+    "top1": 0.7777777777777778
+  },
+  "perLang": {
+    "zh": {
+      "n": 11,
+      "recall3": 1,
+      "recall8": 1,
+      "mrr": 0.9545454545454546,
+      "top1": 0.9090909090909091
+    },
+    "en": {
+      "n": 9,
+      "recall3": 1,
+      "recall8": 1,
+      "mrr": 0.9444444444444444,
+      "top1": 0.8888888888888888
+    },
+    "mixed": {
+      "n": 4,
+      "recall3": 1,
+      "recall8": 1,
+      "mrr": 1,
+      "top1": 1
+    },
+    "implicit": {
+      "n": 4,
+      "recall3": 0.75,
+      "recall8": 1,
+      "mrr": 0.675,
+      "top1": 0.5
+    },
+    "natural": {
+      "n": 6,
+      "recall3": 1,
+      "recall8": 1,
+      "mrr": 0.75,
+      "top1": 0.5
+    },
+    "en_reg": {
+      "n": 2,
+      "recall3": 1,
+      "recall8": 1,
+      "mrr": 0.75,
+      "top1": 0.5
+    }
+  },
+  "synthetic": {
+    "total": 220,
+    "max_returned": 20,
+    "n": 10,
+    "recall3": 1,
+    "recall8": 1,
+    "mrr": 1,
+    "top1": 1,
+    "rows": [
+      {
+        "q": "每年个税汇算清缴具体怎么操作",
+        "expect": "t-tax",
+        "rank": 0,
+        "count": 11
+      },
+      {
+        "q": "想用 Notion 搭一个项目管理数据库",
+        "expect": "t-notion",
+        "rank": 0,
+        "count": 12
+      },
+      {
+        "q": "手冲咖啡怎么控制萃取时间和水温",
+        "expect": "t-coffee",
+        "rank": 0,
+        "count": 20
+      },
+      {
+        "q": "买二手房过户要走哪些流程",
+        "expect": "t-house",
+        "rank": 0,
+        "count": 2
+      },
+      {
+        "q": "小狗打疫苗的时间表怎么安排",
+        "expect": "t-vaccine",
+        "rank": 0,
+        "count": 2
+      },
+      {
+        "q": "家里老是跳闸怎么一步步排查",
+        "expect": "t-circuit",
+        "rank": 0,
+        "count": 14
+      },
+      {
+        "q": "老照片发黄了怎么扫描修复",
+        "expect": "t-photo",
+        "rank": 0,
+        "count": 2
+      },
+      {
+        "q": "阳台上种小番茄要注意什么",
+        "expect": "t-balcony",
+        "rank": 0,
+        "count": 5
+      },
+      {
+        "q": "跑马拉松前几周怎么训练配速",
+        "expect": "t-marathon",
+        "rank": 0,
+        "count": 2
+      },
+      {
+        "q": "帮我优化简历、准备面试话术",
+        "expect": "t-resume",
+        "rank": 0,
+        "count": 5
+      }
+    ]
+  },
+  "synthetic_snapshot": {
+    "total": 220,
+    "max_returned": 20,
+    "states": [
+      "fresh"
+    ],
+    "state_ok": true,
+    "n": 10,
+    "recall3": 1,
+    "recall8": 1,
+    "mrr": 1,
+    "top1": 1,
+    "rows": [
+      {
+        "q": "每年个税汇算清缴具体怎么操作",
+        "expect": "t-tax",
+        "rank": 0,
+        "count": 11
+      },
+      {
+        "q": "想用 Notion 搭一个项目管理数据库",
+        "expect": "t-notion",
+        "rank": 0,
+        "count": 12
+      },
+      {
+        "q": "手冲咖啡怎么控制萃取时间和水温",
+        "expect": "t-coffee",
+        "rank": 0,
+        "count": 20
+      },
+      {
+        "q": "买二手房过户要走哪些流程",
+        "expect": "t-house",
+        "rank": 0,
+        "count": 2
+      },
+      {
+        "q": "小狗打疫苗的时间表怎么安排",
+        "expect": "t-vaccine",
+        "rank": 0,
+        "count": 2
+      },
+      {
+        "q": "家里老是跳闸怎么一步步排查",
+        "expect": "t-circuit",
+        "rank": 0,
+        "count": 14
+      },
+      {
+        "q": "老照片发黄了怎么扫描修复",
+        "expect": "t-photo",
+        "rank": 0,
+        "count": 2
+      },
+      {
+        "q": "阳台上种小番茄要注意什么",
+        "expect": "t-balcony",
+        "rank": 0,
+        "count": 5
+      },
+      {
+        "q": "跑马拉松前几周怎么训练配速",
+        "expect": "t-marathon",
+        "rank": 0,
+        "count": 2
+      },
+      {
+        "q": "帮我优化简历、准备面试话术",
+        "expect": "t-resume",
+        "rank": 0,
+        "count": 5
+      }
+    ]
+  },
+  "noMatch": {
+    "lexical_strong_rate": 0.1111111111111111,
+    "non_strong_rate": 0.8888888888888888,
+    "n": 9,
+    "false_suggestions": [
+      {
+        "q": "Excel 数据透视表怎么用",
+        "top": "platform-content-fetch"
+      }
+    ]
+  },
+  "private": {
+    "override_rate": 1,
+    "new_rate": 1,
+    "invalid_skipped": true,
+    "rows": [
+      {
+        "q": "口播带货实操版流程",
+        "id": "ai-editing",
+        "source": "共享",
+        "override": true,
+        "note": "同名私有被忽略（共享生效）",
+        "found": true,
+        "sourceOk": true,
+        "isPrivatePath": false,
+        "ids": [
+          "writing",
+          "ai-voice",
+          "visual-design",
+          "ai-editing",
+          "platform-content-fetch",
+          "self-media-ops",
+          "ai-gen",
+          "research-manual",
+          "prompt-splitting",
+          "tax-report"
+        ]
+      },
+      {
+        "q": "小红书爆款笔记公式",
+        "id": "writing",
+        "source": "共享",
+        "override": true,
+        "note": "同名私有被忽略（共享生效）",
+        "found": true,
+        "sourceOk": true,
+        "isPrivatePath": false,
+        "ids": [
+          "platform-content-fetch",
+          "writing",
+          "self-media-ops",
+          "prompt-splitting",
+          "ai-voice",
+          "visual-design",
+          "research-manual",
+          "ai-editing",
+          "ai-gen"
+        ]
+      },
+      {
+        "q": "帮我做账报税",
+        "id": "tax-report",
+        "source": "私有",
+        "override": false,
+        "note": "私有新增",
+        "found": true,
+        "sourceOk": true,
+        "isPrivatePath": true,
+        "ids": [
+          "tax-report",
+          "self-media-ops",
+          "ai-gen",
+          "research-manual",
+          "prompt-splitting",
+          "platform-content-fetch",
+          "ai-voice",
+          "ai-editing",
+          "visual-design"
+        ]
+      },
+      {
+        "q": "给狗洗澡美容的步骤",
+        "id": "pet-grooming",
+        "source": "私有",
+        "override": false,
+        "note": "私有新增",
+        "found": true,
+        "sourceOk": true,
+        "isPrivatePath": true,
+        "ids": [
+          "pet-grooming",
+          "visual-design",
+          "ai-editing",
+          "platform-content-fetch",
+          "self-media-ops",
+          "prompt-splitting",
+          "research-manual",
+          "ai-voice"
+        ]
+      }
+    ]
+  },
+  "cases": [
+    {
+      "q": "剪一条15秒的信息流广告",
+      "lang": "zh",
+      "expect": "ai-editing",
+      "rank": 0,
+      "lexical": "lexical_strong",
+      "top": [
+        "ai-editing",
+        "writing",
+        "platform-content-fetch",
+        "self-media-ops",
+        "prompt-splitting",
+        "local-ads-operator",
+        "visual-design",
+        "research-manual"
+      ]
+    },
+    {
+      "q": "把直播录像粗剪一下，去掉废话和口误",
+      "lang": "zh",
+      "expect": "ai-editing",
+      "rank": 0,
+      "lexical": "lexical_strong",
+      "top": [
+        "ai-editing",
+        "writing",
+        "self-media-ops",
+        "platform-content-fetch",
+        "ai-gen",
+        "ai-voice",
+        "visual-design",
+        "prompt-splitting"
+      ]
+    },
+    {
+      "q": "给口播视频配上字幕",
+      "lang": "zh",
+      "expect": "ai-editing",
+      "rank": 0,
+      "lexical": "lexical_strong",
+      "top": [
+        "ai-editing",
+        "ai-voice",
+        "writing",
+        "platform-content-fetch",
+        "ai-gen",
+        "prompt-splitting",
+        "visual-design",
+        "self-media-ops"
+      ]
+    },
+    {
+      "q": "写一条带货口播文案",
+      "lang": "zh",
+      "expect": "writing",
+      "rank": 0,
+      "lexical": "lexical_strong",
+      "top": [
+        "writing",
+        "ai-voice",
+        "ai-editing",
+        "platform-content-fetch",
+        "visual-design",
+        "self-media-ops",
+        "agent-playbook-maintenance",
+        "prompt-splitting"
+      ]
+    },
+    {
+      "q": "帮我润色这篇公众号文章",
+      "lang": "zh",
+      "expect": "writing",
+      "rank": 0,
+      "lexical": "lexical_strong",
+      "top": [
+        "writing",
+        "ai-voice",
+        "visual-design",
+        "self-media-ops",
+        "platform-content-fetch",
+        "ai-gen",
+        "research-manual",
+        "ai-editing"
+      ]
+    },
+    {
+      "q": "写个电商产品详情页文案",
+      "lang": "zh",
+      "expect": "writing",
+      "rank": 0,
+      "lexical": "lexical_strong",
+      "top": [
+        "writing",
+        "visual-design",
+        "ai-voice",
+        "platform-content-fetch",
+        "ai-editing",
+        "ai-gen",
+        "self-media-ops",
+        "agent-playbook-maintenance"
+      ]
+    },
+    {
+      "q": "画个冰箱贴的设计稿",
+      "lang": "zh",
+      "expect": "ai-gen",
+      "rank": 0,
+      "lexical": "lexical_strong",
+      "top": [
+        "ai-gen",
+        "prompt-splitting",
+        "visual-design",
+        "ai-editing",
+        "writing",
+        "ai-voice",
+        "platform-content-fetch",
+        "self-media-ops"
+      ]
+    },
+    {
+      "q": "文生图的提示词怎么写才不飘",
+      "lang": "zh",
+      "expect": "prompt-splitting",
+      "rank": 1,
+      "lexical": "ambiguous",
+      "top": [
+        "ai-gen",
+        "prompt-splitting",
+        "platform-content-fetch",
+        "ai-editing",
+        "writing",
+        "visual-design",
+        "self-media-ops",
+        "ai-voice"
+      ]
+    },
+    {
+      "q": "从这张参考图反推出提示词",
+      "lang": "zh",
+      "expect": "prompt-splitting",
+      "rank": 0,
+      "lexical": "lexical_strong",
+      "top": [
+        "prompt-splitting",
+        "ai-gen",
+        "platform-content-fetch",
+        "writing",
+        "visual-design",
+        "research-manual",
+        "local-ads-operator",
+        "agent-playbook-maintenance"
+      ]
+    },
+    {
+      "q": "帮我上网查一下最新的退税政策",
+      "lang": "zh",
+      "expect": "research-manual",
+      "rank": 0,
+      "lexical": "lexical_strong",
+      "top": [
+        "research-manual",
+        "agent-playbook-maintenance",
+        "writing",
+        "ai-gen",
+        "prompt-splitting",
+        "ai-editing",
+        "platform-content-fetch",
+        "visual-design"
+      ]
+    },
+    {
+      "q": "核实一下这个网传说法是不是真的",
+      "lang": "zh",
+      "expect": "research-manual",
+      "rank": 0,
+      "lexical": "lexical_strong",
+      "top": [
+        "research-manual",
+        "writing",
+        "agent-playbook-maintenance",
+        "visual-design",
+        "platform-content-fetch",
+        "prompt-splitting",
+        "ai-gen",
+        "ai-editing"
+      ]
+    },
+    {
+      "q": "edit a 15 second feed ad video",
+      "lang": "en",
+      "expect": "ai-editing",
+      "rank": 0,
+      "lexical": "lexical_strong",
+      "top": [
+        "ai-editing",
+        "writing",
+        "research-manual",
+        "platform-content-fetch",
+        "ai-gen",
+        "local-ads-operator",
+        "prompt-splitting",
+        "agent-playbook-maintenance"
+      ]
+    },
+    {
+      "q": "cut a talking head video and add subtitles",
+      "lang": "en",
+      "expect": "ai-editing",
+      "rank": 0,
+      "lexical": "lexical_weak",
+      "top": [
+        "ai-editing",
+        "platform-content-fetch",
+        "ai-gen",
+        "agent-playbook-maintenance",
+        "prompt-splitting",
+        "writing"
+      ]
+    },
+    {
+      "q": "write a voiceover script for a short video",
+      "lang": "en",
+      "expect": "writing",
+      "rank": 0,
+      "lexical": "lexical_strong",
+      "top": [
+        "writing",
+        "ai-editing",
+        "platform-content-fetch",
+        "ai-voice",
+        "ai-gen",
+        "agent-playbook-maintenance",
+        "prompt-splitting"
+      ]
+    },
+    {
+      "q": "write an ecommerce product description",
+      "lang": "en",
+      "expect": "writing",
+      "rank": 0,
+      "lexical": "lexical_strong",
+      "top": [
+        "writing",
+        "visual-design",
+        "ai-gen",
+        "agent-playbook-maintenance"
+      ]
+    },
+    {
+      "q": "help me write copy for a social media post",
+      "lang": "en",
+      "expect": "writing",
+      "rank": 0,
+      "lexical": "lexical_weak",
+      "top": [
+        "writing",
+        "self-media-ops",
+        "platform-content-fetch",
+        "agent-playbook-maintenance"
+      ]
+    },
+    {
+      "q": "write a prompt for text to image generation",
+      "lang": "en",
+      "expect": "ai-gen",
+      "rank": 0,
+      "lexical": "lexical_strong",
+      "top": [
+        "ai-gen",
+        "prompt-splitting",
+        "ai-voice",
+        "visual-design",
+        "agent-playbook-maintenance",
+        "platform-content-fetch"
+      ]
+    },
+    {
+      "q": "design a sticker product mockup",
+      "lang": "en",
+      "expect": "ai-gen",
+      "rank": 1,
+      "lexical": "lexical_strong",
+      "top": [
+        "visual-design",
+        "ai-gen",
+        "ai-voice",
+        "writing",
+        "agent-playbook-maintenance"
+      ]
+    },
+    {
+      "q": "search the web for the latest policy",
+      "lang": "en",
+      "expect": "research-manual",
+      "rank": 0,
+      "lexical": "lexical_weak",
+      "top": [
+        "research-manual",
+        "visual-design",
+        "agent-playbook-maintenance"
+      ]
+    },
+    {
+      "q": "fact check this claim for me",
+      "lang": "en",
+      "expect": "research-manual",
+      "rank": 0,
+      "lexical": "lexical_weak",
+      "top": [
+        "research-manual",
+        "agent-playbook-maintenance"
+      ]
+    },
+    {
+      "q": "帮我剪个 vlog，加 BGM 和 subtitle",
+      "lang": "mixed",
+      "expect": "ai-editing",
+      "rank": 0,
+      "lexical": "lexical_strong",
+      "top": [
+        "ai-editing",
+        "ai-gen",
+        "research-manual",
+        "prompt-splitting",
+        "ai-voice"
+      ]
+    },
+    {
+      "q": "写一个 reel 的 script",
+      "lang": "mixed",
+      "expect": "writing",
+      "rank": 0,
+      "lexical": "lexical_strong",
+      "top": [
+        "writing",
+        "research-manual",
+        "prompt-splitting",
+        "visual-design",
+        "ai-gen",
+        "ai-editing",
+        "agent-playbook-maintenance",
+        "platform-content-fetch"
+      ]
+    },
+    {
+      "q": "给这张图写个 prompt 反推一下",
+      "lang": "mixed",
+      "expect": "prompt-splitting",
+      "rank": 0,
+      "lexical": "lexical_strong",
+      "top": [
+        "prompt-splitting",
+        "ai-gen",
+        "platform-content-fetch",
+        "writing",
+        "visual-design",
+        "research-manual",
+        "agent-playbook-maintenance",
+        "ai-editing"
+      ]
+    },
+    {
+      "q": "帮我 research 一下竞品的最新动态",
+      "lang": "mixed",
+      "expect": "research-manual",
+      "rank": 0,
+      "lexical": "lexical_strong",
+      "top": [
+        "research-manual",
+        "platform-content-fetch",
+        "ai-gen",
+        "prompt-splitting",
+        "self-media-ops",
+        "ai-editing",
+        "ai-voice",
+        "writing"
+      ]
+    },
+    {
+      "q": "客户给了一堆素材，想发个短视频到抖音",
+      "lang": "implicit",
+      "expect": "ai-editing",
+      "rank": 1,
+      "lexical": "lexical_strong",
+      "top": [
+        "platform-content-fetch",
+        "ai-editing",
+        "writing",
+        "local-ads-operator",
+        "self-media-ops",
+        "ai-gen",
+        "visual-design",
+        "ai-voice"
+      ]
+    },
+    {
+      "q": "我需要一段能直接念出来的词儿，配着画面播",
+      "lang": "implicit",
+      "expect": "writing",
+      "rank": 0,
+      "lexical": "lexical_strong",
+      "top": [
+        "writing",
+        "ai-gen",
+        "visual-design",
+        "prompt-splitting",
+        "ai-voice",
+        "ai-editing",
+        "platform-content-fetch",
+        "research-manual"
+      ]
+    },
+    {
+      "q": "想做个周边小玩意儿卖给粉丝，先出张图看看",
+      "lang": "implicit",
+      "expect": "ai-gen",
+      "rank": 4,
+      "lexical": "lexical_weak",
+      "top": [
+        "visual-design",
+        "self-media-ops",
+        "platform-content-fetch",
+        "prompt-splitting",
+        "ai-gen",
+        "ai-editing",
+        "writing",
+        "local-ads-operator"
+      ]
+    },
+    {
+      "q": "别人说的一件事我不太信，想弄明白到底真假",
+      "lang": "implicit",
+      "expect": "research-manual",
+      "rank": 0,
+      "lexical": "lexical_weak",
+      "top": [
+        "research-manual",
+        "prompt-splitting",
+        "ai-voice",
+        "writing",
+        "agent-playbook-maintenance",
+        "ai-gen",
+        "visual-design",
+        "ai-editing"
+      ]
+    },
+    {
+      "q": "朋友婚礼拍的录像太长了，想弄短一点配点音乐发朋友圈",
+      "lang": "natural",
+      "expect": "ai-editing",
+      "rank": 1,
+      "lexical": "lexical_weak",
+      "top": [
+        "writing",
+        "ai-editing",
+        "ai-voice",
+        "agent-playbook-maintenance",
+        "self-media-ops",
+        "visual-design",
+        "prompt-splitting",
+        "platform-content-fetch"
+      ]
+    },
+    {
+      "q": "同事让我给新出的饮料写条吆喝的词儿，配着画面念",
+      "lang": "natural",
+      "expect": "writing",
+      "rank": 0,
+      "lexical": "lexical_weak",
+      "top": [
+        "writing",
+        "prompt-splitting",
+        "research-manual",
+        "ai-gen",
+        "ai-editing",
+        "self-media-ops",
+        "platform-content-fetch",
+        "visual-design"
+      ]
+    },
+    {
+      "q": "想给我家小店做个卡通招牌的形象，先让电脑画一张看看",
+      "lang": "natural",
+      "expect": "ai-gen",
+      "rank": 1,
+      "lexical": "lexical_weak",
+      "top": [
+        "agent-playbook-maintenance",
+        "ai-gen",
+        "visual-design",
+        "ai-editing",
+        "ai-voice",
+        "writing",
+        "prompt-splitting",
+        "research-manual"
+      ]
+    },
+    {
+      "q": "网上有个说法传得很广，我想搞清楚到底靠不靠谱",
+      "lang": "natural",
+      "expect": "research-manual",
+      "rank": 0,
+      "lexical": "lexical_weak",
+      "top": [
+        "research-manual",
+        "writing",
+        "ai-editing",
+        "visual-design",
+        "agent-playbook-maintenance",
+        "ai-gen",
+        "prompt-splitting",
+        "local-ads-operator"
+      ]
+    },
+    {
+      "q": "公司要拍个介绍产品的短片，素材有了不知道咋整成一条",
+      "lang": "natural",
+      "expect": "ai-editing",
+      "rank": 1,
+      "lexical": "lexical_weak",
+      "top": [
+        "writing",
+        "ai-editing",
+        "platform-content-fetch",
+        "ai-gen",
+        "agent-playbook-maintenance",
+        "prompt-splitting",
+        "self-media-ops",
+        "research-manual"
+      ]
+    },
+    {
+      "q": "要发条推文推广活动，得憋段吸引人的文字",
+      "lang": "natural",
+      "expect": "writing",
+      "rank": 0,
+      "lexical": "lexical_weak",
+      "top": [
+        "writing",
+        "platform-content-fetch",
+        "ai-voice",
+        "agent-playbook-maintenance",
+        "visual-design",
+        "ai-editing",
+        "self-media-ops",
+        "ai-gen"
+      ]
+    },
+    {
+      "q": "how do I turn a long recording into a short clip",
+      "lang": "en_reg",
+      "expect": "ai-editing",
+      "rank": 0,
+      "lexical": "lexical_weak",
+      "top": [
+        "ai-editing",
+        "agent-playbook-maintenance",
+        "writing",
+        "platform-content-fetch"
+      ]
+    },
+    {
+      "q": "can you draft the words someone says over a product video",
+      "lang": "en_reg",
+      "expect": "writing",
+      "rank": 1,
+      "lexical": "lexical_weak",
+      "top": [
+        "ai-gen",
+        "writing",
+        "platform-content-fetch",
+        "ai-editing",
+        "visual-design",
+        "prompt-splitting",
+        "agent-playbook-maintenance"
+      ]
+    },
+    {
+      "q": "汽车怎么换机油",
+      "lang": "noneg",
+      "expect": null,
+      "rank": -1,
+      "lexical": "lexical_weak",
+      "top": [
+        "agent-playbook-maintenance",
+        "platform-content-fetch",
+        "research-manual",
+        "ai-gen",
+        "self-media-ops",
+        "ai-voice",
+        "prompt-splitting",
+        "visual-design"
+      ]
+    },
+    {
+      "q": "Python 列表推导式怎么写",
+      "lang": "noneg",
+      "expect": null,
+      "rank": -1,
+      "lexical": "lexical_weak",
+      "top": [
+        "prompt-splitting",
+        "self-media-ops",
+        "writing",
+        "platform-content-fetch",
+        "agent-playbook-maintenance",
+        "ai-editing",
+        "research-manual",
+        "ai-gen"
+      ]
+    },
+    {
+      "q": "红烧肉的家常做法",
+      "lang": "noneg",
+      "expect": null,
+      "rank": -1,
+      "lexical": "lexical_weak",
+      "top": [
+        "platform-content-fetch",
+        "ai-editing",
+        "writing",
+        "self-media-ops",
+        "research-manual",
+        "agent-playbook-maintenance",
+        "ai-voice"
+      ]
+    },
+    {
+      "q": "马拉松比赛前怎么热身",
+      "lang": "noneg",
+      "expect": null,
+      "rank": -1,
+      "lexical": "lexical_weak",
+      "top": [
+        "self-media-ops",
+        "platform-content-fetch",
+        "research-manual",
+        "agent-playbook-maintenance",
+        "ai-gen",
+        "prompt-splitting",
+        "ai-editing",
+        "writing"
+      ]
+    },
+    {
+      "q": "猫咪拉肚子怎么办",
+      "lang": "noneg",
+      "expect": null,
+      "rank": -1,
+      "lexical": "lexical_weak",
+      "top": [
+        "platform-content-fetch",
+        "research-manual",
+        "self-media-ops",
+        "writing",
+        "ai-editing",
+        "ai-gen",
+        "prompt-splitting",
+        "agent-playbook-maintenance"
+      ]
+    },
+    {
+      "q": "Excel 数据透视表怎么用",
+      "lang": "noneg",
+      "expect": null,
+      "rank": -1,
+      "lexical": "lexical_strong",
+      "top": [
+        "platform-content-fetch",
+        "self-media-ops",
+        "visual-design",
+        "local-ads-operator",
+        "research-manual",
+        "ai-gen",
+        "agent-playbook-maintenance",
+        "prompt-splitting"
+      ]
+    },
+    {
+      "q": "给猫剪指甲的正确方法",
+      "lang": "noneg_distractor",
+      "expect": null,
+      "rank": -1,
+      "lexical": "lexical_weak",
+      "top": [
+        "ai-editing",
+        "self-media-ops",
+        "ai-gen",
+        "platform-content-fetch",
+        "agent-playbook-maintenance",
+        "research-manual"
+      ]
+    },
+    {
+      "q": "这段 Python 代码帮我改成异步",
+      "lang": "noneg_distractor",
+      "expect": null,
+      "rank": -1,
+      "lexical": "lexical_weak",
+      "top": [
+        "ai-gen",
+        "research-manual",
+        "agent-playbook-maintenance",
+        "local-ads-operator",
+        "ai-editing",
+        "prompt-splitting",
+        "ai-voice",
+        "visual-design"
+      ]
+    },
+    {
+      "q": "红烧排骨要炖多久才烂",
+      "lang": "noneg_distractor",
+      "expect": null,
+      "rank": -1,
+      "lexical": "lexical_weak",
+      "top": [
+        "self-media-ops",
+        "ai-editing",
+        "platform-content-fetch",
+        "writing",
+        "prompt-splitting",
+        "agent-playbook-maintenance",
+        "visual-design"
+      ]
+    }
+  ]
+}
