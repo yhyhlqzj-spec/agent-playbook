@@ -1,0 +1,6 @@
+{
+  "name": "agent-playbook",
+  "version": "0.31.8",
+  "updated": "2027-01-02",
+  "notes": "v0.31.8：公开包泄露修复——① 公开导出排除本机离线评测报告 test/eval/report.json / report.md（含私有手册 id；报告只是 run.mjs 本机产物，公开包无人读取）；② 导出校验新增「私有手册 id」拦截（从私有 manuals/ frontmatter 动态读取）；③ test/smoke.mjs 补导出回归断言（report.* 不导出、私有手册 id 探针被拦）；④ docs/系统总览.md 同步说明。未改手册内容、检索与工具行为；公开仓既有历史与旧 tag 未追溯清除。自检：finish / check / sync-rules 正常；smoke 352 / retrieval 145 / catalog 27 / routing 13 项通过；real-tasks 达标（Recall@3 100.0% · MRR 0.980 · 触发率 100.0% · 误触发 0.0%）。"
+}
