@@ -1,0 +1,6 @@
+{
+  "name": "agent-playbook",
+  "version": "0.31.9",
+  "updated": "2027-01-02",
+  "notes": "v0.31.9：《AI剪辑》五阶段 SOP + 检索可达性修复——① 《AI剪辑》SOP 改五阶段（需求与粗创意 → 选工具与能力探测 → 文案·素材·导演分镜 → 按需关键帧 / 样张验证与回退 → 按方案制作与交付）；武器库 Cinetic 改名 Cinetic Studio（id cinetic-studio）、Cinetic 2 套件移挂 Remotion 卡、video-director 结构化分镜可单独借（备选·导演分镜 / 结构化分镜，不进武器表）；② 《AI剪辑》第 3 步去相邻手册点名，改标准阶段交接句（不带 --parent）；③ 检索可达性修复：《AI剪辑》武器库给 video-director 补合同卡、Cinetic Studio 别名补「导演参考」；《AI语音》VoiceStudio / IndexTTS / VoxCPM 补「语音克隆」「本地语音克隆」等别名（IndexTTS 另补「零样本语音克隆」；本地 Piper 不加克隆别名）；test/retrieval.mjs 增 3 组可达性回归探针（145 → 148 项）。自检：finish / check / sync-rules 正常；smoke 352 / retrieval 148 / catalog 27 / routing 13 项通过；real-tasks 达标（Recall@3 100.0% · MRR 0.980 · 触发率 100.0% · 误触发 0.0%）。证据边界：真实任务 #121 是盲审小范围任务（16 秒无声竖屏文字动效小样），实跑五阶段、导演分镜与本地语音克隆检索精确命中、video-director 结构化分镜 --strict 校验 exit 0；语音克隆仅评估未合成、Cinetic Studio 未实际使用、单样本、分镜文档落盘晚于源码与关键帧；不声称手册整体有效或视觉质量过关。"
+}
