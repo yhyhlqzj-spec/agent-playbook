@@ -1,0 +1,6 @@
+{
+  "name": "agent-playbook",
+  "version": "0.31.15",
+  "updated": "2027-01-02",
+  "notes": "v0.31.15：修复 Windows 打开手册面板反复弹「系统找不到指定的文件」（#126 根因 + 本机实测）：open.mjs win32 分支原把 pathToFileURL 编码后的含中文 file URL 交给 cmd /c start（ShellExecute 失败）且 detached 后台启动后立即打印成功并 exit 0 造成误报；改为 lib.mjs 新增 openerCommands / launchOpener：Windows 走 powershell.exe -NoProfile -NonInteractive Start-Process -FilePath $env:AP_OPEN_TARGET，本机路径只经子进程环境变量传（避开空格 / 中文 / shell 元字符），等子进程退出码 0 才报成功（15s 超时，windowsHide），失败打印中文提示 + 链接并 exit 1；mac / linux 仍 open / xdg-open 传 URL，--print 与 Orca 分支不动。test/smoke.mjs 加 3 条断言（win32 opener 构造不含编码 URL / 路径 / cmd；mac / linux 仍传 URL；launchOpener exit 0 → true / exit 1 / 不存在命令 → false），不真开浏览器；smoke 352→355。自检：finish / check 正常（3 条既有 [..] 提示，其中 1 条明确标为软提示）/ sync-rules 一致 11 处；smoke 355 / retrieval 153 / catalog 27（1 项联网默认 skip） / routing 13 项通过；real-tasks 达标（Recall@3 100.0% · MRR 0.980 · 触发率 100.0% · 误触发 0.0%）。证据边界：#126 报告 + 本机 Windows 实测（候选脚本含空格 + 中文路径打开 exit 0 且 Chrome 窗口标题确认；PowerShell 不可用时 exit 1、无成功提示、不弹窗）；门禁只证明命令构造与测试一致；未实机验证 macOS / Linux 的 open / xdg-open、Orca 分支、看板实际渲染内容与 15s 超时边界；失败路径实测为找不到 powershell 命令（非 PowerShell 自身报错），launchOpener stdio ignore 吞 PowerShell stderr，失败只给通用提示。"
+}
